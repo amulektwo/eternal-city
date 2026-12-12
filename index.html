@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1b4cce87f211836fc81d776d32893751e87bb965322f0821d5d78bac68a06f7a';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f108aed0e4b968d30dd4646ae9942fe33fb1a20c814aabfd05f11d57827586f2';
 
 try {
 
@@ -9926,10 +9926,28 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     posts.push([Math.sin(a)*TERR_RAIL, Math.cos(a)*TERR_RAIL]);
   }
   const dd = new THREE.Object3D();
-  const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.09,1.5,6), MAT.gold, posts.length);
+  const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(.08,.11,1.5,6), MAT.gold, posts.length);
   posts.forEach(([x,z],i)=>{ dd.position.set(x,1.0,z); dd.updateMatrix(); postI.setMatrixAt(i,dd.matrix); });
   postI.frustumCulled = false;
   scene.add(postI);
+  /* Phase 10D: Waterfall Terrace openwork golden filigree balustrade panels + pearl post finials (extOnly) */
+  {
+    const tRail = [], tPearl = [];
+    for (let i = 0; i < posts.length - 1; i++){
+      const [ax, az] = posts[i], [bx, bz] = posts[i + 1];
+      const len = Math.hypot(bx - ax, bz - az);
+      const yaw = Math.atan2(bx - ax, bz - az) + PI/2;
+      tRail.push(xf(new THREE.PlaneGeometry(len, 1.06), (ax+bx)*.5, .90, (az+bz)*.5, yaw));
+    }
+    for (const [px, pz] of posts){
+      tPearl.push(xf(new THREE.SphereGeometry(.12, 6, 5), px, 1.80, pz));
+    }
+    const trM = new THREE.Mesh(safeMerge(tRail), P9_MAT.balconyRail);
+    const tpM = new THREE.Mesh(safeMerge(tPearl), INT_MAT.pearlStone);
+    trM.name = 'TERRACE.balustradeFiligree'; tpM.name = 'TERRACE.balustradeFinials';
+    trM.userData.extOnly = true; tpM.userData.extOnly = true;
+    scene.add(trM, tpM);
+  }
   const nR = 30, ringI = new THREE.InstancedMesh(new THREE.TorusGeometry(.16,.035,5,10), MAT.gold, nR);
   for (let i=0;i<nR;i++){
     const a = th0 + (th1-th0)*(i+.5)/nR;
@@ -12312,6 +12330,7 @@ const HW_IN = 129.5, HW_OUT = 180, HW_HALF = 4.0, HW_ANG = 0.06;
 const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each terminus */
 {
   const cLen = HW_OUT - HW_IN, cMid = (HW_IN + HW_OUT) / 2;
+  const hwBalRail = [], hwBalGold = [], hwBalPearl = [];
   for (let k = 1; k < 12; k++){                 /* skip gate 0 — the causeway is its road */
     const ga = k*PI/6, sn = Math.sin(ga), cs = Math.cos(ga);
     const W = (al, cr)=> [sn*al + cs*cr, cs*al - sn*cr];   /* (along,cross) -> world x,z */
@@ -12344,6 +12363,34 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
       const gc = W(HW_OUT + 5.0*Math.cos(ph), 5.0*Math.sin(ph));
       P.glow.push(xf(new THREE.BoxGeometry(.14, .04, 3.6), gc[0], .03, gc[1], ry));  /* radiant rim border */
     }
+    /* Phase 10D: Continuous openwork golden balustrades, gilded handrails & pearl-finial posts
+       along all 11 Celestial Highways & octagonal overlook pads (preserving walking clearance & physics) */
+    for (const s of [-1, 1]){
+      const rc = W(cMid, s*(HW_HALF - .17));
+      const pan = new THREE.PlaneGeometry(cLen, .88);
+      const uv = pan.attributes.uv;
+      for (let vi = 0; vi < uv.count; vi++) uv.setX(vi, uv.getX(vi) * 14);
+      pan.rotateY(PI/2);
+      hwBalRail.push(xf(pan, rc[0], .92, rc[1], ga));
+      hwBalGold.push(xf(new THREE.BoxGeometry(.16, .09, cLen), rc[0], 1.38, rc[1], ga));
+      for (let pi = 0; pi <= 4; pi++){
+        const al = HW_IN + 2.5 + (cLen - 5.0) * (pi / 4);
+        const pc2 = W(al, s*(HW_HALF - .17));
+        hwBalGold.push(xf(new THREE.BoxGeometry(.24, 1.04, .24), pc2[0], .92, pc2[1], ga));
+        hwBalPearl.push(xf(new THREE.SphereGeometry(.11, 6, 5), pc2[0], 1.54, pc2[1]));
+      }
+    }
+    for (let i = 0; i < 8; i++){
+      const ph = i*PI/4;
+      if (Math.cos(ph) < -0.92) continue;
+      const rc = W(HW_OUT + 5.7*Math.cos(ph), 5.7*Math.sin(ph));
+      const ry = ga + ph + PI/2;
+      const pan = new THREE.PlaneGeometry(4.2, .88);
+      pan.rotateY(PI/2);
+      hwBalRail.push(xf(pan, rc[0], .92, rc[1], ry));
+      hwBalGold.push(xf(new THREE.BoxGeometry(.16, .09, 4.3), rc[0], 1.38, rc[1], ry));
+    }
+
     /* THE ARCHED PORTAL at the threshold (along r175) — marble pillars,
        gold caps, a round marble arch, a gold keystone */
     for (const s of [-1, 1]){
@@ -12445,6 +12492,18 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
     const dx = x - Math.sin(ga)*HW_OUT, dz = z - Math.cos(ga)*HW_OUT;
     return Math.hypot(dx, dz) <= PAD_R ? 0 : -Infinity;
   });
+  /* Phase 10D: Commit merged Celestial Highway & Overlook golden balustrades (extOnly, 3 draws total) */
+  if (hwBalRail.length){
+    const hbG = new THREE.Group();
+    hbG.name = 'HIGHWAYS.balustrades';
+    hbG.userData.extOnly = true;
+    const mR = new THREE.Mesh(safeMerge(hwBalRail), P9_MAT.balconyRail);
+    const mG = new THREE.Mesh(safeMerge(hwBalGold), INT_MAT.goldLeaf);
+    const mP = new THREE.Mesh(safeMerge(hwBalPearl), INT_MAT.pearlStone);
+    mR.userData.extOnly = true; mG.userData.extOnly = true; mP.userData.extOnly = true;
+    hbG.add(mR, mG, mP);
+    scene.add(hbG);
+  }
 }
 
 bake();
