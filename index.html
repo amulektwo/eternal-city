@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'eb2fce7e1b5fe3d8ad17290fa699ef9f1a34b0c90fc780eb9b6edf476bc4072e';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1960de2cd9e32eea00ac2f0b2bc6453443b0788e0141ad93c4b2e1696ab48976';
 
 try {
 
@@ -12605,7 +12605,8 @@ function startWalkThere(id){
   const st = entry && vaultGroups.find(v=> v.label === entry.g);
   if (!st || !st.anchor) return false;
   const ax = st.anchor.x, az = st.anchor.z, d = Math.hypot(ax, az) || 1;
-  const gx = ax - (ax/d)*4.6, gz = az - (az/d)*4.6;
+  const gx = st.approach?.x ?? (ax - (ax/d)*4.6);
+  const gz = st.approach?.z ?? (az - (az/d)*4.6);
   WAYWALK.id = id; WAYWALK.ax = ax; WAYWALK.az = az;
   const pts = PREFERS_STATIC ? null : wayRoute(player.pos.x, player.pos.z, gx, gz);
   if (!pts){
@@ -13206,10 +13207,15 @@ function buildGateVaults(index){
   /* the 12 gate vaults — beside each gate corridor, just inside the wall */
   for (let k=0; k<12; k++){
     const a = k*PI/6;
-    const px = Math.sin(a)*(WALL_R-8) + Math.cos(a)*6.2;
-    const pz = Math.cos(a)*(WALL_R-8) - Math.sin(a)*6.2;
+    // The west bridge ends at z=5.8. Keep its south landing clear of
+    // Gate 9's entire library, including its desk and collision arcs.
+    const offset = k===9 ? 13.2 : 6.2;
+    const px = Math.sin(a)*(WALL_R-8) + Math.cos(a)*offset;
+    const pz = Math.cos(a)*(WALL_R-8) - Math.sin(a)*offset;
     const label = labels[k] || null;
-    buildStation(px, pz, label, label ? groups.get(label) : [], 'vault', a);
+    const station = buildStation(px, pz, label, label ? groups.get(label) : [], 'vault', a);
+    // Approach through the open north face instead of the district wall.
+    if (k===9) station.approach = {x:px, z:pz-4.6};
   }
   /* the four lecterns — the reading enters the city's heart */
   const LECTERNS = [

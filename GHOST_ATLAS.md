@@ -261,3 +261,7 @@ The existing Tree remains centered at (0,0). Its braid, ten roots, branches, lea
 ## 2026-12-12 · Phase VII
 
 The existing Fountain Court tiers carry pearl and gilt accents, separated spillways, spray, impact rings and a feathered spectral bow. The western canal and its two crossings carry marble and gilded trim. Same footprint, decks, stone crossings, hero and angel slots. WATERS.white, WATERS.gold and WATERS.pearl are exterior geometry batches.
+
+## 2026-12-12 · West Avenue outer bridge
+
+Keep the south landing and approach clear through z=10 at x=-110.5. Gate 9 library now occupies (-110.5,13.2) and faces the bridge. Its guided arrival is (-110.5,8.6). Other gate offsets stay 6.2 m.
