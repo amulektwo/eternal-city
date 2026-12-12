@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c43604d0551c350c20f0c6dc1da9866801ac391b6e1e93564cadda7098276edb';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1684f32788ced8305f198adce6ee22a7f6d8015002180284e69ab07dca738c3a';
 
 try {
 
@@ -2804,6 +2804,16 @@ const cloudSprites = [];
     }
     if(!k)continue;
     for(const x of [-3,3]){
+      /* Phase XI (Leon): carved marble base (strictly inside 0.8m pier collider below head height),
+         stepped marble & gold capital, and restrained vertical pier gold rib — existing stone/gold batches (+0 draws) */
+      put(stone,new THREE.BoxGeometry(1.06,.34,1.06),175,.17,x);
+      put(stone,new THREE.CylinderGeometry(.52,.66,.56,4,1,true).rotateY(PI/4),175,.62,x);
+      put(gold,new THREE.BoxGeometry(.98,.08,.98),175,.36,x);
+      put(gold,new THREE.BoxGeometry(.09,3.25,.83),175,3.05,x);
+      put(stone,new THREE.BoxGeometry(.88,.14,.88),175,4.74,x);
+      put(gold,new THREE.BoxGeometry(.94,.08,.94),175,4.85,x);
+      put(stone,new THREE.CylinderGeometry(.66,.52,.34,4,1,true).rotateY(PI/4),175,5.06,x);
+      put(stone,new THREE.BoxGeometry(1.06,.12,1.06),175,5.54,x);
       put(stone,new THREE.CylinderGeometry(.47,.65,2.7,8),175,6.8,x);
       for(const y of [1.35,5.66,7.88,8.25])
         put(gold,new THREE.CylinderGeometry(.69,.74,.2,8),175,y,x);
@@ -2812,9 +2822,14 @@ const cloudSprites = [];
     }
     for(const z of [174.75,175.25])
       put(gold,new THREE.TorusGeometry(3.09,.085,4,22,PI),z,5.3);
+    /* Phase XI (Leon): seated marble keystone bridge + restrained spandrel gold diamond openwork (open water view preserved) */
+    put(stone,new THREE.BoxGeometry(.36,.34,.62),175,8.48);
     put(gold,new THREE.TorusGeometry(.76,.09,5,16),175,9.37);
     put(gold,new THREE.OctahedronGeometry(.45).scale(.78,1.52,.78),175,9.37);
-    for(const x of [-1,1])put(gold,new THREE.TorusGeometry(1.28,.085,4,10,PI),175,7.25,x*1.63);
+    for(const x of [-1,1]){
+      put(gold,new THREE.TorusGeometry(1.28,.085,4,10,PI),175,7.25,x*1.63);
+      put(gold,new THREE.TorusGeometry(.30,.05,4,4),175,7.78,x*1.63);
+    }
   }
   for(const y of [-10.42,-1.2])
     gold.push(new THREE.TorusGeometry(130.45,.25,5,128).rotateX(PI/2).translate(0,y,0));
