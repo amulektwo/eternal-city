@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'390d21eec4f9ce99f3c916bbc787d2469e26044ae2e99dfd668fcb0e2746c70e';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'9175a3bb60c8de883bcde5cf92ce2c1a7f8e46d205ebf23803c24e4115dc2b3a';
 
 try {
 
@@ -3111,6 +3111,8 @@ async function initSlots(){
           scene.add(inst);
         }
         hero.group.visible = false;
+        const hci = HALL.cull.indexOf(hero.group);
+        if (hci !== -1) HALL.cull.splice(hci, 1);
         status = 'GLB';
       } catch(err){
         console.warn(`SLOT ${slot}: GLB failed to load (${entry.file}) — falling back to procedural.`, err);
@@ -4548,67 +4550,188 @@ function addBuilding(x,z,ry,big,enter){
   xf(cPave, FX, .02, FZ);
   P.white.push(cPave);
   P.goldSt.push(xf(new THREE.RingGeometry(15.6,17,48).rotateX(-PI/2), FX,.05,FZ));
+  /* PHASE B #2 — Plate 5 sunlit geometric gold court paving rays (zero extra draws) */
+  P.goldSt.push(xf(new THREE.RingGeometry(6.35, 6.62, 48).rotateX(-PI/2), FX, .052, FZ));
+  P.goldSt.push(xf(new THREE.RingGeometry(10.8, 11.05, 48).rotateX(-PI/2), FX, .052, FZ));
+  for (let i = 0; i < 8; i++){
+    const a = i * PI / 4;
+    P.goldSt.push(xf(new THREE.BoxGeometry(.18, .025, 8.8), FX + Math.sin(a)*11.0, .054, FZ + Math.cos(a)*11.0, a));
+  }
 
-  /* ---- HERO: stacked marble basins with gold rims  (slot: fountain) ---- */
+  /* ---- PHASE B #2: FOUNTAIN COURT LIVING WATERS & GILDED BASINS ----
+     The monumental 3-tier marble & gilded architectural basins + Living Waters
+     curtains/plumes live in fountainCourt (extOnly = true, always visible outdoors
+     even when fountain.glb replaces the central column stem in heroFountain). */
+  const fountainCourt = new THREE.Group();
+  fountainCourt.name = 'FOUNTAIN.livingWaters';
+  fountainCourt.userData.extOnly = true;
+  scene.add(fountainCourt);
+
   const heroFountain = new THREE.Group();
-  heroFountain.userData.extOnly = true;   /* LOOP 8: never visible through the hall door */ scene.add(heroFountain);
-  const fWhite = [], fGold = [];
-  /* lower basin — white marble lathe */
+  heroFountain.userData.extOnly = true;   /* LOOP 8: never visible through the hall door */
+  scene.add(heroFountain);
+  const fWhite = [], fGold = [], stemWhite = [], stemGold = [];
+
+  /* lower stepped plinth + sculpted marble basin */
+  fWhite.push(xf(new THREE.CylinderGeometry(6.16, 6.28, .22, 40), FX, .11, FZ));
+  fGold.push(xf(new THREE.TorusGeometry(6.14, .075, 6, 44).rotateX(PI/2), FX, .22, FZ));
   fWhite.push(xf(new THREE.LatheGeometry([
     new THREE.Vector2(.25,0), new THREE.Vector2(5.55,.10), new THREE.Vector2(5.90,.45),
     new THREE.Vector2(5.80,1.02), new THREE.Vector2(5.30,1.10), new THREE.Vector2(5.15,.60),
     new THREE.Vector2(4.60,.42)
   ], 36), FX,.02,FZ));
-  fGold.push(xf(new THREE.TorusGeometry(5.55,.14,8,44).rotateX(PI/2), FX,1.12,FZ));
-  /* stem + gold collars */
-  fWhite.push(xf(new THREE.CylinderGeometry(.58,.86,2.6,14), FX,2.0,FZ));
-  fGold.push(xf(new THREE.TorusGeometry(.80,.09,6,18).rotateX(PI/2), FX,1.02,FZ));
-  fGold.push(xf(new THREE.TorusGeometry(.66,.08,6,18).rotateX(PI/2), FX,3.14,FZ));
-  /* middle basin */
+  fGold.push(xf(new THREE.TorusGeometry(5.55,.15,8,44).rotateX(PI/2), FX,1.13,FZ));
+  fGold.push(xf(new THREE.TorusGeometry(5.92,.065,6,44).rotateX(PI/2), FX,.66,FZ));
+  /* 24 gilded fluted frieze pilasters & alternating medallions around outer basin */
+  for (let i = 0; i < 24; i++){
+    const a = i / 24 * TAU, aMid = (i + .5) / 24 * TAU;
+    fGold.push(xf(new THREE.BoxGeometry(.11, .84, .14), FX + Math.sin(a)*5.88, .66, FZ + Math.cos(a)*5.88, a));
+    fGold.push(xf(new THREE.CylinderGeometry(.17, .17, .07, 8).rotateX(PI/2), FX + Math.sin(aMid)*5.91, .66, FZ + Math.cos(aMid)*5.91, aMid));
+  }
+  /* submerged royal-sapphire pool beds (gives liquid depth beneath translucent waterDiscs) */
+  P.crimson.push(xf(new THREE.CircleGeometry(5.12, 36).rotateX(-PI/2), FX, .54, FZ));
+  P.crimson.push(xf(new THREE.CircleGeometry(2.48, 28).rotateX(-PI/2), FX, 3.60, FZ));
+  /* 12 radial gold floor inlays beneath the lower pool */
+  for (let i = 0; i < 12; i++){
+    const a = i / 12 * TAU;
+    fGold.push(xf(new THREE.BoxGeometry(.09, .03, 3.8), FX + Math.sin(a)*2.9, .57, FZ + Math.cos(a)*2.9, a));
+  }
+
+  /* procedural central column fallback (replaced cleanly when fountain.glb loads) */
+  stemWhite.push(xf(new THREE.CylinderGeometry(.58,.86,2.6,14), FX,2.0,FZ));
+  stemGold.push(xf(new THREE.TorusGeometry(.80,.09,6,18).rotateX(PI/2), FX,1.02,FZ));
+  stemGold.push(xf(new THREE.TorusGeometry(.66,.08,6,18).rotateX(PI/2), FX,3.14,FZ));
+  stemWhite.push(xf(new THREE.CylinderGeometry(.34,.5,1.5,12), FX,4.6,FZ));
+
+  /* middle basin — ornate gilded ribs, double beaded rim & 16 water spouts */
   fWhite.push(xf(new THREE.LatheGeometry([
     new THREE.Vector2(.18,0), new THREE.Vector2(2.62,.22), new THREE.Vector2(2.92,.62),
     new THREE.Vector2(2.72,.84), new THREE.Vector2(2.50,.50)
   ], 30), FX,3.08,FZ));
-  fGold.push(xf(new THREE.TorusGeometry(2.78,.10,7,36).rotateX(PI/2), FX,3.92,FZ));
-  /* upper stem + top basin */
-  fWhite.push(xf(new THREE.CylinderGeometry(.34,.5,1.5,12), FX,4.6,FZ));
+  fGold.push(xf(new THREE.TorusGeometry(2.78,.11,7,36).rotateX(PI/2), FX,3.93,FZ));
+  fGold.push(xf(new THREE.TorusGeometry(2.91,.06,6,36).rotateX(PI/2), FX,3.70,FZ));
+  for (let i = 0; i < 16; i++){
+    const a = i / 16 * TAU;
+    const rib = new THREE.BoxGeometry(.10, .86, .12);
+    rib.rotateX(.72);
+    fGold.push(xf(rib, FX + Math.sin(a)*2.58, 3.45, FZ + Math.cos(a)*2.58, a));
+    fGold.push(xf(new THREE.ConeGeometry(.07, .24, 6).rotateX(PI), FX + Math.sin(a)*2.94, 3.74, FZ + Math.cos(a)*2.94, a));
+  }
+
+  /* upper basin + sculpted gilded lotus crown nozzle */
   fWhite.push(xf(new THREE.LatheGeometry([
     new THREE.Vector2(.12,0), new THREE.Vector2(1.46,.16), new THREE.Vector2(1.68,.52),
     new THREE.Vector2(1.50,.70), new THREE.Vector2(1.34,.42)
   ], 26), FX,5.28,FZ));
-  fGold.push(xf(new THREE.TorusGeometry(1.56,.08,7,30).rotateX(PI/2), FX,5.98,FZ));
-  /* gold crown */
-  fGold.push(xf(new THREE.SphereGeometry(.40,14,10), FX,6.42,FZ));
-  fGold.push(xf(new THREE.ConeGeometry(.16,.6,10), FX,6.95,FZ));
+  fGold.push(xf(new THREE.TorusGeometry(1.56,.09,7,30).rotateX(PI/2), FX,5.99,FZ));
+  fGold.push(xf(new THREE.TorusGeometry(1.67,.05,6,30).rotateX(PI/2), FX,5.78,FZ));
+  for (let i = 0; i < 12; i++){
+    const a = i / 12 * TAU;
+    const urib = new THREE.BoxGeometry(.075, .58, .09);
+    urib.rotateX(.62);
+    fGold.push(xf(urib, FX + Math.sin(a)*1.48, 5.56, FZ + Math.cos(a)*1.48, a));
+  }
+  /* lotus chalice crown nozzle at y=6.0..7.2 */
+  fGold.push(xf(new THREE.CylinderGeometry(.36, .48, .55, 12), FX, 6.28, FZ));
+  fGold.push(xf(new THREE.TorusGeometry(.44, .065, 6, 16).rotateX(PI/2), FX, 6.56, FZ));
+  for (let i = 0; i < 8; i++){
+    const a = i / 8 * TAU;
+    const pet = new THREE.ConeGeometry(.14, .58, 5);
+    pet.rotateX(.36);
+    fGold.push(xf(pet, FX + Math.sin(a)*.38, 6.62, FZ + Math.cos(a)*.38, a));
+  }
+  fGold.push(xf(new THREE.SphereGeometry(.30,12,8), FX,6.72,FZ));
+  fGold.push(xf(new THREE.ConeGeometry(.14,.55,10), FX,7.14,FZ));
+
   const fWhiteM = new THREE.Mesh(mergeGeometries(fWhite.map(g=> g.index ? g.toNonIndexed() : g)), MAT.white);
   fWhiteM.castShadow = SHADOWS; fWhiteM.receiveShadow = SHADOWS;
   const fGoldM = new THREE.Mesh(mergeGeometries(fGold.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
   fGoldM.castShadow = SHADOWS; fGoldM.receiveShadow = SHADOWS;
-  heroFountain.add(fWhiteM, fGoldM);
+  fountainCourt.add(fWhiteM, fGoldM);
 
-  /* flowing water — UV-scrolled shader streams falling basin to basin */
+  const sWhiteM = new THREE.Mesh(mergeGeometries(stemWhite.map(g=> g.index ? g.toNonIndexed() : g)), MAT.white);
+  const sGoldM = new THREE.Mesh(mergeGeometries(stemGold.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+  heroFountain.add(sWhiteM, sGoldM);
+
+  /* flowing water — sculpted sunlit rivulet curtains falling basin to basin */
   const streamMat = new THREE.ShaderMaterial({
     transparent:true, depthWrite:false, side:THREE.DoubleSide,
-    uniforms:{ uTime:{value:0} },
-    vertexShader:`varying vec2 vUv; void main(){ vUv=uv;
-      gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader:`uniform float uTime; varying vec2 vUv;
+    uniforms:{ uTime:{value:0}, uWTint: RIVER.tint },
+    vertexShader:`varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main(){ vUv=uv; vN=normalize(normalMatrix*normal);
+        vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix*mv; }`,
+    fragmentShader:`uniform float uTime; uniform vec3 uWTint;
+      varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+      float n2(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+        return mix(mix(h2(i),h2(i+vec2(1,0)),u.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),u.x), u.y); }
       void main(){
-        float fall = fract(vUv.y*3.0 + uTime*0.9);
-        float streak = 0.5 + 0.3*sin(vUv.x*80.0) + 0.3*sin(fall*6.28318 + vUv.x*34.0);
-        float a = clamp(streak,0.0,1.0)*0.55;
-        a *= smoothstep(1.0,0.85,vUv.y)*smoothstep(0.0,0.15,vUv.y);
-        gl_FragColor = vec4(0.88,0.95,1.0,a);
+        float fall = vUv.y*3.2 + uTime*1.35;
+        float riv = 0.5 + 0.5*sin(vUv.x * 16.0 * 6.28318);
+        float fine = n2(vec2(vUv.x*36.0, fall*4.0)) * 0.65 + n2(vec2(vUv.x*72.0 + 3.7, fall*7.5)) * 0.35;
+        float streak = smoothstep(0.24, 0.90, riv*0.48 + fine*0.72);
+        float foam = smoothstep(0.20, 0.0, vUv.y)*0.55 + smoothstep(0.86, 1.0, vUv.y)*0.30;
+        float fres = pow(1.0 - abs(dot(vN, vV)), 1.6);
+        float edge = smoothstep(1.0, 0.92, vUv.y) * smoothstep(0.0, 0.08, vUv.y);
+        vec3 aqua = vec3(0.54, 0.78, 0.96);
+        vec3 sunlit = vec3(1.0, 0.98, 0.92);
+        vec3 col = mix(aqua, sunlit, clamp(streak*0.85 + foam + fres*0.45, 0.0, 1.0)) * uWTint;
+        float a = clamp((0.24 + streak*0.56 + foam*0.42 + fres*0.20) * edge, 0.0, 0.88);
+        gl_FragColor = vec4(col, a);
       }`
   });
   tickers.push(t=>{ streamMat.uniforms.uTime.value = t; });
-  const st1 = new THREE.Mesh(new THREE.CylinderGeometry(1.50, 2.20, 2.05, 24, 4, true), streamMat);
-  st1.position.set(FX, 4.93, FZ);
-  const st2 = new THREE.Mesh(new THREE.CylinderGeometry(2.62, 4.50, 2.90, 28, 4, true), streamMat);
-  st2.position.set(FX, 2.42, FZ);
-  heroFountain.add(st1, st2);
+  const st1 = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 2.26, 2.08, 28, 4, true), streamMat);
+  st1.position.set(FX, 4.94, FZ);
+  const st2 = new THREE.Mesh(new THREE.CylinderGeometry(2.74, 4.62, 2.96, 32, 4, true), streamMat);
+  st2.position.set(FX, 2.44, FZ);
+  fountainCourt.add(st1, st2);
 
-  /* one faint rainbow shimmer in the spray */
+  /* NEW: Living Waters soaring central plume + 4 perimeter rim jets (+1 draw, ~950 tris) */
+  {
+    const plumeParts = [];
+    /* central ascending core jet (y=6.8..13.2) */
+    plumeParts.push(xf(new THREE.CylinderGeometry(.68, .22, 6.4, 18, 6, true), FX, 10.0, FZ));
+    /* outer flared mist-curtain bell cascading back into the top bowl (y=6.2..12.2) */
+    plumeParts.push(xf(new THREE.CylinderGeometry(1.38, .48, 5.8, 20, 6, true), FX, 9.2, FZ));
+    /* 4 graceful perimeter vertical water jets rising inside the lower basin */
+    for (let i = 0; i < 4; i++){
+      const a = i * PI / 2;
+      const jx = FX + Math.sin(a)*4.55, jz = FZ + Math.cos(a)*4.55;
+      plumeParts.push(xf(new THREE.CylinderGeometry(.22, .08, 3.1, 10, 4, true), jx, 2.55, jz));
+    }
+    const plumeMat = new THREE.ShaderMaterial({
+      transparent:true, depthWrite:false, side:THREE.DoubleSide,
+      uniforms:{ uTime:{value:0}, uWTint: RIVER.tint },
+      vertexShader:`varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+        void main(){ vUv=uv; vN=normalize(normalMatrix*normal);
+          vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz);
+          gl_Position = projectionMatrix*mv; }`,
+      fragmentShader:`uniform float uTime; uniform vec3 uWTint;
+        varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+        float n2(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+          return mix(mix(h2(i),h2(i+vec2(1,0)),u.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),u.x), u.y); }
+        void main(){
+          float rise = vUv.y*3.8 - uTime*2.1;
+          float a1 = n2(vec2(vUv.x*18.0, rise*3.2));
+          float a2 = n2(vec2(vUv.x*34.0 + 5.3, rise*6.4 + uTime*0.8));
+          float spray = smoothstep(0.22, 0.88, a1*0.62 + a2*0.58);
+          float env = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.42, vUv.y);
+          float core = 0.45 + 0.55*abs(dot(vN, vV));
+          vec3 col = mix(vec3(0.76, 0.90, 0.99), vec3(1.0, 0.99, 0.94), spray) * uWTint;
+          float alpha = clamp((0.18 + spray*0.64) * env * core, 0.0, 0.82);
+          gl_FragColor = vec4(col, alpha);
+        }`
+    });
+    const plumeMesh = new THREE.Mesh(mergeGeometries(plumeParts.map(g=> g.index ? g.toNonIndexed() : g)), plumeMat);
+    plumeMesh.name = 'FOUNTAIN.plume';
+    fountainCourt.add(plumeMesh);
+    tickers.push(t=>{ plumeMat.uniforms.uTime.value = t; });
+  }
+
+  /* soft secondary rainbow glints in the lower spray */
   const rainbowTex = canvasTex(128,(g,w,h)=>{
     g.clearRect(0,0,w,h);
     const bands = ['rgba(255,90,90,','rgba(255,170,60,','rgba(255,235,90,',
@@ -4619,12 +4742,13 @@ function addBuilding(x,z,ry,big,enter){
     }
   });
   const rainbow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map:rainbowTex, transparent:true, opacity:.20, depthWrite:false }));
-  rainbow.position.set(FX+1.6, 5.4, FZ+1.2);
-  rainbow.scale.set(5.2, 3.0, 1);
+    map:rainbowTex, transparent:true, opacity:.24, depthWrite:false }));
+  rainbow.position.set(FX+1.8, 4.9, FZ+2.6);
+  rainbow.scale.set(4.8, 2.8, 1);
+  rainbow.userData.extOnly = true;
   scene.add(rainbow);   /* survives a GLB fountain swap, like the spray */
   /* PASS C — the rainbow doubles its presence as the hour sinks to gold */
-  tickers.push(t=>{ rainbow.material.opacity = (.15 + .07*Math.sin(t*1.7)) * (1 + (1 - HOUR.h)*.85); });
+  tickers.push(t=>{ rainbow.material.opacity = (.18 + .07*Math.sin(t*1.7)) * (1 + (1 - HOUR.h)*.65); });
 
   /* ========== WATCH A — THE WATERS (TRUE VISION, boards 01+05) ==========
      (1) A second faint rainbow standing in the far spray.
@@ -4635,11 +4759,12 @@ function addBuilding(x,z,ry,big,enter){
      (3) The pools SHIMMER — every waterDisc breathes its opacity.
      +3 draw calls, ~1.6k tris. */
   const rainbow2 = new THREE.Sprite(new THREE.SpriteMaterial({
-    map:rainbowTex, transparent:true, opacity:.13, depthWrite:false }));
-  rainbow2.position.set(FX-2.1, 4.6, FZ-1.6);
-  rainbow2.scale.set(3.9, 2.3, 1);
+    map:rainbowTex, transparent:true, opacity:.16, depthWrite:false }));
+  rainbow2.position.set(FX-2.2, 4.4, FZ-2.4);
+  rainbow2.scale.set(3.8, 2.2, 1);
+  rainbow2.userData.extOnly = true;
   scene.add(rainbow2);
-  tickers.push(t=>{ rainbow2.material.opacity = (.10 + .05*Math.sin(t*1.3 + 2.1)) * (1 + (1 - HOUR.h)*.85); });
+  tickers.push(t=>{ rainbow2.material.opacity = (.12 + .05*Math.sin(t*1.3 + 2.1)) * (1 + (1 - HOUR.h)*.65); });
 
   {
     const WX = -63.2, WZ = 8, WH = 12.5, WW = 3.4;
@@ -5194,11 +5319,11 @@ function addBuilding(x,z,ry,big,enter){
     });
   });
 
-  const wMat = new THREE.MeshStandardMaterial({ color:0xcfeaff, transparent:true, opacity:.8,
-    roughness:.13, metalness:.15, envMapIntensity:1.15 });
+  const wMat = new THREE.MeshStandardMaterial({ color:0x8fd0f5, transparent:true, opacity:.66,
+    roughness:.08, metalness:.22, envMapIntensity:1.25 });
   for (const [r,y] of [[5.10,.95],[2.50,3.9],[1.38,5.95]]){
     const w = new THREE.Mesh(new THREE.CircleGeometry(r,28).rotateX(-PI/2), wMat);
-    w.position.set(FX,y,FZ); heroFountain.add(w); waterDiscs.push(w);
+    w.position.set(FX,y,FZ); fountainCourt.add(w); waterDiscs.push(w);
   }
 
   /* fine spray burst */
@@ -5216,12 +5341,12 @@ function addBuilding(x,z,ry,big,enter){
     const a = rng()*TAU, band = i % 20;
     const up = band < 9, mid = !up && band < 15;
     base[i*3] = FX + (up ? 0 : Math.sin(a)*(mid ? 2.6 : 4.15));
-    base[i*3+1] = up ? 6.5 : (mid ? 3.6 : 1.5);
+    base[i*3+1] = up ? 6.8 : (mid ? 3.6 : 1.5);
     base[i*3+2] = FZ + (up ? 0 : Math.cos(a)*(mid ? 2.6 : 4.15));
     const r1 = rr(0, 1), r2 = rr(0, 1);
-    const sp = up ? .5 + r1*.6 : (mid ? .9 + r1*.7 : 1.35 + r1*.85);
+    const sp = up ? .55 + r1*.75 : (mid ? .9 + r1*.7 : 1.35 + r1*.85);
     vel[i*3] = Math.sin(a)*sp;
-    vel[i*3+1] = up ? 3.6 + r2*1.6 : (mid ? 2.1 + r2*1.0 : 1.1 + r2*.7);
+    vel[i*3+1] = up ? 4.8 + r2*2.2 : (mid ? 2.2 + r2*1.0 : 1.2 + r2*.75);
     vel[i*3+2] = Math.cos(a)*sp;
     cTmp.setHSL(.552 + rng()*.05, .30, .90);
     col[i*3]=cTmp.r; col[i*3+1]=cTmp.g; col[i*3+2]=cTmp.b;
@@ -5270,35 +5395,41 @@ function addBuilding(x,z,ry,big,enter){
      fountainAngel houses). The court's own paving is already rich —
      its pattern waits on his circle (rerun scope). */
   {
-    /* THE RAINBOW IN THE SPRAY — an emerald-to-rose bow arcing through
-       the mist above the second tier; hour-linked like the confluence
-       (dawn/vespers strongest), additive whisper, +1 draw. */
-    const bowG = new THREE.TorusGeometry(5.5, .62, 8, 44, PI);
+    /* PHASE B #2 — PRISMATIC RAINBOW ARC (Plate 5): broadside curved spectral
+       ribbon framing the fountain mist, oriented toward the East/SE court approach
+       with NormalBlending Gaussian 7-band iridescence that reads vividly in
+       permanent bright daylight without tripping bloom. 128 tris, 0 net new draws. */
+    const bowG = new THREE.RingGeometry(5.7, 7.6, 64, 1, 0, PI);
     const bowM = new THREE.ShaderMaterial({
       transparent:true, depthWrite:false, side:THREE.DoubleSide,
-      blending:THREE.AdditiveBlending,
-      uniforms:{ uTime:{value:0}, uAmp:{value:.42} },
+      uniforms:{ uTime:{value:0}, uAmp:{value:.56} },
       vertexShader:`varying vec3 vP;
         void main(){ vP=position;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
       fragmentShader:`uniform float uTime,uAmp; varying vec3 vP;
         void main(){
           float r = length(vP.xy);
-          float t = clamp((r-4.88)/1.24, 0., 1.);
-          vec3 col = mix(vec3(.48,.22,.55), vec3(.18,.34,.66), smoothstep(.0,.25,t));   /* violet -> blue */
-          col = mix(col, vec3(.14,.52,.32), smoothstep(.28,.5,t));                      /* -> emerald */
-          col = mix(col, vec3(.72,.6,.18),  smoothstep(.52,.74,t));                     /* -> gold */
-          col = mix(col, vec3(.66,.28,.24), smoothstep(.78,1.,t));                      /* -> rose rim */
-          float breathe = .84 + .16*sin(uTime*.6);
-          float ends = smoothstep(.02,.16,abs(atan(vP.y,vP.x)));
-          gl_FragColor = vec4(col, uAmp * breathe * ends);
+          float t = clamp((r - 5.7) / 1.9, 0.0, 1.0);
+          /* smooth 7-band spectral prism (violet inner -> rose-crimson outer) */
+          vec3 col = mix(vec3(.52,.28,.88), vec3(.22,.50,.96), smoothstep(.04,.22,t));
+          col = mix(col, vec3(.16,.78,.86), smoothstep(.22,.38,t));
+          col = mix(col, vec3(.24,.84,.44), smoothstep(.38,.52,t));
+          col = mix(col, vec3(.98,.84,.24), smoothstep(.52,.68,t));
+          col = mix(col, vec3(.98,.54,.20), smoothstep(.68,.84,t));
+          col = mix(col, vec3(.92,.28,.34), smoothstep(.84,.96,t));
+          float radEnv = smoothstep(0.0, 0.22, t) * smoothstep(1.0, 0.78, t);
+          float ang = atan(vP.y, vP.x);
+          float endFade = smoothstep(0.04, 0.34, ang) * smoothstep(3.10, 2.80, ang);
+          float shimmer = 0.88 + 0.12*sin(uTime*0.75 + ang*3.0);
+          gl_FragColor = vec4(col, uAmp * radEnv * endFade * shimmer);
         }`});
     const bow = new THREE.Mesh(bowG, bowM);
-    bow.position.set(FX, 3.1, FZ);
-    bow.rotation.y = .30;   /* nearly faces the court's north approach, still crossing the spray */
-    scene.add(bow);
+    bow.name = 'FOUNTAIN.rainbowArc';
+    bow.position.set(FX - 1.2, 2.1, FZ);
+    bow.rotation.y = PI/2 - 0.14;   /* broadside to the East court camera & Tree Plaza approach */
+    fountainCourt.add(bow);
     tickers.push(t=>{ bowM.uniforms.uTime.value = t;
-      bowM.uniforms.uAmp.value = .42 * (1 + (1 - HOUR.h)*.85 + HOUR.v*.4); });
+      bowM.uniforms.uAmp.value = .56 * (1 + (1 - HOUR.h)*.35 + HOUR.v*.25); });
     /* THE URNS — six carved marble-and-gold urns on the old garden ring
        (r15.4, clear of the walkers' circuits — Law 15), EMPTY until the
        Seer's word returns the green. Lathe-carved, merged, zero draws. */
