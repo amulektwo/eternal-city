@@ -101,3 +101,7 @@ Files: `carvedstone2_{color,normal,roughness,ao,height}.jpg` — ACTIVE (stone t
 **License:** CC0 — per cgbookcase's license (https://www.cgbookcase.com/about)
 Files: `filigree1_{color,normal,roughness,height}.jpg` — ACTIVE (gold trim);
 normal converted DirectX→OpenGL (green-channel flip, numerically verified)
+
+## Phase XI · Kolob coastline
+
+The three WebP panoramas in `assets/kolob/` were generated with OpenAI image generation for this project. They depict fictional city shores and supply the distant scenery and water reflections. The wave texture is generated locally at runtime.

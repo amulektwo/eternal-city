@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'200741cb686c9b97f4aaed076bdbf0f70db14098a5622defa785868c9ea4e049';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c43604d0551c350c20f0c6dc1da9866801ac391b6e1e93564cadda7098276edb';
 
 try {
 
@@ -2643,7 +2643,7 @@ const cloudSprites = [];
     m.position.set(Math.sin(a)*r, y, Math.cos(a)*r);
     m.scale.set(s, s*.42, 1);
     m.userData = { a, r, y, sp: rr(.004,.012)*(rng()<.5?1:-1) };
-    scene.add(m); cloudSprites.push(m);
+    if(m.position.y>0){scene.add(m); cloudSprites.push(m);}
   };
   const nLow = TIER===0 ? 12 : 28, nHigh = TIER===0 ? 6 : 14;
   for (let i=0;i<nLow;i++)  mkCloud(rr(190,430), rr(-46,-24), rr(60,130), rr(.85,1.0));
@@ -2659,833 +2659,167 @@ const cloudSprites = [];
     m.position.set(Math.sin(a)*r, rr(-46,-30), Math.cos(a)*r);
     m.scale.set(rr(48,82), rr(18,30), 1);
     m.userData = { a, r, sp: rr(.003,.008)*(rng()<.5?1:-1) };
-    scene.add(m); cloudSprites.push(m);
+    if(m.position.y>0){scene.add(m); cloudSprites.push(m);}
   }
 }
 
-/* sea of clouds — two vast slowly-rotating discs */
-/* ================================================================
-   LOOP 6 · PASS D — THE HORIZON (board 04: the city goes on forever)
-   Two parallax bands of impostor spire-clusters standing out of the
-   cloud sea beyond the walls. Pure billboard cards, TWO merged meshes
-   (2 draws, ~200 tris). Haze is BAKED into unlit pale textures — fog-
-   matched by construction; far beyond the wall crowns (r≥185 vs 118.5)
-   so nothing can z-fight. Bases sink into the sea, tops stay far below
-   the cloud dome. Local seeded rng (layout law).
-================================================================ */
-/* ================================================================
-   OPERATION SISTER CITIES · PHASE 3 — THE ROSTER OF THE NATIONS
-   THE RING OF THE NATIONS — declared HERE (above the card bands) because
-   ONE list must rule both
-   the cards' carve and the cities' placement — the Gate-tour discipline.
-   The twelve gates stand at k·30°; REUBEN (k=0) looks down THE CAUSEWAY
-   and receives no nation (L3). THE FIRST CITY (az 18°, r 240, landed
-   2026-08-15) stands between gates 0 and 1 and is never regenerated —
-   her seed and every rng draw are frozen (`first:true`).
-   THE SEER'S PICK (2026-08-15): **THE TWELVE, LODDED, the band carved** —
-   eleven sisters join THE FIRST CITY, and the nations standing beyond 248 m
-   are built simpler (coarser domes, fewer facets, fewer towers), which no
-   pose can tell from the full build because distance already hides it.
-   `?ring=0` retires the ring to the first city alone (the escape hatch
-   idiom, as `?mirror=0`); `?ring=8|12` raise the Ring Sheet's alternates.
-================================================================ */
-const SISTER_ROSTER = (()=>{
-  const list = [{ az: 18, r: 240, seed: 24091, first: true, s: 1, lod: false }];
-  const raw = (qs.get('ring') || '').toUpperCase();
-  const q = (raw === '8' || raw === '12' || raw === '12L') ? raw : (raw === '0' ? '' : '12L');
-  if (q){
-    const gates = q === '8' ? [2,3,5,6,8,9,11] : [1,2,3,4,5,6,7,8,9,10,11];
-    for (const k of gates){
-      const rr = mulberry32(770000 + k*37);
-      /* gate 1 stands 12° off the first city — pushed OUT so the two
-         layer in depth instead of colliding in silhouette (L2: her own
-         radius is part of her identity) */
-      const r = k === 1 ? 296 : 205 + Math.round(rr()*92);
-      const s = 0.82 + rr()*0.50;
-      list.push({ az: k*30, r, seed: 24091 + k*911, first: false, s,
-                  lod: (q === '12L' && r > 248) });
-    }
-  }
-  return list;
-})();
-
-const HORIZON = { u: null };
+/* XI · Kolob. Metres relative to the street. The coast and its reflected
+   rays share a world cylinder so the horizon tracks the camera in flight. */
 {
-  /* ================================================================
-     THE GLORY OF THE NEARER NATIONS (beauty loop) — the LOOP 6-D near
-     spire band (r185-430) reborn with the proven LOOP 14-B living-city
-     treatment: a 6-column body+glow atlas of PALER, humbler nations
-     (Rev 21:24 — the near rank walks in her light, humbler than the bride
-     AND than the farther 14-B nations), threaded by THE LIVING HOUR
-     (window-wake at vespers, gilt spire-tips at dawn, hour tint), bases
-     dissolving into the cloud sea. REUSES the two merged band meshes +
-     their renderOrder/extOnly discipline — +0 draws, +0 tris; only the
-     canvas widens and the flat MeshBasicMaterial becomes a trimmed 14-B
-     ShaderMaterial. LOCAL mulberry32(8888) only (Law 15); no global rng().
-     BLOOM/GRADE UNTOUCHED: window/gilt amplitudes are MODEST + vespers-
-     gated so the near pinpricks never cross the shared 1.8 bloom line —
-     the other builder's r180 HIGHWAYS OF GLORY lamps stay byte-unchanged.
-     Zero-red by construction: windows/gilt live in the glow atlas R/G
-     channels (rgb(br,0,0) MASK) and map to warm/gilt vec3 — no red pigment. */
-  const hr = mulberry32(8888);
-  const hrr = (a,b)=> a + hr()*(b-a);
-  const COLS = 6, CW = 3072, CH = 512, colW = CW/COLS, base = CH*0.95;
-  const FOG = { r:0xd8, g:0xbd, b:0x94 };
-  const mixc = (c,f,t)=> Math.round(c + (f-c)*t);
-  const rgb = (r,g,b)=> 'rgb('+(r|0)+','+(g|0)+','+(b|0)+')';
-  const hazed = (r,g,b,t)=> rgb(mixc(r,FOG.r,t), mixc(g,FOG.g,t), mixc(b,FOG.b,t));
-  const bodyC = document.createElement('canvas'); bodyC.width = CW; bodyC.height = CH;
-  const glowC = document.createElement('canvas'); glowC.width = CW; glowC.height = CH;
-  const bg = bodyC.getContext('2d'), gg = glowC.getContext('2d');
-  bg.clearRect(0,0,CW,CH); gg.fillStyle = 'rgb(0,0,0)'; gg.fillRect(0,0,CW,CH);
-  for (let c = 0; c < COLS; c++){
-    const ox = c*colW + 8, w = colW - 16, cx = ox + w/2;
-    /* three depth rows; PALER + hazier than the r660 nations (Rev 21:24) */
-    const rows = [
-      { n:6+(hr()*3|0), haze:.66, hMin:.30, hMax:.60, wMin:16, wMax:36, win:.2 },
-      { n:8+(hr()*3|0), haze:.50, hMin:.24, hMax:.70, wMin:13, wMax:28, win:.5 },
-      { n:6+(hr()*3|0), haze:.34, hMin:.18, hMax:.54, wMin:14, wMax:24, win:.8 },
-    ];
-    const tips = [];
-    for (const R of rows){
-      for (let t = 0; t < R.n; t++){
-        const spread = 0.10 + 0.80*(t + hr()*.8)/R.n;
-        const bx = ox + w*spread;
-        const bw = hrr(R.wMin, R.wMax);
-        const bh = CH*hrr(R.hMin, R.hMax);
-        const top = base - bh;
-        const v0 = 226 - R.haze*34, v1 = 246 - R.haze*26;   /* humbler ivory than 14-B (232/250) */
-        const grd = bg.createLinearGradient(0, top, 0, base);
-        grd.addColorStop(0, hazed(v1, v1 - 6, v1 - 20, R.haze));
-        grd.addColorStop(1, hazed(v0 - 14, v0 - 18, v0 - 28, R.haze + .16));
-        bg.fillStyle = grd;
-        bg.fillRect(bx - bw/2, top, bw, bh);
-        bg.fillStyle = hazed(244, 234, 208, R.haze*.8);      /* sunlit ledge */
-        bg.fillRect(bx - bw/2, top, bw, 2.5);
-        const kind = hr();
-        if (kind < .30){                                      /* dome on a drum */
-          const dr = bw*.52;
-          bg.fillRect(bx - dr*.78, top - 4, dr*1.56, 4);
-          bg.beginPath(); bg.arc(bx, top - 4, dr, PI, 0); bg.fill();
-          bg.fillRect(bx - 1, top - 4 - dr - 6, 2, 7);
-          tips.push([bx, top - 4 - dr - 7, R.haze]);
-        } else if (kind < .44){                               /* twin spires over a gate */
-          for (const sx2 of [-bw*.30, bw*.30]){
-            bg.beginPath();
-            bg.moveTo(bx + sx2 - bw*.16, top); bg.lineTo(bx + sx2, top - hrr(14, 28)); bg.lineTo(bx + sx2 + bw*.16, top);
-            bg.closePath(); bg.fill();
-            tips.push([bx + sx2, top - hrr(14, 26), R.haze]);
-          }
-        } else if (kind < .78){                               /* spire + needle */
-          bg.beginPath();
-          bg.moveTo(bx - bw/2, top); bg.lineTo(bx, top - hrr(12, 28)); bg.lineTo(bx + bw/2, top);
-          bg.closePath(); bg.fill();
-          const ny = top - hrr(24, 42);
-          bg.fillRect(bx - 1, ny, 2, top - ny);
-          tips.push([bx, ny, R.haze]);
-        } else if (kind < .90){                               /* stepped crown */
-          bg.fillRect(bx - bw*.36, top - 6, bw*.72, 6);
-          bg.fillRect(bx - bw*.20, top - 12, bw*.40, 6);
-          if (hr() < .6) tips.push([bx, top - 14, R.haze]);
-        } else {                                              /* flat crown + cornice */
-          bg.fillRect(bx - bw/2 - 2, top - 3, bw + 4, 3);
-          if (hr() < .5) tips.push([bx, top - 5, R.haze]);
-        }
-        if (R.win > 0){                                       /* windows -> R channel (MASK, not red pigment) */
-          gg.save(); gg.globalCompositeOperation = 'lighter';
-          const rowsY = Math.max(2, (bh/9)|0), colsX = Math.max(1, (bw/5)|0);
-          for (let wy = 1; wy < rowsY; wy++)
-            for (let wx = 0; wx < colsX; wx++){
-              if (hr() > .40*R.win) continue;
-              const px = bx - bw/2 + 2.5 + wx*5 + hr()*1.5;
-              const py = top + 4 + wy*9 + hr()*2;
-              if (py > base - 6) continue;
-              const br = 120 + hr()*100;
-              gg.fillStyle = 'rgb(' + (br|0) + ',0,0)';
-              gg.fillRect(px, py, 1, 1);
-            }
-          gg.restore();
-        }
-      }
-    }
-    gg.save(); gg.globalCompositeOperation = 'lighter';        /* gilt tips -> G channel */
-    for (const tp of tips){
-      const g2 = gg.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], 2.8);
-      g2.addColorStop(0, 'rgba(0,' + Math.round(215*(1 - tp[2]*.5)) + ',0,1)');
-      g2.addColorStop(1, 'rgba(0,0,0,0)');
-      gg.fillStyle = g2; gg.beginPath(); gg.arc(tp[0], tp[1], 2.8, 0, TAU); gg.fill();
-    }
-    const gy = base - CH*.50;                                  /* faint god-glow -> B channel */
-    const g3 = gg.createRadialGradient(cx, gy, 4, cx, gy, w*.44);
-    g3.addColorStop(0, 'rgba(0,0,120,1)');
-    g3.addColorStop(1, 'rgba(0,0,0,0)');
-    gg.fillStyle = g3; gg.beginPath(); gg.arc(cx, gy, w*.44, 0, TAU); gg.fill();
-    gg.restore();
-    bg.save(); bg.globalCompositeOperation = 'destination-out';  /* base dissolves into the cloud sea */
-    const fd = bg.createLinearGradient(0, base - CH*.09, 0, base + CH*.03);
-    fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,1)');
-    bg.fillStyle = fd; bg.fillRect(c*colW, base - CH*.09, colW, CH*.15);
-    bg.restore();
+  const R=900, level=-12, loader=new THREE.TextureLoader();
+  function coastMap(name){
+    const tex=loader.load('assets/kolob/'+name+'.webp');
+    tex.colorSpace=THREE.SRGBColorSpace;
+    return {value:tex};
   }
-  const bodyTex = new THREE.CanvasTexture(bodyC); bodyTex.colorSpace = THREE.SRGBColorSpace; bodyTex.anisotropy = 4;
-  const glowTex = new THREE.CanvasTexture(glowC); glowTex.anisotropy = 4;
-  const uvCol = (geo, col, flip)=>{
-    const uv = geo.attributes.uv;
-    for (let i = 0; i < uv.count; i++){ let ux = uv.getX(i); if (flip) ux = 1 - ux; uv.setX(i, (ux + col)/COLS); }
-    return geo;
-  };
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: {
-      uBody: { value: bodyTex }, uGlow: { value: glowTex },
-      uHour: { value: new THREE.Vector2(.5, 0) },
-      uFog:  { value: new THREE.Color(0xd8bd94) },
-    },
-    vertexShader: `varying vec2 vUv; varying float vHaze; attribute float aHaze;
-      void main(){ vUv = uv; vHaze = aHaze;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uBody, uGlow; uniform vec2 uHour; uniform vec3 uFog;
-      varying vec2 vUv; varying float vHaze;
+  // Band-limited wave noise. Mip levels keep the surface quiet at orbit height.
+  const random=mulberry32(110219);
+  const pixels=Uint8Array.from({length:256*256*4},()=>random()*256);
+  const ripple=new THREE.DataTexture(pixels,256,256);
+  ripple.wrapS=ripple.wrapT=THREE.RepeatWrapping;
+  ripple.generateMipmaps=true;
+  ripple.magFilter=THREE.LinearFilter;
+  ripple.minFilter=THREE.LinearMipmapLinearFilter;
+  ripple.needsUpdate=true;
+  const u={noiseSea:{value:ripple},west:coastMap('306f'),east:coastMap('9553'),north:coastMap('9f0f'),
+    sun:{value:MEAN_SUN},clockSea:{value:0}};
+  tickers.push(t=>{u.clockSea.value=t;});
+  function add(name,g,m,y=0){
+    const body=new THREE.Mesh(g,m);
+    body.name='KOLOB.'+name;
+    body.position.y=y;
+    body.userData.extOnly=true;
+    scene.add(body);
+    return body;
+  }
+  const vs=`varying vec3 wp;
+    void main(){
+      vec4 w=modelMatrix*vec4(position,1.);
+      wp=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
+    }`;
+  const coast=`varying vec3 wp;
+    uniform sampler2D noiseSea,west,east,north;
+    uniform vec3 sun;
+    uniform float clockSea;
+    vec3 shore(vec2 p,float h){
+      float a=fract(atan(p.x,p.y)/6.2831853+.147)*3.;
+      float x=.08+.92*fract(a);
+      float b=smoothstep(.92,1.,x);
+      float v=h/660.;
+      vec2 s=vec2(x,v+.255),t=vec2(x-.92,v+.255);
+      if(a<1.)return mix(texture2D(west,s).rgb,texture2D(east,t+vec2(0.,.047)).rgb,b);
+      if(a<2.)return mix(texture2D(east,s+vec2(0.,.047)).rgb,texture2D(north,t).rgb,b);
+      return mix(texture2D(north,s).rgb,texture2D(west,t).rgb,b);
+    }`;
+  add('coast',new THREE.CylinderGeometry(R,R,448,192,1,true),
+    new THREE.ShaderMaterial({uniforms:u,side:THREE.BackSide,transparent:true,depthWrite:false,
+      vertexShader:vs,fragmentShader:coast+`
       void main(){
-        vec4 b = texture2D(uBody, vUv);
-        if (b.a < 0.05) discard;
-        vec3 glow = texture2D(uGlow, vUv).rgb;
-        float h = uHour.x, v = uHour.y;
-        vec3 tint = mix(vec3(1.12,1.02,0.82), vec3(1.04,1.00,0.92), h);
-        tint = mix(tint, vec3(0.82,0.86,1.05), v*0.70);
-        /* THE NATIONS BY DAY (2026-08-11 audit): the cards read as pale
-           cutouts under the constant celestial light. Day clarity rises
-           and the windows keep a living glint at every hour; the VESPERS
-           totals are preserved EXACTLY (each day-floor raise is paid for
-           by the same cut to the v-coefficient), and the day amplitudes
-           stay far below the shared 1.8 bloom line. */
-        float hz = vHaze * (1.0 - 0.38*h + 0.10*v);
-        vec3 col = b.rgb * tint;
-        col = mix(col, uFog*1.10, hz);
-        float winAmp = 0.85 + 0.12*(1.0 - h) + 0.50*v;
-        col += vec3(1.0,0.84,0.55) * glow.r * winAmp * (1.0 - hz*0.55);
-        float tipAmp = max(0.70 + 0.55*(1.0 - h) - 0.30*v, 0.20);
-        col += vec3(1.0,0.85,0.46) * glow.g * tipAmp * (1.0 - hz*0.55);
-        float gAmp = 0.78 + 0.32*(1.0 - h) + 0.17*v;
-        col += vec3(1.0,0.93,0.74) * glow.b * gAmp * 0.32;
-        gl_FragColor = vec4(col, b.a * (1.0 - hz*0.30));
-      }`,
-  });
-  HORIZON.u = mat.uniforms;
-  const bands = [
-    { r0:185, r1:235, n:22, w:58,  hgt:64, yb:-14, haze:.30 },
-    { r0:320, r1:430, n:26, w:115, hgt:92, yb:-18, haze:.52 },
-  ];
-  for (const b of bands){
-    const parts = [], hazeArr = [];
-    for (let i = 0; i < b.n; i++){
-      const a = (i + hr()*.6)/b.n*TAU, r = hrr(b.r0, b.r1);
-      const sw = hrr(.8,1.3), sh = hrr(.75,1.2);
-      const col = (hr()*COLS)|0, flip = hr() < .5;
-      const hz = Math.min(.82, b.haze + hr()*.12);
-      /* THE NATIONS own their bearings: the near band parts ±9° around
-         every roster city so no depthless card over-draws a true body.
-         Every rng draw above is consumed BEFORE the carve, so every
-         surviving card keeps its exact place (Law 15 / Law 40). */
-      if (b.r0 === 185){
-        let carved = false;
-        for (const S of SISTER_ROSTER){
-          let da = (a - S.az*PI/180) % TAU;
-          if (da > PI) da -= TAU; if (da < -PI) da += TAU;
-          if (Math.abs(da) < 9*PI/180){ carved = true; break; }
-        }
-        if (carved) continue;
-      }
-      let g2 = new THREE.PlaneGeometry(b.w*sw, b.hgt*sh);
-      uvCol(g2, col, flip);
-      xf(g2, Math.sin(a)*r, b.yb + b.hgt*.45, Math.cos(a)*r, a + PI);
-      if (g2.index) g2 = g2.toNonIndexed();
-      parts.push(g2);
-      for (let k = 0; k < g2.attributes.position.count; k++) hazeArr.push(hz);
-    }
-    const merged = mergeGeometries(parts);
-    merged.setAttribute('aHaze', new THREE.Float32BufferAttribute(hazeArr, 1));
-    const m = new THREE.Mesh(merged, mat);
-    m.frustumCulled = false; m.renderOrder = -1;   /* behind the city's transparents */
-    m.userData.extOnly = true;
-    scene.add(m);
-  }
-}
+        float h=wp.y+12.;
+        gl_FragColor=vec4(shore(wp.xz,h),1.-smoothstep(180.,432.,h));
+      }`}),level+222).renderOrder=-10;
 
-/* ================================================================
-   LOOP 13-D — THE WORLD BEYOND (the eternal planet the city sits upon)
-   Beyond the walls and the distant city-spires, a CELESTIAL LANDSCAPE:
-   luminous cliffs and flat-topped tableland mesas rising out of the cloud
-   sea and receding to the horizon. Same impostor discipline as Loop 6-D —
-   painted billboard cards facing the city, merged (2 draws, ~100 tris),
-   renderOrder -1, haze BAKED into the texture so they fog-match by
-   construction. Bases dissolve into the sea; nothing walkable (set
-   dressing). Reads from the rampart horizon and through the open gates.
-================================================================ */
-{
-  const fr = mulberry32(13013);
-  const frr = (a,b)=> a + fr()*(b-a);
-  const mkFarCountry = (contrast, warm)=> canvasTex(256, (g,w,h)=>{
-    g.clearRect(0,0,w,h);
-    /* PASS A — THE MESAS RE-CARVED (the carried 13-D flag, WO-20260714-03):
-       the old profile was lineTo verticals under dead-flat crowns — right
-       angles that read as boxy slabs from the rampart and the prospect.
-       The tableland is now CARVED: an eased plateau profile with worn,
-       rounded shoulders and a gentle crown undulation (no right angle
-       anywhere against the sky), horizontally-continuous sedimentary
-       STRATA banding clipped inside the silhouette (layers running
-       through every mesa, as tableland truly weathers), ledge-shadow
-       lines at the strata edges, and a crown light that FOLLOWS the
-       profile curve instead of a flat rect. Texture-only — same two
-       merged meshes, same tris; the painter consumes ZERO global fr()
-       draws (local rng only), so every card keeps its exact place. */
-    const lr = mulberry32(40713 + ((contrast*7 + warm*13)|0));
-    const ranges = [
-      { base:h*.60, amp:h*.30, fr:176+contrast*10, fg:138+contrast*8, fb:86+warm*8,
-        top:`rgb(${232+contrast*14},${196+contrast*12},${132+warm*14})` },
-      { base:h*.82, amp:h*.44, fr:168+contrast*8, fg:140+contrast*6, fb:100+warm*6,
-        top:`rgb(${216+contrast*12},${190+contrast*10},${146+warm*10})` },
-    ];
-    for (const R of ranges){
-      /* 1 · the carved profile: plateau levels joined by worn shoulders */
-      const segs = [];
-      let xx = -40, lvl = .40 + lr()*.55;
-      while (xx < w + 80){
-        const sw = w*.10 + lr()*w*.24;                /* broad tableland masses */
-        lvl = Math.max(.14, Math.min(1, lvl + (lr()-.5)*1.30));
-        segs.push([xx, sw, lvl]);
-        xx += sw;
-      }
-      const ph1 = lr()*6.28, ph2 = lr()*6.28;
-      const prof = new Float32Array(w+1);
-      for (let x = 0; x <= w; x++){
-        let si = 0; while (si < segs.length-1 && segs[si+1][0] <= x) si++;
-        const [sx, sw, sl] = segs[si];
-        const nl = segs[Math.min(si+1, segs.length-1)][2];
-        const tw = Math.min(w*.045, sw*.28);          /* shoulder span — worn, not noodled */
-        let t = (x - sx - (sw - tw)) / tw;
-        t = Math.max(0, Math.min(1, t));
-        t = t*t*(3-2*t);                              /* smooth = worn rock */
-        let lv = sl + (nl - sl)*t;
-        lv += .022*Math.sin(x*44/w + ph1) + .014*Math.sin(x*13/w + ph2);   /* crowns stay TABLELAND-flat */
-        prof[x] = R.base - R.amp*Math.max(.06, Math.min(1.04, lv));
-      }
-      /* 2 · the silhouette */
-      g.beginPath(); g.moveTo(0, h); g.lineTo(0, prof[0]);
-      for (let x = 1; x <= w; x++) g.lineTo(x, prof[x]);
-      g.lineTo(w, h); g.closePath();
-      g.fillStyle = `rgb(${R.fr},${R.fg},${R.fb})`; g.fill();
-      /* 3 · strata banding, clipped inside the rock (layers run THROUGH
-         every mesa — the tableland read) + ledge shadows at the edges */
-      g.save(); g.clip();
-      let yy = R.base - R.amp - 4, bi = 0;
-      while (yy < h){
-        const bh = 3 + lr()*4.5;
-        const dv = (lr() - .42) * 22;
-        g.fillStyle = `rgba(${R.fr+dv|0},${R.fg+dv*.8|0},${R.fb+dv*.6|0},.55)`;
-        g.fillRect(0, yy, w, bh);
-        if ((bi & 3) === 3){
-          g.fillStyle = 'rgba(58,40,22,.26)';
-          g.fillRect(0, yy + bh - 1, w, 1.4);
-        }
-        yy += bh; bi++;
-      }
-      /* 4 · the crown light follows every shoulder — dawn on the rim */
-      g.strokeStyle = R.top; g.lineWidth = Math.max(3, R.amp*.14);
-      g.lineJoin = 'round'; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(0, prof[0] + R.amp*.055);
-      for (let x = 1; x <= w; x++) g.lineTo(x, prof[x] + R.amp*.055);
-      g.stroke();
-      g.restore();
-    }
-    /* atmospheric base — the land dissolves into the cloud sea. LOOP 14-B:
-       an ERASE (destination-out), never a painted wash — the old cream
-       overlay filled the card's whole lower half and showed the card
-       BOUNDS as pale slabs on the horizon; an erase leaves only land,
-       melting into the real sea behind it. */
-    g.save(); g.globalCompositeOperation = 'destination-out';
-    const fade = g.createLinearGradient(0, h*.55, 0, h);
-    fade.addColorStop(0, 'rgba(0,0,0,0)');
-    fade.addColorStop(1, 'rgba(0,0,0,.95)');
-    g.fillStyle = fade; g.fillRect(0, h*.5, w, h*.5);
-    g.restore();
-  }, 1024);   /* PASS A: 256→1024 wide — the carved shoulders need the pixels */
-  const mkMat = (tex, op)=> new THREE.MeshBasicMaterial({
-    map:tex, transparent:true, opacity:op, alphaTest:.04, depthWrite:false, side:THREE.DoubleSide });
-  const ranges = [
-    { r0:250, r1:360, n:20, w:150, hgt:88,  yb:-22, tex:mkFarCountry(1, 1), op:.72 },   /* near cliffs */
-    { r0:440, r1:640, n:24, w:280, hgt:150, yb:-26, tex:mkFarCountry(0, 0), op:.44 },   /* far ranges */
-  ];
-  for (const R of ranges){
-    const parts = [];
-    for (let i = 0; i < R.n; i++){
-      const a = (i + fr()*.7)/R.n*TAU, r = frr(R.r0, R.r1);
-      const g2 = new THREE.PlaneGeometry(R.w*frr(.8,1.3), R.hgt*frr(.7,1.25));
-      xf(g2, Math.sin(a)*r, R.yb + R.hgt*.4, Math.cos(a)*r, a + PI);
-      parts.push(g2);
-    }
-    const m = new THREE.Mesh(
-      mergeGeometries(parts.map(g3=> g3.index ? g3.toNonIndexed() : g3)), mkMat(R.tex, R.op));
-    m.frustumCulled = false; m.renderOrder = -1;   /* distance-sorted among the horizon transparents */
-    m.userData.extOnly = true;
-    scene.add(m);
-  }
-}
-
-/* ================================================================
-   LOOP 14-B — THE FAR CITIES (Rev 21:24 — the nations walk in her light)
-   Beyond the tableland and the mid ridges, distant CELESTIAL CITIES stand
-   on the eternal planet's horizon — luminous spires, domes and towers,
-   smaller, hazier, humbler than New Jerusalem. Impostor discipline
-   (Loop 6-D): whole-cluster-per-card, silhouette-first — TRUE alpha-cut
-   skylines (no card bounds ever), haze painted INSIDE the silhouette and
-   finished per-city in the shader toward the 13-C fog. Each city is TWO
-   crossed cards carrying two DIFFERENT skyline columns of the same city
-   (front district / back district — parallax depth, never a ghost).
-   Detail within silhouette: window pinpricks (brightest at vespers),
-   gilt spire-tips (catch the low dawn sun), a faint god-glow over every
-   city. THE LIVING HOUR threads it all (uHour, written by the hour
-   block). ONE merged mesh, ONE ShaderMaterial, two canvas atlases:
-   +1 draw, 20 tris. renderOrder -1, depthWrite off, extOnly, nothing
-   walkable. Untouched: the 6-D spire bands and 13-D tableland stand as
-   the nearer layers of the same horizon.
-================================================================ */
-const FARCITY = { u: null };
-{
-  const fr = mulberry32(14014);
-  const frr = (a, b)=> a + fr()*(b - a);
-  /* L-2 rev 2 — THE NATIONS IN THE SEER'S EYE: eight richer columns
-     (384px each vs the old 341) — more skylines than cities, so no
-     two neighbours ever wear the same face */
-  const COLS = 8, CW = 3072, CH = 576, colW = CW/COLS;
-  const FOG = { r: 0xd8, g: 0xbd, b: 0x94 };   /* the 13-C horizon family */
-  const mixc = (c, f, t)=> Math.round(c + (f - c)*t);
-  const rgb = (r, g, b)=> 'rgb(' + (r|0) + ',' + (g|0) + ',' + (b|0) + ')';
-  const hazed = (r, g, b, t)=> rgb(mixc(r, FOG.r, t), mixc(g, FOG.g, t), mixc(b, FOG.b, t));
-
-  const bodyC = document.createElement('canvas'); bodyC.width = CW; bodyC.height = CH;
-  const glowC = document.createElement('canvas'); glowC.width = CW; glowC.height = CH;
-  const bg = bodyC.getContext('2d'), gg = glowC.getContext('2d');
-  bg.clearRect(0, 0, CW, CH);
-  gg.fillStyle = 'rgb(0,0,0)'; gg.fillRect(0, 0, CW, CH);   /* glow atlas: black = nothing */
-
-  for (let c = 0; c < COLS; c++){
-    const ox = c*colW + 10, w = colW - 20, base = CH*0.94;
-    const cx = ox + w/2;
-    /* four depth rows inside one city: far crown -> back -> mid -> front.
-       Denser than 14-B: the Seer asked to SEE the nations, not guess them */
-    const rows = [
-      { n: 5 + (fr()*3|0), haze: .62, hMin: .40, hMax: .70, wMin: 16, wMax: 34, win: 0 },
-      { n: 7 + (fr()*3|0), haze: .46, hMin: .32, hMax: .64, wMin: 14, wMax: 30, win: .25 },
-      { n: 8 + (fr()*3|0), haze: .26, hMin: .24, hMax: .80, wMin: 12, wMax: 26, win: .6 },
-      { n: 5 + (fr()*3|0), haze: .08, hMin: .16, hMax: .58, wMin: 14, wMax: 24, win: 1 },
-    ];
-    const tips = [];
-    for (const R of rows){
-      for (let t = 0; t < R.n; t++){
-        const spread = 0.10 + 0.80*(t + fr()*.8)/R.n;
-        const bx = ox + w*spread;
-        const bw = frr(R.wMin, R.wMax);
-        const bh = CH*frr(R.hMin, R.hMax);
-        const top = base - bh;
-        /* ivory of the nations — LUMINOUS (L-2 rev 2): the old 190-214
-           band read as a dark silhouette against the bright horizon */
-        const v0 = 232 - R.haze*34, v1 = 250 - R.haze*26;
-        const grd = bg.createLinearGradient(0, top, 0, base);
-        grd.addColorStop(0, hazed(v1, v1 - 6, v1 - 20, R.haze));
-        grd.addColorStop(1, hazed(v0 - 14, v0 - 18, v0 - 28, R.haze + .16));
-        bg.fillStyle = grd;
-        bg.fillRect(bx - bw/2, top, bw, bh);
-        bg.fillStyle = hazed(246, 236, 210, R.haze*.8);    /* sunlit ledge */
-        bg.fillRect(bx - bw/2, top, bw, 2.5);
-        const kind = fr();
-        if (kind < .30){                                    /* dome on a drum */
-          const dr = bw*.52;
-          bg.fillRect(bx - dr*.78, top - 4, dr*1.56, 4);    /* the drum ledge */
-          bg.beginPath(); bg.arc(bx, top - 4, dr, PI, 0); bg.fill();
-          bg.fillRect(bx - 1, top - 4 - dr - 7, 2, 8);      /* the finial */
-          tips.push([bx, top - 4 - dr - 8, R.haze]);
-        } else if (kind < .44){                             /* twin spires over a gate */
-          for (const sx2 of [-bw*.30, bw*.30]){
-            bg.beginPath();
-            bg.moveTo(bx + sx2 - bw*.16, top); bg.lineTo(bx + sx2, top - frr(16, 30)); bg.lineTo(bx + sx2 + bw*.16, top);
-            bg.closePath(); bg.fill();
-            tips.push([bx + sx2, top - frr(16, 28), R.haze]);
-          }
-        } else if (kind < .78){                             /* spire + needle */
-          bg.beginPath();
-          bg.moveTo(bx - bw/2, top); bg.lineTo(bx, top - frr(12, 30)); bg.lineTo(bx + bw/2, top);
-          bg.closePath(); bg.fill();
-          const ny = top - frr(26, 46);
-          bg.fillRect(bx - 1, ny, 2, top - ny);
-          tips.push([bx, ny, R.haze]);
-        } else if (kind < .90){                             /* stepped crown (ziggurat shoulders) */
-          bg.fillRect(bx - bw*.36, top - 6, bw*.72, 6);
-          bg.fillRect(bx - bw*.20, top - 12, bw*.40, 6);
-          if (fr() < .6) tips.push([bx, top - 14, R.haze]);
-        } else {                                            /* flat crown + cornice */
-          bg.fillRect(bx - bw/2 - 2, top - 3, bw + 4, 3);
-          if (fr() < .5) tips.push([bx, top - 5, R.haze]);
-        }
-        /* windows into the glow mask (R channel): lit rooms of the nations */
-        if (R.win > 0){
-          gg.save(); gg.globalCompositeOperation = 'lighter';
-          const rowsY = Math.max(2, (bh/8)|0), colsX = Math.max(1, (bw/5)|0);
-          for (let wy = 1; wy < rowsY; wy++)
-            for (let wx = 0; wx < colsX; wx++){
-              if (fr() > .48*R.win) continue;
-              const px = bx - bw/2 + 2.5 + wx*5 + fr()*1.5;
-              const py = top + 4 + wy*8 + fr()*2;
-              if (py > base - 6) continue;
-              const br = 135 + fr()*120;
-              gg.fillStyle = 'rgb(' + (br|0) + ',0,0)';
-              gg.fillRect(px, py, fr() < .28 ? 2 : 1, fr() < .38 ? 2 : 1);
-            }
-          gg.restore();
-        }
-      }
-    }
-    /* gilt spire-tips (G channel) */
-    gg.save(); gg.globalCompositeOperation = 'lighter';
-    for (const tp of tips){
-      const g2 = gg.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], 3.2);
-      g2.addColorStop(0, 'rgba(0,' + Math.round(235*(1 - tp[2]*.5)) + ',0,1)');
-      g2.addColorStop(1, 'rgba(0,0,0,0)');
-      gg.fillStyle = g2; gg.beginPath(); gg.arc(tp[0], tp[1], 3.2, 0, TAU); gg.fill();
-    }
-    /* the god-glow over the crown (B channel) */
-    const gy = base - CH*.52;
-    const g3 = gg.createRadialGradient(cx, gy, 4, cx, gy, w*.46);
-    g3.addColorStop(0, 'rgba(0,0,150,1)');
-    g3.addColorStop(1, 'rgba(0,0,0,0)');
-    gg.fillStyle = g3; gg.beginPath(); gg.arc(cx, gy, w*.46, 0, TAU); gg.fill();
-    gg.restore();
-    /* the base dissolves into the cloud sea */
-    bg.save(); bg.globalCompositeOperation = 'destination-out';
-    const fd = bg.createLinearGradient(0, base - CH*.10, 0, base + CH*.03);
-    fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,1)');
-    bg.fillStyle = fd; bg.fillRect(c*colW, base - CH*.10, colW, CH*.16);
-    bg.restore();
-  }
-  const bodyTex = new THREE.CanvasTexture(bodyC); bodyTex.colorSpace = THREE.SRGBColorSpace; bodyTex.anisotropy = 4;
-  const glowTex = new THREE.CanvasTexture(glowC); glowTex.anisotropy = 4;
-
-  /* five sister cities BEYOND the mid ridges (the 13-D far ranges end
-     ~r640): bearings clear the bright causeway axis; farther = hazier.
-     Two crossed cards each, two different skylines = the city's own depth. */
-  /* SEVEN sister cities — L-2 rev 2 fills the old 109-degree western
-     silence (az 218→327) with two more nations; "all around us" is now
-     true at every bearing. Bearings still clear the causeway axis. */
-  const cities = [
-    { az:  33, r: 660, w: 215, hgt: 152, yb: -20, haze: .24, cols: [0, 1] },
-    { az:  96, r: 700, w: 235, hgt: 160, yb: -22, haze: .34, cols: [2, 3] },
-    { az: 152, r: 740, w: 240, hgt: 155, yb: -22, haze: .44, cols: [4, 5] },
-    { az: 218, r: 700, w: 230, hgt: 152, yb: -22, haze: .38, cols: [6, 7] },
-    { az: 258, r: 730, w: 235, hgt: 158, yb: -22, haze: .40, cols: [1, 6] },
-    { az: 292, r: 770, w: 245, hgt: 162, yb: -23, haze: .48, cols: [5, 2] },
-    { az: 327, r: 800, w: 265, hgt: 168, yb: -24, haze: .54, cols: [3, 0] },
-  ];
-  const uvCol = (geo, c, flip)=>{
-    const uv = geo.attributes.uv;
-    for (let i = 0; i < uv.count; i++){
-      let ux = uv.getX(i); if (flip) ux = 1 - ux;
-      uv.setX(i, (ux + c)/COLS);
-    }
-    return geo;
-  };
-  const parts = [], hazeArr = [];
-  for (const ct of cities){
-    const a = ct.az*D2R;
-    const px = Math.sin(a)*ct.r, pz = Math.cos(a)*ct.r;
-    const pair = [
-      { dy: 0,   col: ct.cols[0], s: 1.00, hz: ct.haze,       flip: false },
-      { dy: .96, col: ct.cols[1], s: 0.86, hz: ct.haze + .14, flip: true  },  /* the back district */
-    ];
-    for (const p of pair){
-      let g2 = new THREE.PlaneGeometry(ct.w*p.s, ct.hgt*p.s);
-      uvCol(g2, p.col, p.flip);
-      xf(g2, px, ct.yb + ct.hgt*p.s*0.5, pz, a + PI + p.dy);
-      if (g2.index) g2 = g2.toNonIndexed();
-      parts.push(g2);
-      const hz = Math.min(.85, p.hz);
-      for (let i = 0; i < g2.attributes.position.count; i++) hazeArr.push(hz);
-    }
-  }
-  const merged = mergeGeometries(parts);
-  merged.setAttribute('aHaze', new THREE.Float32BufferAttribute(hazeArr, 1));
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: {
-      uBody: { value: bodyTex }, uGlow: { value: glowTex },
-      uHour: { value: new THREE.Vector2(.5, 0) },
-      uFog: { value: new THREE.Color(0xd8bd94) },
-    },
-    vertexShader: `varying vec2 vUv; varying float vHaze;
-      attribute float aHaze;
-      void main(){ vUv = uv; vHaze = aHaze;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uBody, uGlow; uniform vec2 uHour; uniform vec3 uFog;
-      varying vec2 vUv; varying float vHaze;
+  add('sea',new THREE.CircleGeometry(R+3,192).rotateX(-PI/2),
+    new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,vertexShader:vs,
+    fragmentShader:coast+`
       void main(){
-        vec4 b = texture2D(uBody, vUv);
-        if (b.a < 0.05) discard;
-        vec3 glow = texture2D(uGlow, vUv).rgb;
-        float h = uHour.x, v = uHour.y;
-        /* the hour: dawn-warm, noon-clear, vespers-deep — the nations wear
-           gold-ivory, never gray (L-2 rev 2) */
-        vec3 tint = mix(vec3(1.16, 1.03, 0.80), vec3(1.06, 1.00, 0.90), h);
-        tint = mix(tint, vec3(0.80, 0.85, 1.06), v*0.75);
-        /* THE NATIONS BY DAY: day clarity up, day windows alive — the
-           vespers totals preserved exactly (day-floor raise paid by the
-           same v-coefficient cut); amplitudes stay below the bloom line. */
-        float hz = vHaze * (1.0 - 0.42*h + 0.10*v);
-        vec3 col = b.rgb * tint;
-        /* haze lifts toward a LIT horizon (uFog alone pulled the nations
-           DOWN to a gray silhouette against the bloomed sky) */
-        col = mix(col, uFog*1.12, hz);
-        float winAmp = 1.30 + 0.24*(1.0 - h) + 0.97*v;
-        col += vec3(1.0, 0.84, 0.55) * glow.r * winAmp * (1.0 - hz*0.45);
-        /* gilt tips catch the constant key */
-        float tipAmp = max(1.05 + 0.95*(1.0 - h) - 0.35*v, 0.30);
-        col += vec3(1.0, 0.85, 0.46) * glow.g * tipAmp * (1.0 - hz*0.5);
-        /* the god-glow over every city */
-        float gAmp = 1.10 + 0.5*(1.0 - h) + 0.37*v;
-        col += vec3(1.0, 0.93, 0.74) * glow.b * gAmp * 0.48;
-        gl_FragColor = vec4(col, b.a * (1.0 - hz*0.22));
-      }`,
-  });
-  const mesh = new THREE.Mesh(merged, mat);
-  mesh.frustumCulled = false; mesh.renderOrder = -1;
-  mesh.userData.extOnly = true;
-  scene.add(mesh);
-  FARCITY.u = mat.uniforms;
-}
-
-/* ================================================================
-   OPERATION SISTER CITIES — THE FIRST CITY (Phase 2 · language C,
-   THE MINGLED NATIONS, with the gilt rims grafted — the Seer's pick
-   from the Skyline Sheet, 2026-08-15)
-   True geometry at the primary Reuben-facing anchor (az 18°, r 240,
-   clear of the causeway axis): a lesser temple mount, a gothic quarter,
-   a ring of round towers — no two forms alike (the roses' law) — rising
-   out of the cloud sea on its own island pedestal. ALWAYS ON.
-   · L1/UPROOTING: architecture only — no figures, no life.
-   · THE GLASS: named SISTER.* + userData.extOnly — no body in the
-     reflection, by two independent buildGlass laws.
-   · THE HOUR: window/gilt emissives rehost the FARCITY algebra verbatim
-     (winAmp 1.30+0.24(1−h)+0.97v · tipAmp max(1.05+0.95(1−h)−0.35v,.30));
-     the haze is the ENGINE's own 13-C fog, never baked.
-   · There is no night (Rev 21:25 · 22:5) — noon, the mean, vespers.
-   · Law 38: the far country's readers are SILHOUETTE against the sea
-     and GOLD against the ivory — the gilt rims are the ornament.
-   · Law 15: local mulberry32 only; the seed (24091) and every rng draw
-     keep the Seer-approved mockup-C massing EXACTLY (gilt grafts and
-     window texture consume no geometry rng).
-================================================================ */
-const SISTER = { tick: null };
-{
-  /* ---- ONE NATION, built in local coordinates ----
-     `first` reproduces THE FIRST CITY exactly (seed 24091, every draw in
-     its landed order — she is canon and is never regenerated). Her sisters
-     draw their own recipe from their own seed: which quarters they carry,
-     how many towers, how tall the mount, whether a wall rings them —
-     no two alike (L2, the roses' law). */
-  function nation(spec){
-    const sr = mulberry32(spec.seed);
-    const srr = (a,b)=> a + sr()*(b-a);
-    const win = [], stone = [], gilt = [];
-    const wbox = (w,h,d,x,y,z,ry=0)=>{
-      const g = new THREE.BoxGeometry(w,h,d);
-      const uv = g.attributes.uv, us = Math.max(.5, ((w+d)/2)/16), vs = Math.max(.5, h/16);
-      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i)*us, uv.getY(i)*vs);
-      win.push(xf(g, x,y,z, ry));
-    };
-    const LOD = !!spec.lod;
-    const spire = (r,hgt,x,y,z)=> stone.push(xf(new THREE.ConeGeometry(r,hgt, LOD?5:6), x,y,z));
-    const dome  = (r,x,y,z,sy=1)=> stone.push(xf(new THREE.SphereGeometry(r, LOD?8:10, LOD?5:7, 0,TAU,0,PI/2), x,y,z, 0, 1,sy,1));
-    const tip   = (x,y,z,s=1)=> gilt.push(xf(new THREE.ConeGeometry(.8*s, 3.6*s, 5), x,y,z));
-    const gring = (r,tube,x,y,z)=>{ const g = new THREE.TorusGeometry(r, tube, LOD?4:5, LOD?18:28); g.rotateX(PI/2); gilt.push(xf(g, x,y,z)); };
-    const G = -12;
-    stone.push(xf(new THREE.CylinderGeometry(34, 46, 46, LOD?12:18), 0, -35, 0));
-
-    if (spec.first){
-      /* ===== THE FIRST CITY — frozen canon, draw for draw ===== */
-      [[30, -11, -5], [21, -11, -5], [12, -11, -5]].forEach((t, i)=>{
-        wbox(t[0], 7, t[0], t[1], G + i*7 + 3.5, t[2]);
-        gilt.push(xf(new THREE.BoxGeometry(t[0]+.7, .45, t[0]+.7), t[1], G + i*7 + 7.1, t[2]));
-      });
-      dome(3.8, -11, G+21, -5); tip(-11, G+21+3.8+1.5, -5, 1);
-      for (let i = 0; i < 6; i++){
-        const x = 12 + srr(-5, 8), z = 4 + srr(-7, 8);
-        const w = srr(3, 5.5), hgt = srr(13, 32);
-        wbox(w, hgt, w, x, G + hgt/2, z, sr()*PI);
-        gilt.push(xf(new THREE.BoxGeometry(w+.5, .4, w+.5), x, G + hgt + .2, z));
-        if (sr() < .7){ spire(w*.6, srr(6, 12), x, G + hgt + srr(3, 6), z); tip(x, G + hgt + srr(9, 13), z, .75); }
-      }
-      for (let i = 0; i < 5; i++){
-        const a = (i/5 + .08)*TAU, r = 25;
-        const x = Math.sin(a)*r, z = Math.cos(a)*r;
-        const trr = srr(1.6, 2.3), hgt = srr(11, 24);
-        stone.push(xf(new THREE.CylinderGeometry(trr, trr*1.15, hgt, 8), x, G + hgt/2, z));
-        gring(trr*1.18, .16, x, G + hgt - .3, z);
-        dome(trr*1.35, x, G + hgt, z, 1.35); tip(x, G + hgt + trr*1.8 + 1.4, z, .7);
-      }
-      stone.push(xf(new THREE.CylinderGeometry(28.5, 29.2, 4.5, 22, 1, true), 0, G+2.25, 0));
-      gring(28.6, .22, 0, G+4.55, 0);
-      gring(29.6, .26, 0, G+.15, 0);
-      return { win, stone, gilt, sr };
+        vec2 p=wp.xz;
+        float t=clockSea;
+        vec3 eye=normalize(cameraPosition-wp);
+        vec2 d=normalize(-eye.xz+vec2(.00001));
+        float proj=dot(p,d);
+        float ray=sqrt(max(0.,proj*proj+810000.-dot(p,p)))-proj;
+        float h=ray*abs(eye.y)/max(.001,length(eye.xz));
+        float rim=length(p)-130.;
+        vec2 drift=t*vec2(.0011,.00082);
+        vec2 swell0=texture2D(noiseSea,p*.00021+drift*.15).rg-.5;
+        float swell=swell0.x*3.;
+        vec2 q=p+swell0*3.;
+        vec2 rolls=texture2D(noiseSea,q*vec2(.0014,.0025)+drift).rg-.5;
+        vec2 fine=texture2D(noiseSea,q.yx*vec2(.014,.006)-drift*3.).rg-.5;
+        vec2 waves=rolls*2.1+fine*3.1+swell0*.48;
+        vec2 distortion=waves*min(1.,max(0.,ray*.02));
+        vec3 reflected=shore(p+d*ray+distortion*6.,max(.1,h+distortion.y*14.));
+        vec3 sky=mix(vec3(1.,.86,.64),vec3(.42,.74,1.),smoothstep(100.,750.,h));
+        reflected=mix(reflected,sky,smoothstep(135.,330.,h));
+        float shallow=1.-smoothstep(0.,65.,rim+swell*4.);
+        float shoal=texture2D(noiseSea,p*.000035+swell0*.003).r;
+        vec3 water=mix(vec3(.016,.23,.36),vec3(.085,.59,.62),shoal*.38+shallow*.62);
+        float caustic=pow(max(0.,1.-abs(waves.x+waves.y*.5)),4.);
+        water+=vec3(.24,.39,.32)*caustic*shallow*(1.-smoothstep(65.,330.,length(cameraPosition-wp)));
+        float glancing=pow(1.-abs(eye.y),4.);
+        float f=mix(.094,.82,glancing)+.022*waves.y;
+        vec3 c=mix(water,reflected,f);
+        vec3 n=normalize(vec3(.064*waves.x,1.,.064*waves.y));
+        float glint=max(0.,dot(reflect(-eye,n),sun));
+        c+=vec3(1.,.79,.39)*(pow(glint,45.)*.26+pow(glint,460.)*2.1);
+        float foam=1.-smoothstep(1.,5.,rim+swell+.4*waves.x);
+        c=mix(c,vec3(.74,1.,.96),foam*(.36+.32*caustic));
+        c=mix(c,reflected,1.-smoothstep(0.,36.,ray));
+        gl_FragColor=vec4(c,1.);
+      }`}),level);
+  // A distant aqueduct crosses each of three bays. Both ends disappear
+  // into the painted shore. The central pavilions provide real parallax.
+  const spans=[],caps=[];
+  for(const [angle,offset,N] of [[.72,690,34],[3.02,580,40],[4.82,766,28]]){
+    const width=2*Math.sqrt(R*R-offset*offset)/N;
+    const height=width*.5;
+    function bay(pool,geo,x,y){
+      pool.push(xf(geo,x*Math.cos(angle)+offset*Math.sin(angle),y,
+        offset*Math.cos(angle)-x*Math.sin(angle),angle));
     }
-
-    /* ===== HER SISTERS — the recipe is drawn, never authored ===== */
-    const hasMount = sr() < .82, terraces = 2 + (sr()*3|0);
-    const quarterN = LOD ? 3 + (sr()*3|0) : 4 + (sr()*5|0);
-    const towerN   = LOD ? (sr() < .5 ? 0 : 3) : (sr() < .18 ? 0 : 3 + (sr()*4|0));
-    const hasWall  = sr() < .78;
-    const mx = srr(-14, -7), mz = srr(-9, -1);
-    if (hasMount){
-      const base = srr(24, 32), step = srr(6, 8.5);
-      for (let i = 0; i < terraces; i++){
-        const s2 = base - i*(base*.30);
-        wbox(s2, step, s2, mx, G + i*step + step/2, mz);
-        gilt.push(xf(new THREE.BoxGeometry(s2+.7, .45, s2+.7), mx, G + i*step + step + .1, mz));
-      }
-      const cy = G + terraces*step;
-      const dr = srr(3.2, 4.6);
-      dome(dr, mx, cy, mz, srr(.9, 1.4)); tip(mx, cy + dr*1.3 + 1.5, mz, 1);
-    }
-    const qx = srr(8, 16), qz = srr(0, 8);
-    for (let i = 0; i < quarterN; i++){
-      const x = qx + srr(-6, 8), z = qz + srr(-8, 8);
-      const w = srr(2.8, 5.8), hgt = srr(12, 34);
-      wbox(w, hgt, w, x, G + hgt/2, z, sr()*PI);
-      gilt.push(xf(new THREE.BoxGeometry(w+.5, .4, w+.5), x, G + hgt + .2, z));
-      if (sr() < .72){ spire(w*.6, srr(6, 13), x, G + hgt + srr(3, 6.5), z); tip(x, G + hgt + srr(9, 14), z, .75); }
-    }
-    if (towerN){
-      const rr2 = srr(21, 28), ph = sr();
-      for (let i = 0; i < towerN; i++){
-        const a = (i/towerN + ph)*TAU;
-        const x = Math.sin(a)*rr2, z = Math.cos(a)*rr2;
-        const trr = srr(1.5, 2.4), hgt = srr(10, 26);
-        stone.push(xf(new THREE.CylinderGeometry(trr, trr*1.15, hgt, LOD?6:8), x, G + hgt/2, z));
-        gring(trr*1.18, .16, x, G + hgt - .3, z);
-        dome(trr*1.35, x, G + hgt, z, srr(1.1, 1.5)); tip(x, G + hgt + trr*1.8 + 1.4, z, .7);
+    bay(spans,new THREE.BoxGeometry(N*width,3,10),0,height+1);
+    bay(caps,new THREE.BoxGeometry(N*width,1.1,11),0,height+3);
+    for(let i=0;i<=N;i++){
+      const x=(i-N/2)*width;
+      if(i<N)bay(spans,new THREE.TorusGeometry(height,2.4,3,9,PI),x+height,-1);
+      bay(spans,new THREE.CylinderGeometry(2.7,4.4,16,5),x,-6);
+      if(i===N/2 || i===6 || i===N-6){
+        const h=height*(i===N/2?2.1:1.1);
+        for(const j of [-1,0,1]){
+          const r=j?4:10,z=x+j*14,top=height+h*(j?.67:1);
+          bay(spans,new THREE.CylinderGeometry(r,r+2,top+13,8),z,(top-13)/2);
+          bay(caps,new THREE.CylinderGeometry(r+1,r+2,2,8),z,top);
+          bay(caps,new THREE.SphereGeometry(r,8,3,0,TAU,0,PI/2),z,top+1);
+          bay(caps,new THREE.ConeGeometry(r*.32,r*2.5,6),z,top+r*2);
+        }
       }
     }
-    if (hasWall){
-      const wr = srr(27, 30.5);
-      stone.push(xf(new THREE.CylinderGeometry(wr, wr+.7, srr(3.5, 5.5), LOD?14:22, 1, true), 0, G+2.25, 0));
-      gring(wr+.1, .22, 0, G + srr(4.2, 5.0), 0);
-    }
-    gring(srr(29, 31), .26, 0, G+.15, 0);
-    return { win, stone, gilt, sr };
   }
-
-  /* ---- raise the roster ---- */
-  const SPLIT = qs.get('ringmode') === 'split';   /* Phase 0: culled-vs-merged forensic */
-  const all = { win: [], stone: [], gilt: [] }, built = [];
-  let firstRng = null;
-  for (const S of SISTER_ROSTER){
-    const a = S.az*D2R, px = Math.sin(a)*S.r, pz = Math.cos(a)*S.r;
-    const N = nation(S);
-    if (S.first) firstRng = N.sr;                     /* her texture draws come next */
-    const place = g => xf(g, px, 0, pz, a + PI, S.s);
-    const P = { tag: S.first ? 'first' : ('g' + S.az),
-                win: N.win.map(place), stone: N.stone.map(place), gilt: N.gilt.map(place) };
-    built.push(P);
-    if (!SPLIT) for (const k of ['win','stone','gilt']) for (const g of P[k]) all[k].push(g);
-  }
-  /* THE SHARED SKIN — one window texture and one material set for the whole
-     ring (so it can ride 3 draws, L1). The texture is drawn from THE FIRST
-     CITY's own rng, at exactly the point in her stream where it was drawn
-     when she landed: her panes stay byte-identical to the kept build. */
-  const tr = firstRng;
-  const winTex = canvasTex(192, (g,w,h)=>{
-    g.fillStyle = '#000'; g.fillRect(0,0,w,h);
-    for (let y = 12; y < h - 10; y += 14)
-      for (let x = 8; x < w - 7; x += 13){
-        if (tr() > .48) continue;
-        const b = 150 + tr()*105;
-        g.fillStyle = 'rgb(' + (b|0) + ',' + (b*.8|0) + ',' + (b*.52|0) + ')';
-        g.fillRect(x, y, 6, 8);
-      }
-  });
-  winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xf7efdc, roughness: .85, metalness: .04,
-    emissive: new THREE.Color(0xffedc8), emissiveIntensity: .10 });
-  const bodyMat  = new THREE.MeshStandardMaterial({ color: 0xf5ecd6, roughness: .82, metalness: .04,
-    emissive: new THREE.Color(1, .84, .55), emissiveMap: winTex, emissiveIntensity: 0 });
-  const giltMat  = new THREE.MeshStandardMaterial({ color: 0xd9b45f, roughness: .38, metalness: .55,
-    emissive: new THREE.Color(1, .85, .46), emissiveIntensity: 0 });
-  const mkMesh = (parts, mat, nm)=>{
-    if (!parts.length) return;
-    const m = new THREE.Mesh(mergeGeometries(parts.map(g => g.index ? g.toNonIndexed() : g)), mat);
-    m.name = nm; m.userData.extOnly = true;            /* no body in the glass */
-    m.castShadow = m.receiveShadow = false;
-    scene.add(m);
-  };
-  if (SPLIT){
-    for (const P of built){
-      mkMesh(P.win,   bodyMat,  'SISTER.' + P.tag + '.body');
-      mkMesh(P.stone, stoneMat, 'SISTER.' + P.tag + '.stone');
-      mkMesh(P.gilt,  giltMat,  'SISTER.' + P.tag + '.gilt');
+  add('viaducts',safeMerge(spans),new THREE.MeshStandardMaterial({color:0xf3dfbc,roughness:.9}));
+  add('cupolas',safeMerge(caps),MAT.goldSt);
+  // Paired spires sit on the existing arch piers. Nothing new in the walking lane.
+  const stone=[],gold=[];
+  for(let k=0;k<12;k++){
+    const a=k*PI/6;
+    function put(batch,g,r,y,x=0,b=a){
+      batch.push(xf(g,r*Math.sin(b)+x*Math.cos(b),y,r*Math.cos(b)-x*Math.sin(b),b));
     }
-  } else {
-    mkMesh(all.win,   bodyMat,  'SISTER.ring.body');
-    mkMesh(all.stone, stoneMat, 'SISTER.ring.stone');
-    mkMesh(all.gilt,  giltMat,  'SISTER.ring.gilt');
+    for(let j=-2;j<=2;j++){
+      const b=a+j*PI/32;
+      put(stone,new THREE.BoxGeometry(2.6,12,3.8),130,-6.8,0,b);
+      put(stone,new THREE.BoxGeometry(3.8,2,5),130,-11.4,0,b);
+      put(gold,new THREE.BoxGeometry(3.2,.56,4.4),130,-2.1,0,b);
+      if(j<2)put(stone,new THREE.TorusGeometry(6.33,.72,4,10,PI),130,-8.7,0,b+PI/64);
+    }
+    if(!k)continue;
+    for(const x of [-3,3]){
+      put(stone,new THREE.CylinderGeometry(.47,.65,2.7,8),175,6.8,x);
+      for(const y of [1.35,5.66,7.88,8.25])
+        put(gold,new THREE.CylinderGeometry(.69,.74,.2,8),175,y,x);
+      put(gold,new THREE.ConeGeometry(.64,2.7,8),175,9.68,x);
+      put(gold,new THREE.OctahedronGeometry(.25),175,11,x);
+    }
+    for(const z of [174.75,175.25])
+      put(gold,new THREE.TorusGeometry(3.09,.085,4,22,PI),z,5.3);
+    put(gold,new THREE.TorusGeometry(.76,.09,5,16),175,9.37);
+    put(gold,new THREE.OctahedronGeometry(.45).scale(.78,1.52,.78),175,9.37);
+    for(const x of [-1,1])put(gold,new THREE.TorusGeometry(1.28,.085,4,10,PI),175,7.25,x*1.63);
   }
-  SISTER.tick = (h, v)=>{
-    const winAmp = 1.30 + 0.24*(1 - h) + 0.97*v;               /* FARCITY verbatim */
-    const tipAmp = Math.max(1.05 + 0.95*(1 - h) - 0.35*v, 0.30);
-    bodyMat.emissiveIntensity = .80*winAmp;
-    giltMat.emissiveIntensity = .50*tipAmp;
-  };
-  window.__SISTER = { roster: SISTER_ROSTER.map(s => ({ az: s.az, r: s.r, lod: s.lod, s: +s.s.toFixed(3) })),
-    split: SPLIT, mats: { stone: stoneMat, body: bodyMat, gilt: giltMat } };
-}
-
-const seaMeshes = [];
-{
-  const mat = (op, tint)=> new THREE.ShaderMaterial({
-    transparent:true, depthWrite:false,
-    uniforms:{ uTime:{value:0}, uTex:{value:noiseTex}, uOp:{value:op}, uTint:{value:new THREE.Color(tint)},
-               uFog:{value:new THREE.Color(0xd8bd94)} },   /* LOOP 13-D: match the deepened scene fog so the sea and the far country share one horizon */
-    vertexShader:`varying vec2 vUv; varying float vD; varying vec3 vW;
-      void main(){ vUv=uv;
-        vec4 mv = modelViewMatrix*vec4(position,1.0); vD = -mv.z;
-        vW = (modelMatrix*vec4(position,1.0)).xyz;
-        gl_Position = projectionMatrix*mv; }`,
-    fragmentShader:`uniform float uTime,uOp; uniform sampler2D uTex;
-      uniform vec3 uTint,uFog; varying vec2 vUv; varying float vD; varying vec3 vW;
-      void main(){
-        float n1 = texture2D(uTex, vUv*5.0 + vec2(uTime*0.004,0.0)).a;
-        float n2 = texture2D(uTex, vUv*11.0 - vec2(0.0,uTime*0.006)).a;
-        float d = n1*1.1 + n2*0.9;
-        float a = smoothstep(0.10, 0.55, d) * uOp;
-        float rad = length(vUv-0.5)*2.0;
-        a *= smoothstep(1.0, 0.82, rad);
-        float shade = 0.78 + 0.38*smoothstep(0.25, 1.05, d);
-        vec3 col = uTint * shade;
-        /* ASCENT PASS 3-II: the sea glows toward the true sun (board 01) */
-        float sunw = max(0.0, dot(normalize(vW.xz), vec2(-0.854,-0.520)));
-        col *= 0.86 + 0.30*sunw;
-        col = mix(col, uFog, smoothstep(480.0, 1000.0, vD));
-        gl_FragColor = vec4(col, a);
-      }`
-  });
-  const g1 = new THREE.RingGeometry(30, 760, 72, 6); g1.rotateX(-PI/2);
-  const m1 = new THREE.Mesh(g1, mat(1.0, 0xffffff)); m1.position.y = -52;
-  const g2 = new THREE.RingGeometry(60, 820, 72, 6); g2.rotateX(-PI/2);
-  const m2 = new THREE.Mesh(g2, mat(.85, 0xfff6e2)); m2.position.y = -47;
-  m1.frustumCulled = m2.frustumCulled = false;
-  scene.add(m1, m2); seaMeshes.push(m1, m2);
-  /* ASCENT PASS 3 — the NEAR sea: a higher, high-contrast ring lapping
-     the island's foundations (board 01's cumulus at the rim) */
-  const g3 = new THREE.RingGeometry(116, 320, 72, 4); g3.rotateX(-PI/2);
-  const m3 = new THREE.Mesh(g3, mat(1.0, 0xffffff)); m3.position.y = -24;
-  m3.frustumCulled = false;
-  scene.add(m3); seaMeshes.push(m3);
+  for(const y of [-10.42,-1.2])
+    gold.push(new THREE.TorusGeometry(130.45,.25,5,128).rotateX(PI/2).translate(0,y,0));
+  add('arcades',safeMerge(stone),MAT.white);
+  add('trimmings',safeMerge(gold),MAT.goldSt);
 }
 
 /* ASCENT PASS 3 — THE RIM FALLS: water pours from the island's edge all
@@ -3504,8 +2838,8 @@ const seaMeshes = [];
         float fall = fract(vUv.y*2.2 + uTime*0.55);
         float streak = 0.45 + 0.3*sin(vUv.x*70.0) + 0.35*sin(fall*6.28318 + vUv.x*23.0);
         float a = clamp(streak, 0.0, 1.0)*0.5;
-        a *= smoothstep(1.0, 0.86, vUv.y);
-        a *= smoothstep(0.0, 0.35, vUv.y);
+        a *= 1.-smoothstep(.95,1.,vUv.y);
+        a *= smoothstep(0.0, 0.1, vUv.y);
         gl_FragColor = vec4(0.93, 0.97, 1.0, a);
       }`
   });
@@ -3514,10 +2848,10 @@ const seaMeshes = [];
   for (let i=0;i<12;i++){
     const a = i/12*TAU + PI/12;                 /* between the gates */
     if (angDiff(a, TERR_A) < TERR_HALF + .12) continue;
-    const w = 13 + 5*((i*7)%3), h = 30;
+    const w = 13 + 5*((i*7)%3), h = 13;
     fallParts.push(xf(new THREE.PlaneGeometry(w, h, 1, 4),
-      Math.sin(a)*(CITY_R+1.5), -h*.5+1.5, Math.cos(a)*(CITY_R+1.5), a));
-    glows.push(mkGlow(Math.sin(a)*(CITY_R+3.5), -4, Math.cos(a)*(CITY_R+3.5), 15, 0xfff4e0, .15));
+      Math.sin(a)*(CITY_R+1.5), -h*.5, Math.cos(a)*(CITY_R+1.5), a));
+    glows.push(mkGlow(Math.sin(a)*(CITY_R+3.5), -11, Math.cos(a)*(CITY_R+3.5), 15, 0xfff4e0, .15));
   }
   const rimFalls = new THREE.Mesh(mergeGeometries(fallParts), fallMat);
   rimFalls.frustumCulled = false;
@@ -3590,24 +2924,11 @@ const seaMeshes = [];
   tickers.push(t=>{ altMat.uniforms.uTime.value = t + 2.1; });
 }
 
-/* distant sister-spires on the horizon */
-{
-  const parts = [];
-  for (let i=0;i<12;i++){
-    const a = i/12*TAU + rr(-.2,.2), r = rr(430,780), n = 2+ (rng()*3|0);
-    const bx = Math.sin(a)*r, bz = Math.cos(a)*r;
-    for (let k=0;k<n;k++){
-      const h = rr(90,240), w = rr(10,26);
-      const x = bx+rr(-40,40), z = bz+rr(-40,40);
-      parts.push(xf(new THREE.CylinderGeometry(w*.55, w, h, 6), x, -40+h/2, z));
-      parts.push(xf(new THREE.ConeGeometry(w*.62, h*.42, 6), x, -40+h+h*.2, z));
-    }
-  }
-  /* L-2 rev 2: re-baked toward the city's ivory (the carried 14-B flag —
-     the old warm tan read DARK against the bright sea from the air) */
-  const m = new THREE.Mesh(mergeGeometries(parts),
-    new THREE.MeshBasicMaterial({ color:0xf6e9cd, fog:false, transparent:true, opacity:.42 }));
-  scene.add(m);
+/* Retired distant spires. Preserve the exact downstream district layout. */
+for(let i=0;i<12;i++){
+  rng(); rng();
+  const count=2+Math.floor(rng()*3);
+  for(let j=0;j<count*4;j++)rng();
 }
 
 /* floating light motes */
@@ -4234,55 +3555,6 @@ let groundMat = null;
   P.gold.push(xf(new THREE.TorusGeometry(CITY_R+.15, .45, 8, 96).rotateX(PI/2), 0, -.5, 0));
   P.white.push(xf(new THREE.CylinderGeometry(CITY_R, 46, 46, 64, 1), 0, -31.5, 0));
   P.gold.push(xf(new THREE.CylinderGeometry(46, 30, 10, 32), 0, -59.5, 0));
-}
-{
-  const parts = [];
-  const N = 60, W = TAU*CITY_R/N + .8;
-  for (let i=0;i<N;i++){
-    const a = (i+.5)/N*TAU;
-    const g = new THREE.PlaneGeometry(W, 54, 1, 10);
-    g.translate(0, -27, 0);
-    xf(g, Math.sin(a)*(CITY_R+.4), -.4, Math.cos(a)*(CITY_R+.4), a);
-    parts.push(g);
-  }
-  const wfMat = new THREE.ShaderMaterial({
-    transparent:true, depthWrite:false, side:THREE.DoubleSide,
-    uniforms:{ uTime:{value:0}, uFog:{value:new THREE.Color(0xffd9a4)} },
-    vertexShader:`varying vec2 vUv; varying vec3 vW; varying float vD;
-      void main(){ vUv=uv; vW=position;
-        vec4 mv = modelViewMatrix*vec4(position,1.0); vD=-mv.z;
-        gl_Position = projectionMatrix*mv; }`,
-    fragmentShader:`uniform float uTime; uniform vec3 uFog;
-      varying vec2 vUv; varying vec3 vW; varying float vD;
-      void main(){
-        float ph = vW.x*0.37 + vW.z*0.53;
-        float fall = fract(vUv.y*2.6 + uTime*0.50 + sin(ph)*0.08);
-        float streak = 0.55
-          + 0.28*sin(vUv.x*44.0 + ph*7.0)
-          + 0.30*sin(fall*6.28318 + vUv.x*21.0);
-        float a = clamp(streak,0.0,1.0)*0.78;
-        a *= smoothstep(1.0,0.93,vUv.y);
-        a *= smoothstep(0.0,0.30,vUv.y);
-        vec3 col = mix(vec3(1.0,0.99,0.94), vec3(0.80,0.88,1.0), fall*0.6);
-        col = mix(col, uFog, smoothstep(160.0,520.0,vD));
-        gl_FragColor = vec4(col, a);
-      }`
-  });
-  const wf = new THREE.Mesh(mergeGeometries(parts), wfMat);
-  wf.frustumCulled = false;
-  scene.add(wf);
-  tickers.push(t => { wfMat.uniforms.uTime.value = t; });
-
-  /* foaming lip + mist at the base */
-  P.glow.push(xf(new THREE.TorusGeometry(CITY_R+.3, .35, 6, 96).rotateX(PI/2), 0, -.15, 0));
-  for (let i=0;i<10;i++){
-    const a = (i+.5)/10*TAU;
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({
-      map:cloudTexSprite, color:0xfffaf0, transparent:true, opacity:.55, depthWrite:false }));
-    m.position.set(Math.sin(a)*(CITY_R+10), -50, Math.cos(a)*(CITY_R+10));
-    m.scale.set(32, 13, 1);
-    scene.add(m);
-  }
 }
 
 /* ================================================================
@@ -13042,7 +12314,7 @@ const flyOrbitBtn = document.getElementById('flyOrbit');
 ================================================================ */
 /* THE SCOUT TOUR (ghost build order, WO-20260720) — the three outer-edge
    capture vantages the Seer photographs: the arrival causeway looking in,
-   the tenth gate's edge looking out over the sea of clouds, and the aerial
+   the tenth gate's edge looking out over the living sea, and the aerial
    perch over the whole ring. ONE source of truth for the vantages; the tour
    rides through them and __CITY.scoutVantage(n) parks dead-still at any one
    for a clean shot. Camera-driver only, zero geometry, zero draws.
@@ -13051,7 +12323,7 @@ const flyOrbitBtn = document.getElementById('flyOrbit');
    to the true ground axes here.) */
 const SCOUT_VANTAGES = [
   { p:[0, 3.2, 150],   l:[0, 9, 118.5],    n:'THE ARRIVAL CAUSEWAY', d:'the sea-road meets the wall at the great portal' },
-  { p:[-95, 7.5, 56],  l:[-232, -22, 134], n:'THE GATE’S EDGE',  d:'the tenth gate opens on the sea of clouds' },
+  { p:[-123, 19, 71],  l:[-232, -6, 134], n:'THE GATE’S EDGE',  d:'the tenth gate opens on the living sea' },
   { p:[0, 254, 256],   l:[0, 6, 34],       n:'THE AERIAL PERCH',      d:'the whole bride-city and the bridge on the deep' },
 ];
 const GRAND_TOURS = [
@@ -13111,8 +12383,8 @@ const GRAND_TOURS = [
     pts:[], gaze:[],   /* generated below with the gates ring */
     caps:[
       {x:31.4,z:117.3,r:18,  n:'THE RAMPART WALK',      l:'the wall of the city is a road'},
-      {x:127.5,z:0,r:22,     n:'THE JEWELED HORIZON',   l:'sister cities stand in the sea of clouds'},
-      {x:85.9,z:-85.9,r:22,  n:'THE SUNWARD SEA',       l:'the cloud-sea glows toward the true sun'},
+      {x:127.5,z:0,r:22,     n:'THE JEWELED HORIZON',   l:'sister cities rise beyond the living sea'},
+      {x:85.9,z:-85.9,r:22,  n:'THE SUNWARD SEA',       l:'the living sea glows toward the true sun'},
       {x:-91,z:-91,r:22,     n:'THE WATERFALL TERRACE', l:'the falls give themselves to the sea below'},
       {x:-117.4,z:31.4,r:20, n:'THE WEST GATE REACH',   l:'the canal dies under the wall through the grate'},
     ]},
@@ -15717,7 +14989,6 @@ function renderMirror(){
 
 /* LOOP 7 · PASS B — collect the exterior-only atmosphere for the hall toggle */
 scene.traverse(o => { if (o.userData.extOnly) HALL.cull.push(o); });
-for (const m of seaMeshes) HALL.cull.push(m);
 for (const c of cloudSprites) HALL.cull.push(c);
 
 /* Sanctuary west portal. Keep the full scene for reflections and mirror
@@ -16020,9 +15291,6 @@ function animate(){
   RIVER.time.value = t;
   RIVER.tint.value.setRGB(1 + .05*(1-h) - .05*v, 1 + .012*(1-h) + .01*v, 1 - .04*(1-h) + .09*v);
   NACRE.amp.value = .10 + .10*(1 - h) + .08*v;   /* the pearls breathe with the hour */
-  if (FARCITY.u) FARCITY.u.uHour.value.set(h, v);   /* LOOP 14-B: the far cities keep the hour */
-  if (HORIZON.u) HORIZON.u.uHour.value.set(h, v);   /* THE GLORY OF THE NEARER NATIONS: the near band keeps the hour */
-  if (SISTER.tick) SISTER.tick(h, v);               /* THE FIRST CITY keeps the hour (FARCITY algebra) */
   MAT.glowArch.emissiveIntensity = 2.1 + 1.2*v;
   MAT.districtGlass.emissiveIntensity = 1.42 + .65*v;     /* Phase 9I: calibrated so stained-glass jewel detail & leadwork stay crisp in daylight */
   if (HOUR.stars){ HOUR.stars.visible = v > .02;
@@ -16078,9 +15346,6 @@ function animate(){
     c.position.x = Math.sin(c.userData.a)*c.userData.r;
     c.position.z = Math.cos(c.userData.a)*c.userData.r;
   }
-  seaMeshes[0].rotation.y += dt*.0035;
-  seaMeshes[1].rotation.y -= dt*.0021;
-  for (const m of seaMeshes) m.material.uniforms.uTime.value = t;
   for (let i=0;i<nameplates.length;i++)
     nameplates[i].position.y = nameplates[i].userData.baseY + Math.sin(t*.6+i)*0.25;
 

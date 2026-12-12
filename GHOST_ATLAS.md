@@ -277,3 +277,7 @@ All 60 district buildings retain their footprints and door clearances. Their 37 
 ## 2026-12-12 · Phase X · Skyline and rails
 
 Existing district roofs, five northern spires, arcade, highway and overlook parapets carry new ornament. The Throne Hall lantern crown surrounds the open oculus. The 12 inspection cameras follow existing gate indices. Three low angles (4, 7, 10) sit beneath arches. Elevated review alternatives are recorded outside the repo in evidence/X-alt/alt.json. District exterior trim uses a 58 m radius. No new platforms or colliders.
+
+### 2026-12-12 · Phase XI · Outer waters (local branch)
+
+Supersedes the cloud sea and ring of twelve island models for this branch. The old roster and ring query are retired. Coordinates in metres from the Tree, bearing from +Z. Sea surface y = −12 out to radius 903. Decorative foundation arcades at r130. The 11 walkable roads still lead to existing r180 pads. Their arch ornaments sit on the paired piers at r175, ±3 laterally. No navigation changes. The three scenic viaducts span chords at bearings 0.72, 3.02 and 4.82 radians, offsets 690, 580 and 766. They have no traversable decks. The background at r900 is three blended city and mountain panoramas. No new destinations, names or canon. Inspect KOLOB.* exterior meshes and the falls before adding geometry here.

@@ -1445,3 +1445,11 @@ Release checks on Apple M4 Metal passed. Standard desktop and simulated touch mi
 ## 2026-12-12 · Phase X · Local skyline review
 
 Reviewed f0c7a24 against 937faa0. Eleven of twelve gate views exceeded 700k triangles. Reused static frustum and backface filtering for LACE and P.gold batches on the main exterior pass. Gate-view peak fell from 719,758 to 633,540 triangles. Camera labels now use TRIBES. All 180 district samples passed, with an interior peak of 340,819. M4 Chrome desktop and simulated touch minimum sampled medians were both 60 FPS. Reader 144, 3,780 doorway probes, gates, wall and bridge checks passed. Physical iPad and temporal shimmer at every viewing angle remain unverified.
+
+## 2026-12-12 · Phase XI · Living sea of Kolob · local review
+
+Based on 80d3c99. Replaced the cloud discs, island models, ghost spires and skyline cards with an animated sea at −12 m, three image-generated panoramic shores, three 3D viaducts, a foundation arcade and paired spires on the eleven existing arches. Moved the Gate’s Edge camera outside the gate. Preserved downstream random draws, doorway layout, collisions and scroll data. The distant land is scenery, without physical terrain or ocean navigation. Water approximates sky and coastline reflections and omits local geometry reflections.
+
+M4 Chrome Metal, 16 standard poses per profile. Minimum sampled medians 60.0 desktop and 59.9 touch emulation. Both profiles retained the exact Scroll 144 SHA-256, 12 fruit, zero Tree reds, no shadow casters and zero console/page errors. 3,780 door probes and the rampart, wall, gate and Gate 9 checks passed. Across 180 district views the largest interior sample was 337,801. No physical iPad run or deployment at this checkpoint.
+
+Additional review across 12 inward gate vistas peaked at 635,643 triangles. All 11 outward highway centerlines passed. Four sea-facing views measured approximately 60 fps. Local gallery controls tested in Chrome. Witness c43604d0551c350c20f0c6dc1da9866801ac391b6e1e93564cadda7098276edb.
