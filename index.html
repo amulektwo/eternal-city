@@ -18,7 +18,7 @@
      real HTTP header, which GitHub Pages cannot set and <meta> cannot carry
      (frame-ancestors in meta only warns). Clickjacking is unmitigated on Pages;
      the city has no sensitive action to frame. A proxy/Vercel front could add them. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://zionos-temple.vercel.app https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lively-cyan-frog-87.hostingersite.com https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
@@ -53,11 +53,11 @@
   #ov .ctl { color:#7a6430; font-size:clamp(.85rem,2.2vw,1.05rem); line-height:1.9;
     letter-spacing:.12em; padding:0 1.2rem; }
   #ov .ctl b { color:var(--ink); letter-spacing:.18em; }
-  #enter { margin-top:2rem; padding:.85rem 3.2rem; font-family:inherit;
+  #resume { margin-top:2rem; padding:.85rem 3.2rem; font-family:inherit;
     font-size:clamp(.95rem,2.4vw,1.2rem); letter-spacing:.34em; text-indent:.34em;
     color:var(--ink); background:transparent; border:1px solid var(--gold);
     cursor:pointer; transition:all .35s; }
-  #enter:hover { background:var(--gold); color:#fff; box-shadow:0 0 34px rgba(212,175,55,.65); }
+  #resume:hover { background:var(--gold); color:#fff; box-shadow:0 0 34px rgba(212,175,55,.65); }
   #pausemsg { display:none; }
   #ov.paused #titleblock { display:none; }
   #ov.paused #pausemsg { display:block; }
@@ -386,6 +386,462 @@
   .pmark:hover::before, .pmark:active::before { box-shadow:0 0 10px rgba(212,175,55,1), 0 1px 2px rgba(10,7,2,.9); }
   .pdist { font-family:'EB Garamond','Cormorant Garamond',serif; font-size:.56rem;
     letter-spacing:.08em; color:#caa96b; opacity:.9; }
+#titleblock * {
+  box-sizing: border-box;
+}
+#titleblock body, #titleblock button, #titleblock label {
+  font:
+    14px Arial,
+    sans-serif;
+  color: #fff9e9;
+}
+#titleblock main, #titleblock .world, #titleblock .art, #titleblock .shade, #titleblock .dust {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#titleblock button, #titleblock label {
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 0;
+  transition: 0.24s;
+}
+#titleblock button:hover, #titleblock label:hover {
+  color: #ffdf96;
+  filter: brightness(1.18);
+}
+#titleblock svg.lucide {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.55;
+}
+#titleblock main {
+  --edge: 5vw;
+  --g: #ffdc95;
+  --line: 1px solid #ffe3ab61;
+}
+#titleblock .art {
+  background: center/cover;
+  animation: zionEnter 1s ease-out;
+}
+@keyframes zionEnter {
+  from {
+    transform: scale(1.06);
+    opacity: 0.6;
+  }
+}
+#titleblock .shade {
+  pointer-events: none;
+  background:
+    linear-gradient(
+      #100903ce,
+      transparent 25%,
+      transparent 49%,
+      #1009039c 80%,
+      #0c0704f7
+    ),
+    radial-gradient(ellipse at 0 88%, #140a01bd, transparent 54%);
+}
+#titleblock .shade.light {
+  background: linear-gradient(
+    #100903d9,
+    transparent 23%,
+    transparent 81%,
+    #100903db
+  );
+}
+#titleblock .dust {
+  background:
+    radial-gradient(2px 2px at 12% 54%, white, transparent),
+    radial-gradient(3px 3px at 76% 27%, #fff3ac, transparent),
+    radial-gradient(1px 1px at 43% 78%, white, transparent);
+  background-size: 317px 250px;
+  animation: rise 18s linear infinite;
+  pointer-events: none;
+}
+@keyframes rise {
+  to {
+    background-position: 40px -250px;
+  }
+}
+#titleblock header, #titleblock footer, #titleblock .hud {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#titleblock header {
+  height: 110px;
+  top: 0;
+  text-shadow: 0 2px 6px black;
+}
+#titleblock .brand {
+  color: var(--g);
+  gap: 13px;
+}
+#titleblock .brand span {
+  font: 500 34px/1 Cinzel;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: #fff4d9;
+}
+#titleblock .brand small {
+  font-size: 9px;
+  letter-spacing: 2.3px;
+  margin-top: 5px;
+}
+#titleblock nav, #titleblock .tools, #titleblock .actions, #titleblock .thumbs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#titleblock nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 38px;
+  white-space: nowrap;
+}
+#titleblock nav button {
+  height: 48px;
+  position: relative;
+  text-shadow: inherit;
+}
+#titleblock nav .active {
+  color: var(--g);
+}
+#titleblock nav .active:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe4ac, transparent);
+}
+#titleblock nav .active:before {
+  content: "";
+  background: var(--g);
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  position: absolute;
+  bottom: -2px;
+}
+#titleblock .tools button, #titleblock footer > button, #titleblock .close {
+  border: var(--line);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: #150d052e;
+  backdrop-filter: blur(10px);
+}
+#titleblock .tools button:hover, #titleblock footer button:hover, #titleblock .glass:hover {
+  background: #ffe4ac36;
+}
+#titleblock section {
+  position: absolute;
+  left: var(--edge);
+  bottom: 22%;
+}
+#titleblock small {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-transform: uppercase;
+  font: 12px Arial;
+  letter-spacing: 3.6px;
+  color: var(--g);
+}
+#titleblock em {
+  width: 50px;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+}
+#titleblock em:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+#titleblock h1, #titleblock h2, #titleblock strong, #titleblock .grid button {
+  font: 500 clamp(54px, 6vw, 110px)/1.13 Cinzel;
+  margin: 15px 0 28px;
+  text-shadow: 0 3px 22px #321b0a69;
+}
+#titleblock .gold, #titleblock .glass {
+  border-radius: 6px;
+  padding: 0 24px;
+  height: 51px;
+  font-weight: 500;
+}
+#titleblock .gold, #titleblock .gold:hover {
+  background: linear-gradient(120deg, #ffe9b3, #e9ba6d);
+  color: #2e1c09;
+  border: 1px solid #ffe8ac;
+}
+#titleblock .glass {
+  border: var(--line);
+  background: #21160963;
+  backdrop-filter: blur(10px);
+}
+#titleblock .pin {
+  position: absolute;
+  transform: translate(-19px, -50%);
+  gap: 13px;
+}
+#titleblock .pin i, #titleblock .marker:before {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #fff1b5;
+  border-radius: 50%;
+  background: #5c361178;
+  box-shadow:
+    0 0 0 6px #ffecab42,
+    0 0 24px #ffbd4e;
+}
+#titleblock .pin i:after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #fff5cf;
+  transform: rotate(45deg);
+  box-shadow: 0 0 13px #ffdc88;
+}
+#titleblock .pin b, #titleblock .marker {
+  font: 13px Arial;
+  white-space: nowrap;
+  background: #211509ba;
+  backdrop-filter: blur(8px);
+  border: var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 5px;
+}
+#titleblock .pin b svg {
+  width: 14px;
+}
+#titleblock .pin:hover {
+  scale: 1.05;
+}
+#titleblock footer {
+  bottom: 5%;
+  gap: 20px;
+}
+#titleblock .thumbs {
+  gap: 12px;
+}
+#titleblock .thumbs button {
+  width: min(8vw, 124px);
+  aspect-ratio: 1.68;
+  border-radius: 4px;
+  opacity: 0.72;
+}
+#titleblock .thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+#titleblock .thumbs button[aria-current="true"] {
+  outline: 2px solid var(--g);
+  outline-offset: 3px;
+  opacity: 1;
+}
+#titleblock .thumbs button:hover {
+  opacity: 1;
+  transform: translateY(-3px);
+}
+#titleblock .line {
+  height: 1px;
+  background: #ffdf995c;
+  flex: 1;
+}
+#titleblock strong {
+  font-size: 21px;
+  margin: 0;
+  white-space: nowrap;
+}
+#titleblock strong span {
+  color: var(--g);
+  margin: 0 7px;
+}
+@media (max-width: 900px) {
+  #titleblock nav {
+    gap: 18px;
+  }
+  #titleblock .brand span {
+    font-size: 26px;
+  }
+  #titleblock .brand small {
+    font-size: 7px;
+  }
+  #titleblock .brand svg {
+    width: 34px;
+  }
+  #titleblock .tools {
+    gap: 6px;
+  }
+  #titleblock .tools button, #titleblock footer > button {
+    width: 38px;
+    height: 38px;
+  }
+  #titleblock footer {
+    gap: 11px;
+  }
+  #titleblock .thumbs {
+    gap: 9px;
+  }
+  #titleblock .hud span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #titleblock header {
+    height: 80px;
+  }
+  #titleblock nav {
+    top: 76px;
+    gap: 24px;
+  }
+  #titleblock nav button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  #titleblock .shade, #titleblock .shade.light {
+    background: linear-gradient(
+      #110902e0,
+      transparent 34%,
+      transparent 48%,
+      #100903c9 78%,
+      #100903fa
+    );
+  }
+  #titleblock section {
+    bottom: 19%;
+  }
+  #titleblock h1 {
+    font-size: 10.1vw;
+    margin: 14px 0 20px;
+  }
+  #titleblock small {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  #titleblock .glass, #titleblock .gold {
+    font-size: 13px;
+    height: 46px;
+    padding: 0 15px;
+  }
+  #titleblock .pin {
+    left: 50% !important;
+    top: 43% !important;
+    transform: translate(-50%, -50%);
+    flex-direction: column-reverse;
+  }
+  #titleblock .pin b {
+    padding: 6px 10px;
+  }
+  #titleblock footer .line, #titleblock footer strong, #titleblock footer > button {
+    display: none;
+  }
+  #titleblock .thumbs {
+    width: 100%;
+    gap: 2vw;
+  }
+  #titleblock .thumbs button {
+    width: calc(78vw / 7);
+    aspect-ratio: 0.85;
+  }
+  #titleblock article {
+    padding: 29px 20px;
+  }
+  #titleblock h2 {
+    font-size: 28px;
+  }
+  #titleblock .grid button {
+    padding: 9px;
+    font-size: 16px;
+  }
+  #titleblock .grid small, #titleblock .row small {
+    font-size: 9px;
+  }
+  #titleblock .row {
+    font-size: 12px;
+    gap: 5px;
+  }
+  #titleblock .close {
+    width: 33px;
+    height: 33px;
+  }
+}
+@media (max-height: 560px) {
+  #titleblock header {
+    height: 60px;
+  }
+  #titleblock nav {
+    top: 5px;
+  }
+  #titleblock .brand span {
+    display: none;
+  }
+  #titleblock section {
+    bottom: 24%;
+  }
+  #titleblock h1 {
+    font-size: 38px;
+    margin: 6px 0 12px;
+  }
+  #titleblock .gold, #titleblock .glass {
+    height: 36px;
+  }
+  #titleblock .thumbs button {
+    max-height: 40px;
+  }
+  #titleblock .pin {
+    left: 64% !important;
+    top: 40% !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #titleblock * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#titleblock {position:absolute;inset:0;text-align:left;color:#fff9e9;cursor:default;background:#160e08}
+#titleblock main {position:absolute;inset:0;overflow:hidden}
+#titleblock button {font-family:Arial,sans-serif}
+#titleblock .brand {color:var(--g)}
+#titleblock .brand small {font-family:Cinzel,serif}
+#titleblock .art {background-image:url('assets/entrance/9-Photo-9.jpg')}
+#titleblock .pin {left:57%;top:50%}
+#titleblock .tools button {color:var(--g)}
+#titleblock .actions {flex-wrap:wrap}
+#titleblock .actions button {white-space:nowrap}
+#titleblock #sceneName {font-family:Cinzel,serif;color:#fff9e9;letter-spacing:normal;text-indent:0}
+#ov:not(.paused) #resume {display:none}
+#ov.hide {visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+#ov.hide #titleblock * {animation:none}
+@media(max-width:390px){#titleblock .actions button{padding:0 10px;gap:6px}#titleblock nav{gap:12px}}
+@media(max-height:480px){#titleblock .pin{display:none}}
 </style>
 </head>
 <body>
@@ -474,20 +930,50 @@
 <div id="seek" hidden>
   <div id="seekVeil"></div>
   <div id="seekBox">
-    <input id="seekInput" type="text" placeholder="Seek the scrolls…" autocomplete="off" spellcheck="false">
+    <input id="seekInput" type="text" placeholder="Search by title or number…" autocomplete="off" spellcheck="false">
     <div id="seekResults"></div>
-    <div id="seekFoot">CHOOSING A SCROLL CARRIES YOU TO ITS VAULT</div>
+    <div id="seekFoot">CHOOSE A SCROLL TO READ</div>
   </div>
 </div>
 <div id="stick"><div id="knob"></div></div>
 <div id="err"></div>
 
 <div id="ov">
-  <div id="titleblock">
-    <h1>THE ETERNAL CITY</h1>
-    <div class="sub">A CITY OF WHITE MARBLE AND LIVING GOLD</div>
-    <div class="rule"></div>
-    <div class="ctl" id="ctlDesk">
+  <div id="titleblock"><main>
+    <div class="art"></div><div class="dust"></div><div class="shade"></div>
+    <header>
+      <button class="brand"><svg
+      viewBox="0 0 60 64"
+      width="49"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.35"
+    >
+      <path d="M30 2L56 42 30 61 4 42Z M30 11L30 54M8 45L30 37 52 45M14 48V32L18 24 21 32V45M46 48V32L42 24 39 32V45M24 51V26L30 9 36 26V51M17 49L30 44 43 49M23 54L30 50 37 54" />
+    </svg><span>Zion<small>The Golden City</small></span></button>
+      <nav>
+        <button class="active" id="cityView"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 12 3l10 6ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>City View</button>
+        <button id="cityGates"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V4l10-2v19M15 5h4v16M11 13h.5"/></svg>Twelve Gates</button>
+        <button id="cityBooks"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Scrolls</button>
+      </nav>
+      <div class="tools"><button title="Toggle fullscreen" id="cityFull"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
+    </header>
+    <button class="pin"><i></i><b>Tree of Life ›</b></button>
+    <section><small><em></em>New Jerusalem</small><h1 id="sceneName" aria-live="polite">Temple Court</h1>
+      <div class="actions">
+        <button class="gold" id="enter"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7Z M3 7l9 5 9-5M12 12v10"/></svg>Explore in 3D</button>
+        <button class="glass" id="cityRead"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Read Scroll</button>
+      </div>
+    </section>
+    <footer><button title="Previous location"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button>
+      <div class="thumbs"></div>
+      <button title="Next location"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <span class="line"></span><strong>01 <span>/</span> 07</strong>
+    </footer>
+  </main></div>
+  <div id="pausemsg">
+    <h1 style="font-size:clamp(1.4rem,4vw,2.4rem)">PAUSED</h1>
+        <div class="ctl" id="ctlDesk">
       <b>W A S D</b> — walk &nbsp;·&nbsp; <b>MOUSE</b> — look<br>
       <b>SHIFT</b> — run &nbsp;·&nbsp; <b>SPACE</b> — jump &nbsp;·&nbsp; <b>ESC</b> — pause
     </div>
@@ -495,11 +981,7 @@
       <b>LEFT STICK</b> — walk &nbsp;·&nbsp; <b>DRAG</b> — look
     </div>
   </div>
-  <div id="pausemsg">
-    <h1 style="font-size:clamp(1.4rem,4vw,2.4rem)">PAUSED</h1>
-    <div class="sub">CLICK TO RETURN TO THE CITY</div>
-  </div>
-  <button id="enter">ENTER</button>
+  <button id="resume">RETURN TO THE CITY</button>
 </div>
 
 <script type="importmap">
@@ -544,7 +1026,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'b65a8b31afa5dda2e70c350f26c291d0080a5094fa47fb9027fa8df0b46f3ee8';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a93b482e1cfbd80740257b28f08dfe89dc9f2002ae929f5f3b2cf03ac8fd32c0';
 
 try {
 
@@ -651,7 +1133,7 @@ camera.position.set(0, 1.7, 108);
    the deep porticos are fed by exactly the fill+IBL budget Law 37 caps,
    so the 0.55 shadowed/lit hard floor binds first (grid-measured; the
    prescribed 2.5/1.15 start read 0.53 in the cathedral shade) */
-const hemi = new THREE.HemisphereLight(0xfff0d4, 0xd8ba8c, 1.12);
+const hemi = new THREE.HemisphereLight(0xfff3de, 0xd6b783, .91);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffd9a0, 2.1);
 sun.color.setHSL(.075, .30, .78);   /* constant warm white-gold — set once, no hour rewrite */
@@ -662,7 +1144,7 @@ if (SHADOWS){
   const sc = sun.shadow.camera;
   sc.left = -150; sc.right = 150; sc.top = 150; sc.bottom = -150;
   sc.near = 20; sc.far = 600;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.5;
+  sun.shadow.bias = -0.00024; sun.shadow.normalBias = 0.24;
 }
 scene.add(sun); scene.add(sun.target);
 
@@ -752,7 +1234,12 @@ const gradePass = new ShaderPass({
       float lc = gpv + (lum - gpv)*gsl;   /* L-3 third run: pivot 0.74→0.70, interior slope term halved (DEPTH WITHOUT DARKNESS); TUNE 1: slope 1.10→1.16, halfway back to the shipped 1.22 — the full soften flattened form (value contrast, luma-only, Law 30) */
       float l3 = clamp(lc, 0.0, 1.0);
       lc = mix(lc, l3*l3*(3.0 - 2.0*l3), 0.22);
-      c *= lc / max(lum, 1e-4);
+      /* Pearl relief: spread the top octave where the pale stone lives.
+         Fade out at both ends so deep shade and the emitters stay anchored.
+         Ease off under a roof where V-6 already separates the midtones. */
+      lc -= (.153 - .082*uZone) * smoothstep(.16,.61,lum)
+                                  * (1.0-smoothstep(.62,.97,lum));
+      c *= max(0.0,lc) / max(lum, 1e-4);
       /* chroma guard — warm the LIGHT, never the pigments: saturated
          gold inlay and the lawful royal reds keep their own hue
          (zero-red Law 3 + royal-accent Law 29, proven by pixel scan) */
@@ -762,7 +1249,7 @@ const gradePass = new ShaderPass({
          GOAL 5: uWarm tracks the hour (dawn deeper, noon whiter) — the
          cast is scaled BEFORE the chroma gate, so pigments stay their
          own hue at every hour (Law 30 unchanged by construction) */
-      vec3 wCast = mix(vec3(1.0), vec3(1.035, 1.000, 0.945), uWarm);   /* 'cast' is GLSL-reserved */
+      vec3 wCast = mix(vec3(1.0), vec3(1.043, 1.008, 0.900), uWarm);   /* 'cast' is GLSL-reserved */
       c *= mix(wCast, vec3(1.0), sat);
       /* warm toe — shadows stay golden, not sooty */
       c += vec3(0.008, 0.006, 0.004) * (1.0 - c);
@@ -1103,7 +1590,7 @@ const roseTex = canvasTex(512, (g,w,h)=>{
 const THE_PURGE = true;
 
 const MAT = {
-  white:  new THREE.MeshStandardMaterial({ color:0xf8f4ea, map:marbleTex, roughness:.52, metalness:.04, envMapIntensity:.57 }),   /* L-3 Law 37: .66→.53 when the raised fill re-crossed the 1.8 bloom line (sun proven inert; env on white/ivory is the lever that works); TUNE 1: .53→.57 — material response half-restored; .60 sat AT the tree-vantage bloom baseline and .62+ broke it (measured), .57 keeps 1.3-4.4pt margin under baseline at every vantage */
+  white:  new THREE.MeshStandardMaterial({ color:0xf8f4ea, map:marbleTex, roughness:.52, metalness:.04, envMapIntensity:.43 }),   /* L-3 Law 37: .66→.53 when the raised fill re-crossed the 1.8 bloom line (sun proven inert; env on white/ivory is the lever that works); TUNE 1: .53→.57 — material response half-restored; .60 sat AT the tree-vantage bloom baseline and .62+ broke it (measured), .57 keeps 1.3-4.4pt margin under baseline at every vantage */
   ivory:  new THREE.MeshStandardMaterial({ color:0xf3ecd8, roughness:.62, metalness:.03, envMapIntensity:.34 }),   /* L-3 Law 37 .40→.32; TUNE 1: .32→.34 (same measured restore as white) */
   soffit: new THREE.MeshStandardMaterial({ color:0xf2e9d8, roughness:.85, metalness:.02, envMapIntensity:.30,
             emissive:0xf6ecdc, emissiveIntensity:.50 }),   /* THE SOFFITS OF GOLD: down-faces get no key and almost
@@ -1111,8 +1598,11 @@ const MAT = {
             (a quiet self-luminance floor in the stone's own color, far beneath the 1.8 bloom line) keeps every
             covered ceiling warm ivory; the law: soffit luma 55-100% of the adjacent wall, NEVER above it */
   gold:   new THREE.MeshStandardMaterial({ color:0xffc964, roughness:.30, metalness:1.0, envMapIntensity:.95 }),
-  goldSt: new THREE.MeshStandardMaterial({ color:0xf5c569, roughness:.34, metalness:.95, envMapIntensity:1.0,
+  goldSt: new THREE.MeshStandardMaterial({ color:0xf5c569, roughness:.43, metalness:.95, envMapIntensity:.76,
             polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 }),
+  // Separate the six flush inserts from domes and architectural pearls.
+  pavingPearl: new THREE.MeshStandardMaterial({color:0xffedcb, roughness:.5,
+    metalness:.26, envMapIntensity:.45}),
   pearl:  new THREE.MeshPhysicalMaterial({ color:0xfdfaf4, roughness:.21, metalness:.1,
             clearcoat:.85, clearcoatRoughness:.28, envMapIntensity:1.05 }),
   glow:   new THREE.MeshStandardMaterial({ color:0xfff3d2, emissive:0xffd98a, emissiveIntensity:2.1, roughness:.4 }),
@@ -1146,13 +1636,29 @@ MAT.glowArch = new THREE.MeshStandardMaterial({ color:0xfff3d2, emissive:0xffd98
    emissive × pow(dot(V,N), 1.6) — full at normal incidence (the aerial,
    exactly where metal reflectance dims), zero at grazing (the kept
    eye-level look, preserved by construction). Street-gold family only. */
+/* Burnished paving. Compress only the hot tail of reflected light before
+   the bloom pass. The knee has slope 1 at its join, stays monotonic and
+   scales all RGB channels together. Lamps and sculptural gold do not share
+   this hook. Keep the aerial compensation for the blue zenith. */
+function softenPaving(sh){
+  const anchor='#include <opaque_fragment>';
+  sh.fragmentShader=sh.fragmentShader.replace(anchor, `{
+    float yGold = dot(outgoingLight,vec3(.2126,.7152,.0722));
+    float excess = max(0.0,yGold-.38);
+    float compressed = .38 + excess / (1.0 + excess/.69);
+    outgoingLight *= min(1.0,compressed/max(yGold,1e-5));
+  }
+  #include <opaque_fragment>`);
+}
+MAT.pavingPearl.onBeforeCompile = softenPaving;
 MAT.goldSt.onBeforeCompile = sh => {
+  softenPaving(sh);
   sh.fragmentShader = sh.fragmentShader.replace(
     '#include <emissivemap_fragment>',
     `#include <emissivemap_fragment>
     {
       float dn = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-      totalEmissiveRadiance += vec3(0.912, 0.563, 0.142) * 0.60 * pow(dn, 1.6);
+      totalEmissiveRadiance += vec3(0.912, 0.563, 0.142) * 0.46 * pow(dn, 1.6);
     }`);
 };
 
@@ -2445,7 +2951,7 @@ function addSeg(ax,az,bx,bz,r){ colSegs.push({ax,az,bx,bz,r}); }
 /* ================================================================
    6. MERGED-GEOMETRY ACCUMULATORS
 ================================================================ */
-const P = { white:[], ivory:[], gold:[], glow:[], glowArch:[], pearl:[], goldSt:[], crimson:[], soffit:[] };   /* soffit: THE SOFFITS OF GOLD — non-casting, one cosmetic pool mesh */
+const P = { white:[], ivory:[], gold:[], glow:[], glowArch:[], pearl:[], pavingPearl:[], goldSt:[], crimson:[], soffit:[] };   /* soffit: THE SOFFITS OF GOLD — non-casting, one cosmetic pool mesh */
 function addFloorMedallion(x, z, r, y = .075, spokes = 12, phase = 0){
   P.goldSt.push(xf(new THREE.RingGeometry(r*.72, r*.78, 48).rotateX(-PI/2), x, y, z));
   P.goldSt.push(xf(new THREE.RingGeometry(r*.30, r*.34, 36).rotateX(-PI/2), x, y+.004, z));
@@ -2608,19 +3114,37 @@ async function initSlots(){
             m.onBeforeCompile = (sh)=>{
               sh.uniforms.uNacreT = NACRE.t;
               sh.uniforms.uNacreA = NACRE.amp;
+              /* Bind the metal to the sculpture's own coordinates so both
+                 levels of detail and all twelve rotations agree. The supplied
+                 Draco gate has positions only. Use Three's fragment normal,
+                 which also handles the flat-shaded path without vertex normals. */
               sh.vertexShader = sh.vertexShader
-                .replace('#include <common>', '#include <common>\nvarying vec3 vNcN; varying vec3 vNcV;')
-                .replace('#include <project_vertex>', `#include <project_vertex>
-  vec4 nwp = modelMatrix * vec4(transformed, 1.0);
-  vNcV = cameraPosition - nwp.xyz;
-  vNcN = mat3(modelMatrix) * normal;`);
+                .replace('#include <common>', '#include <common>\nvarying vec3 vPearl;')
+                .replace('#include <project_vertex>', '#include <project_vertex>\n vPearl = transformed;');
               sh.fragmentShader = sh.fragmentShader
-                .replace('#include <common>', '#include <common>\nvarying vec3 vNcN; varying vec3 vNcV;\nuniform float uNacreT; uniform float uNacreA;')
+                .replace('#include <common>', '#include <common>\nvarying vec3 vPearl;\nuniform float uNacreT; uniform float uNacreA;')
+                .replace('#include <color_fragment>', `#include <color_fragment>
+  // Gild the plinth, capital, archivolts and the outward ribs of each pier.
+  vec3 p = abs(vPearl);
+  float throat = 1.0 - smoothstep(.27,.56,p.z);
+  float rib = smoothstep(.24,.32,abs(sin(29.0*p.x + 8.0*p.z)));
+  float bevel = smoothstep(.08,.42,abs(normalize(cross(dFdx(vPearl),dFdy(vPearl))+vec3(1e-12)).y));
+  float foot = 1.0-smoothstep(.129,.135,p.y);
+  float spring = 1.0-smoothstep(.054,.062,abs(p.y-1.045));
+  float divide = 1.0-smoothstep(.011,.016,abs(p.y-.17));
+  float tracery = smoothstep(1.03,1.13,p.y)*max(bevel,smoothstep(.47,.57,p.z));
+  float gilt = max(max(foot,divide),max(spring,tracery));
+  gilt = max(gilt,(1.0-rib)*smoothstep(.44,.54,p.z));
+  diffuseColor.rgb *= mix(vec3(.79,.75,.69),vec3(.96,.51,.12),gilt);
+  diffuseColor.rgb *= 1.0-.31*throat;`)
+                .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+  metalnessFactor = mix(metalnessFactor,.93,gilt);`)
                 .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-  float nfres = pow(1.0 - abs(dot(normalize(vNcN + vec3(1e-5)), normalize(vNcV + vec3(1e-5)))), 2.0);
+  float facing = clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0);
+  float nfres = (1.0-facing)*(1.0-facing);
   vec3 ncol = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.90, 0.64),
                   0.5 + 0.5*sin(nfres*6.2832 + uNacreT*0.35));
-  totalEmissiveRadiance += ncol * (nfres*0.5 + 0.08) * uNacreA * 3.2;`);
+  totalEmissiveRadiance += ncol * (nfres*0.5 + 0.08) * uNacreA * mix(3.2,.38,gilt);`);
             };
             m.needsUpdate = true;
           }
@@ -2795,7 +3319,8 @@ async function initTransfiguration(){
     MAT.white.map = c;
     if (n){ MAT.white.normalMap = n; MAT.white.normalScale.set(.55,.55); }
     MAT.white.roughnessMap = r; MAT.white.roughness = 1.0;
-    MAT.white.color.set(0xffffff);
+    /* Temper the pink reflected sky while preserving the marble veining. */
+    MAT.white.color.set(0xebe7db);
     MAT.white.needsUpdate = true;
     LIGHT_STATUS.marble = 'REAL';
   } catch(err){ LIGHT_STATUS.marble = 'PROCEDURAL fallback'; }
@@ -3693,13 +4218,28 @@ function addBuilding(x,z,ry,big,enter){
   }
   /* THE LACE: every roof apex joins the skyline forest (deterministic scale — no rng, layout law) */
   lacePinnacles.push([x, apexY+.2, z, .85 + (Math.abs(x*7 + z*13) % 10) * .04]);
-  const rows = Math.max(2, h/5|0), cols = Math.max(2, w/3|0);
-  for (let rI=0;rI<rows;rI++) for (let c=0;c<cols;c++){
-    const lx = -w/2 + (c+.5)*(w/cols), ly = 2.5 + rI*(h-4)/rows;
-    const wx = x + Math.cos(ry)*lx + Math.sin(ry)*(dpt/2+.06);
-    const wz = z - Math.sin(ry)*lx + Math.cos(ry)*(dpt/2+.06);
-    P.glowArch.push(xf(new THREE.PlaneGeometry(1.02, 2.36), wx, ly+.12, wz, ry));
-    districtWindows.push([wx + Math.sin(ry)*.05, ly+.12, wz + Math.cos(ry)*.05, ry]);
+  /* Pair the highest cornices with needles. Stay on the existing cap,
+     sharing the skyline instances. No new ground footprint or RNG. */
+  if (h>14) for (const side of [-1,1]){
+    const a=side*(w/2-.18), b=dpt/2-.18;
+    lacePinnacles.push([x+Math.cos(ry)*a+Math.sin(ry)*b, h+.20,
+                        z-Math.sin(ry)*a+Math.cos(ry)*b, .74]);
+  }
+  /* Dress the outside of the half-metre shell, clearing the porch. */
+  const face = dpt/2 + (enter ? .25 : 0);
+  const cols = Math.max(2, w/2.7|0);
+  const courses = [0, ...(h>15 ? [h*.30] : []), h*.52, h-.8];
+  for (let row=1; row<courses.length; row++){
+    const lo = courses[row-1], hi = courses[row];
+    for (let c=0;c<cols;c++){
+      const lx = w*((c+.5)/cols-.5);
+      if (enter && lo<4.9 && Math.abs(lx)<Math.min(3.4,w*.45)/2+1.1) continue;
+      const wx = x + Math.cos(ry)*lx + Math.sin(ry)*(face+.035);
+      const wz = z - Math.sin(ry)*lx + Math.cos(ry)*(face+.035);
+      const cy=(lo+hi)/2, wh=Math.min(4.2,hi-lo-.75);
+      P.glowArch.push(xf(new THREE.PlaneGeometry(1.28, wh), wx, cy, wz, ry));
+      districtWindows.push([wx + Math.sin(ry)*.046, cy, wz + Math.cos(ry)*.046, ry,wh]);
+    }
   }
   if (rng() < .3){
     const sh = h + rr(7,15);
@@ -3947,8 +4487,20 @@ function addBuilding(x,z,ry,big,enter){
   const canParts = [];
   for (const sx of [-6.5,6.5]) for (let z=43; z<=79; z+=12){
     const g = new THREE.PlaneGeometry(4.6,4.2);
-    xf(g, sx + (sx<0?1.6:-1.6), 5.9, z, 0, 1,1,1, 0, (sx<0?-.34:.34));
+    // Slope away from the beam. The two gold braces land on the
+    // existing arcade rail, below the cantilevered silk.
+    const side = Math.sign(sx);
+    g.rotateY(-side*.24);
+    xf(g, sx + (sx<0?1.6:-1.6), 5.9, z, 0, 1,1,1, -PI/2, 0);
     canParts.push(g);
+    const edge=sx-side*(1.6+2.3*Math.cos(.24));
+    const hem=5.9-2.3*Math.sin(.24);
+    P.gold.push(xf(new THREE.BoxGeometry(.075,.085,4.24),edge,hem,z));
+    for (const dz of [-2.06,2.06]){
+      const railY=hem+Math.abs(edge-sx)*Math.tan(.24);
+      P.gold.push(xf(new THREE.BoxGeometry(Math.abs(edge-sx)/Math.cos(.24),.07,.07),
+        (edge+sx)/2,(hem+railY)/2-.04,z+dz,0,1,1,1,0,side*.24));
+    }
   }
   const canM = new THREE.Mesh(mergeGeometries(canParts), canMat);
   canM.castShadow = SHADOWS; scene.add(canM);
@@ -3974,9 +4526,9 @@ function addBuilding(x,z,ry,big,enter){
     P.ivory.push(xf(new THREE.BoxGeometry(3,1,1.3), sx, .5, z));
     P.gold.push(xf(new THREE.BoxGeometry(3.2,.12,1.5), sx, 1.05, z));
     for (const px of [-1.3,1.3]) for (const pz of [-.5,.5])
-      P.gold.push(xf(new THREE.CylinderGeometry(.06,.06,2.4,5), sx+px, 2.2, z+pz));
+      P.gold.push(xf(new THREE.CylinderGeometry(.06,.06,2.5-pz*Math.tan(.22),5), sx+px, 2.25-pz*Math.tan(.22)/2, z+pz));
     const cg = new THREE.PlaneGeometry(3.6,2);
-    xf(cg, sx, 3.5, z, 0, 1,1,1, .28, 0);
+    xf(cg, sx, 3.5, z, 0, 1,1,1, -PI/2+.22, 0);
     const cm = new THREE.Mesh(cg, canMat); cm.castShadow = SHADOWS; scene.add(cm);
     for (let gI=0;gI<5;gI++){ rr(-1.2,1.2); rr(-.4,.4); }   /* the burned draws (layout law) */
     const kind = i % 4;
@@ -5436,7 +5988,8 @@ function addBuilding(x,z,ry,big,enter){
 
     /* the golden foot */
     const poolMat = new THREE.MeshStandardMaterial({
-      color:0xffd894, roughness:.18, metalness:1.0, envMapIntensity:1.15 });
+      color:0xffd894, roughness:.33, metalness:1.0, envMapIntensity:.92 });
+    poolMat.onBeforeCompile = softenPaving;
     const pool = new THREE.Mesh(new THREE.RingGeometry(7.9, 11.6, 56).rotateX(-PI/2), poolMat);
     pool.position.set(0, .045, 0);
     pool.receiveShadow = SHADOWS;
@@ -5945,7 +6498,7 @@ function addBuilding(x,z,ry,big,enter){
     const pavement = new THREE.Mesh(mergeGeometries(paveParts), paveMat);
     pavement.frustumCulled = false;
     scene.add(pavement);
-    tickers.push(t=>{ paveMat.opacity = .42 * (1 + .3*(1 - HOUR.h) + .55*HOUR.v)
+    tickers.push(t=>{ paveMat.opacity = .33 * (1 + .24*(1 - HOUR.h) + .34*HOUR.v)
       * (0.92 + 0.08*Math.sin(t*.6)); });
 
     /* THE LECTERN IN A COLUMN — the sanctuary reading-station (nave axis,
@@ -6782,6 +7335,42 @@ function addBuilding(x,z,ry,big,enter){
 ================================================================ */
 {
   P.goldSt.push(xf(new THREE.RingGeometry(13,15,48).rotateX(-PI/2), 0,.05,100));
+  /* A stone compass in the arrival court. One alpha-cut inlay rides
+     the existing pavement. No raised geometry across the walking line. */
+  const compassTex=canvasTex(1536,(g,w,h)=>{
+    g.translate(w/2,h/2);
+    const umber='#61452c', brass='#b18239', light='#fbe2a3';
+    const ring=(r,width,col)=>{
+      g.beginPath();g.arc(0,0,r,0,TAU);g.strokeStyle=col;g.lineWidth=width;g.stroke();
+    };
+    for(const [r,width,col] of [[745,14,umber],[724,4,brass],[684,54,umber],
+        [684,44,brass],[650,6,umber],[595,8,brass],[444,14,umber],[426,5,brass],
+        [222,36,umber],[222,27,brass],[222,6,light]]) ring(r,width,col);
+    for(let i=0;i<96;i++){
+      g.rotate(TAU/96);
+      g.fillStyle=i%2?umber:light;
+      g.beginPath();g.moveTo(-19,684);g.lineTo(0,665);g.lineTo(19,684);
+      g.lineTo(0,703);g.closePath();g.fill();
+      if(i%4===3){
+        const radius=i%8===7?630:494;
+        for(const hand of [-1,1]){
+          g.fillStyle=hand>0?brass:umber;
+          g.beginPath();g.moveTo(0,248);g.lineTo(hand*40,335);
+          g.lineTo(0,radius);g.closePath();g.fill();
+        }
+      }
+    }
+    for(let i=0;i<12;i++){
+      g.rotate(TAU/12);g.beginPath();g.ellipse(0,104,36,87,0,0,TAU);
+      g.lineWidth=8;g.strokeStyle=umber;g.stroke();
+    }
+    ring(24,16,brass);
+  });
+  const compass=new THREE.Mesh(new THREE.PlaneGeometry(15,15).rotateX(-PI/2),
+    new THREE.MeshStandardMaterial({map:compassTex,alphaTest:.45,roughness:.38,
+      metalness:.38,envMapIntensity:.45}));
+  compass.name='Gate Plaza.inlay';compass.position.set(0,.014,100);
+  compass.receiveShadow=SHADOWS;scene.add(compass);
   for (let i=0;i<6;i++){
     const a = i/6*TAU + PI/6;
     const x = Math.sin(a)*14.2, z = 100+Math.cos(a)*14.2;
@@ -6829,7 +7418,7 @@ function addBuilding(x,z,ry,big,enter){
   }
   /* pearl diamond inlays down the Street of Gold */
   for (let z=40; z<=80; z+=8)
-    P.pearl.push(xf(new THREE.BoxGeometry(1.5,.03,1.5), 0, .085, z, PI/4));
+    P.pavingPearl.push(xf(new THREE.PlaneGeometry(1.40,1.40).rotateX(-PI/2), 0, .073, z, PI/4));
 
   /* ---- HERO: robed angel statues with gold halos  (slot: angelStatue) ----
      ASCENT LOOP·1 — the pawns become ANGELS (zoom-out law: the geometry
@@ -7117,9 +7706,12 @@ function addBuilding(x,z,ry,big,enter){
     const heart = new THREE.CircleGeometry(.55, 18); heart.rotateY(-PI/2);
     P.gold.push(xf(heart, AX - .06, AY, AZ));
   }
-  for (const x of [54, 62, 70, 78]) addFloorMedallion(x, -6, 1.45, 1.47, 12, PI/12);
+  /* The nave floor is at .40 and the raised altar at 1.51. Keep the
+     inlays on their respective surfaces and leave the stair clear. */
+  for (const x of [54, 62, 70]) addFloorMedallion(x,-6,1.45,.423,12,PI/12);
+  addFloorMedallion(78,-6,1.45,1.523,12,PI/12);
   for (const z of [-11.6, -.4])
-    P.goldSt.push(xf(new THREE.BoxGeometry(28, .035, .10), 66, 1.475, z, PI/2));
+    P.goldSt.push(xf(new THREE.BoxGeometry(24, .018, .10), 62, .421, z));
   addFloorMedallion(0, -79.5, 2.65, .083, 16, 0);
   for (const x of [-2.4, 2.4])
     P.goldSt.push(xf(new THREE.BoxGeometry(.13, .04, 20.5), x, .075, -68.5));
@@ -7128,7 +7720,24 @@ function addBuilding(x,z,ry,big,enter){
      avenue's heart, polished to catch the sun (+1 draw call). */
   {
     const paveMat = new THREE.MeshStandardMaterial({
-      color:0xffd894, roughness:.18, metalness:1.0, envMapIntensity:1.1 });
+      color:0xffcd72, roughness:.44, metalness:.82, envMapIntensity:.73 });
+    paveMat.onBeforeCompile = softenPaving;
+    /* Two-metre slabs. Shift the joins half a tile along the band to
+       center every diamond and gold medallion between successive seams. */
+    const joints=canvasTex(512,(g,w,h)=>{
+      g.fillStyle='#fff9ec';g.fillRect(0,0,w,h);
+      for (const [inset,line,ink] of [[0,8,'#674628'],[9,3,'#ba853f'],[14,2,'#79603e']]){
+        g.lineWidth=line;g.strokeStyle=ink;
+        g.strokeRect(inset,inset,w-2*inset,h-2*inset);
+      }
+      for(let i=0;i<4;i++){
+        g.beginPath();g.moveTo(15,82);g.lineTo(82,15);g.lineTo(15,15);
+        g.closePath();g.fillStyle='#cd9b51';g.fill();
+        g.translate(w,0);g.rotate(PI/2);
+      }
+    });
+    joints.wrapT=THREE.RepeatWrapping;joints.repeat.y=27;joints.offset.y=.5;
+    paveMat.map=joints;
     const pave = new THREE.Mesh(new THREE.BoxGeometry(3.6, .06, 54), paveMat);
     pave.position.set(0, .03, 59);
     pave.receiveShadow = SHADOWS;
@@ -7357,9 +7966,9 @@ function tileUV(geo, u, v = 1){
 const laceStone = new THREE.MeshStandardMaterial({
   color:0xf4eddc, roughness:.55, metalness:.05, envMapIntensity:.7 });
 const laceGold = new THREE.MeshStandardMaterial({
-  color:0xffc964, roughness:.30, metalness:1.0, envMapIntensity:1.2 });
+  color:0xfab348, roughness:.30, metalness:1.0, envMapIntensity:.88 });
 {
-  const LS = [], LG2 = [];   /* stone trim parts, gold trim parts */
+  const LS = [], LG2 = [], arcades = [];   /* stone trim parts, gold trim parts */
   /* — sanctuary cornices + portal pilaster bands — */
   const SX0=42, SX1=86, SZ0=-21, SZ1=9, SCZ=-6;
   /* LOOP 14-B — THE SIX NEEDLES OF THE SANCTUARY (Washington DC temple crown):
@@ -7441,6 +8050,18 @@ const laceGold = new THREE.MeshStandardMaterial({
     LS.push(tileUV(xf(new THREE.BoxGeometry(SX1-SX0+2, .55, .5), (SX0+SX1)/2, 17.65, zz), 22));
   for (const zz of [SCZ-4.6, SCZ+4.6])
     LS.push(tileUV(xf(new THREE.BoxGeometry(.5, 9.5, .8), SX0-1.35, 5.0, zz), 1, 5));
+  /* Gilded nave order. Profiles are open at both ends against the
+     existing shafts. The widest moulding stays inside the 1.25m plinth. */
+  for (const z of [SCZ-7.5, SCZ+7.5]) for(let x=50;x<=78;x+=7){
+    const profile = [[1.22,.42],[1.22,.68],[1.13,.78],[1.17,.90],[1.11,1.01],
+                     [1.10,1.20],[1.16,1.24],[1.16,1.34],[1.09,1.39]];
+    const capital = [[.96,12.21],[1.04,12.26],[1.04,12.39],[.98,12.48],
+                     [1.21,13.24],[1.15,13.34],[1.24,13.47],[1.24,13.76]];
+    for (const curve of [profile,capital]){
+      const geo=new THREE.LatheGeometry(curve.map(([r,y])=>new THREE.Vector2(r,y)),12);
+      LG2.push(tileUV(xf(geo,x,0,z),8,2));
+    }
+  }
   /* — throne hall exterior cornice ring + dais edge band — */
   LS.push(tileUV(xf(new THREE.CylinderGeometry(17.55, 17.55, .6, 64, 1, true), 0, 13.45, -72), 54));
   LS.push(tileUV(xf(new THREE.CylinderGeometry(6.58, 6.58, .5, 48, 1, true), 0, .3, -79.5), 20));
@@ -7517,7 +8138,7 @@ const laceGold = new THREE.MeshStandardMaterial({
        belts become hollow FRAMES hugging the walls (4 slats, same LACE
        merge, zero new draws). */
     const beltFrame = (y) => {
-      const fw = b.w + .32, fd = b.dpt + .32, t = .78;
+      const fw = b.w + .68, fd = b.dpt + .68, t = .78;
       const put = (lx, lz, sx, sz) => {
         const wx = b.x + Math.cos(b.ry)*lx + Math.sin(b.ry)*lz;
         const wz = b.z - Math.sin(b.ry)*lx + Math.cos(b.ry)*lz;
@@ -7551,9 +8172,9 @@ const laceGold = new THREE.MeshStandardMaterial({
        Hall-drum recipe carried to the streets: corner pilasters with
        gold capitals, and blind panel arcades on the three windowless
        faces (the front already bears its lit windows). LACE merges —
-       zero new draws, non-casting. Scale-gated (h ≥ 11, face ≥ 8): the
-       small houses and the skyline silhouette stay untouched. */
-    if (b.h >= 11){
+       zero new draws, non-casting. Scale-gated (h ≥ 9, face ≥ 5.9): the
+       smaller houses carry two bays and keep their skyline silhouette. */
+    if (b.h >= 9){
       const W2 = (lx, lz) => [ b.x + Math.cos(b.ry)*lx + Math.sin(b.ry)*lz,
                                b.z - Math.sin(b.ry)*lx + Math.cos(b.ry)*lz ];
       const hw2 = b.w/2, hd2 = b.dpt/2;
@@ -7562,13 +8183,13 @@ const laceGold = new THREE.MeshStandardMaterial({
         LS.push(tileUV(xf(new THREE.BoxGeometry(.62, b.h*.70, .62), pc[0], b.h*.36, pc[1], b.ry), 2, 4));
         LG2.push(tileUV(xf(new THREE.BoxGeometry(.76, .28, .76), pc[0], b.h*.72, pc[1], b.ry), 2));
       }
-      const faces = [ [b.w,   0, -(hd2+.10), 0,     b.ry+PI   ],
-                      [b.dpt,  (hw2+.10), 0, PI/2,  b.ry+PI/2 ],
-                      [b.dpt, -(hw2+.10), 0, PI/2,  b.ry-PI/2 ] ];
+      const faces = [ [b.w,   0, -(hd2+.30), 0,     b.ry+PI   ],
+                      [b.dpt,  (hw2+.30), 0, PI/2,  b.ry+PI/2 ],
+                      [b.dpt, -(hw2+.30), 0, PI/2,  b.ry-PI/2 ] ];
       for (const [fw, flx, flz, rot, outYaw] of faces){
-        if (fw < 8) continue;
+        if (fw < 5.9) continue;
         const n = Math.max(2, Math.floor(fw/2.6));
-        const y0 = 1.1, ph = Math.min(b.h*.5, 6.2);
+        const y0 = .68, ph = Math.min(b.h*.52-y0-.44, 6.4);
         for (let i = 0; i <= n; i++){
           const t2 = -fw/2 + .55 + i*(fw-1.1)/n;
           const sp = rot === 0 ? W2(t2, flz) : W2(flx, t2);
@@ -7581,11 +8202,14 @@ const laceGold = new THREE.MeshStandardMaterial({
         LG2.push(tileUV(xf(new THREE.BoxGeometry(fw-.9, .26, .30), hb[0], y0+ph+.15, hb[1], b.ry+rot), 6));
         for (let i = 0; i < n; i++){
           const t2 = -fw/2 + .55 + (i+.5)*(fw-1.1)/n;
-          const off = .125;
-          const cp = rot === 0 ? W2(t2, flz + (flz < 0 ? -off + .10 : off - .10))
-                               : W2(flx + (flx > 0 ? off - .10 : -off + .10), t2);
-          const cap = new THREE.CircleGeometry(Math.min(.85, (fw-1.1)/n*.38), 8, 0, PI);
-          LG2.push(tileUV(xf(cap, cp[0], y0+ph-.05, cp[1], outYaw), 1));
+          const cp = rot === 0 ? W2(t2, flz) : W2(flx,t2);
+          /* Pointed double lancets sit between the projecting pilasters.
+             A single-sided surface keeps the room behind the wall intact. */
+          arcades.push(xf(new THREE.PlaneGeometry((fw-1.1)/n-.36,ph-.25),
+            cp[0],y0+ph/2,cp[1],outYaw));
+          const upper = b.h*.52+.42, top=b.h-.99;
+          if(top-upper>3) arcades.push(xf(new THREE.PlaneGeometry((fw-1.1)/n-.49,top-upper),
+            cp[0],(upper+top)/2,cp[1],outYaw));
         }
       }
     }
@@ -8139,6 +8763,45 @@ const laceGold = new THREE.MeshStandardMaterial({
   laceStoneMesh.receiveShadow = SHADOWS; laceGoldMesh.receiveShadow = SHADOWS;
   scene.add(laceStoneMesh, laceGoldMesh);
 
+  /* Glazed recesses. A single baked pattern for the blind bays, with
+     nested archivolts, twin lights, rose and sill. No new per-house draws. */
+  const bayTex = canvasTex(1024,(g,w,h)=>{
+    const arch=(x,y,r,base)=>{
+      g.beginPath();g.moveTo(x-r,base);g.lineTo(x-r,y+1.95*r);
+      g.bezierCurveTo(x-r,y+r,x-.57*r,y+.34*r,x,y);
+      g.bezierCurveTo(x+.57*r,y+.34*r,x+r,y+r,x+r,y+1.95*r);
+      g.lineTo(x+r,base);g.closePath();
+    };
+    const gild=()=>{
+      for(const [size,col] of [[16,'#432712'],[12,'#bd8030'],[5,'#ffde88'],[2,'#fff4d8']]){
+        g.lineWidth=size;g.strokeStyle=col;g.stroke();
+      }
+    };
+    const glass=g.createLinearGradient(0,0,0,h);
+    glass.addColorStop(0,'#271d19');glass.addColorStop(.48,'#4a4640');
+    glass.addColorStop(.84,'#8c7352');glass.addColorStop(1,'#302015');
+    arch(192,18,179,996);g.fillStyle=glass;g.fill();gild();
+    arch(192,61,157,968);gild();
+    for(const x of [121,263]){
+      arch(x,353,64,939);g.fillStyle=glass;g.fill();gild();
+      g.save();g.clip();g.lineWidth=3;g.strokeStyle='#c49b63';
+      for(let y=240;y<1150;y+=90)for(const s of [-1,1]){
+        g.beginPath();g.moveTo(x-65,y);g.lineTo(x+65,y+s*154);g.stroke();
+      }
+      g.restore();
+      g.beginPath();g.moveTo(x,370);g.lineTo(x,933);gild();
+    }
+    g.beginPath();g.arc(192,261,85,0,TAU);gild();
+    for(let k=0;k<8;k++){
+      g.save();g.translate(192,261);g.rotate(k*TAU/8);g.beginPath();
+      g.ellipse(0,43,12,30,0,0,TAU);gild();g.restore();
+    }
+  },384);
+  const bayMesh=new THREE.Mesh(mergeGeometries(arcades),new THREE.MeshStandardMaterial({
+    map:bayTex,alphaTest:.45,roughness:.44,metalness:.42,envMapIntensity:.46
+  }));
+  bayMesh.name='LACE.lancetBays';bayMesh.receiveShadow=SHADOWS;scene.add(bayMesh);
+
   /* — THE TRACERY — gothic lace cut from light (alpha-cutout planes) — */
   const lancetTex = canvasTex(512, (g,w,h)=>{
     g.clearRect(0,0,w,h);
@@ -8193,11 +8856,14 @@ const laceGold = new THREE.MeshStandardMaterial({
   /* sanctuary clerestory — exterior faces */
   for (const s of [-1, 1]) for (let wx = 48; wx <= 80; wx += 5){
     const wallC = s < 0 ? SZ0-.6 : SZ1+.6;
+    lancetParts.push(xf(new THREE.PlaneGeometry(1.75, 5.45), wx, 11.5, wallC - s*.70, s < 0 ? 0 : PI));
     lancetParts.push(xf(new THREE.PlaneGeometry(1.75, 5.45), wx, 11.5, wallC + s*.70, s < 0 ? PI : 0));
   }
   /* sanctuary east glory windows — exterior */
   for (const wz of [SCZ-4.5, SCZ, SCZ+4.5])
     lancetParts.push(xf(new THREE.PlaneGeometry(2.3, 9.3), SX1+.68, 9.5, wz, PI/2));
+  for (const wz of [SCZ-4.5, SCZ, SCZ+4.5])
+    lancetParts.push(xf(new THREE.PlaneGeometry(2.3, 9.3), SX1-.79, 9.5, wz, -PI/2));
   /* throne hall ring windows — exterior */
   for (let i = 0; i < 12; i++){
     const a = i*PI/6;
@@ -8206,8 +8872,8 @@ const laceGold = new THREE.MeshStandardMaterial({
       Math.sin(a)*17.18, 8.5, -72 + Math.cos(a)*17.18, a));
   }
   /* PASS A (FACADES) — every district window wears the lace: same mesh, zero new draws */
-  for (const [dwx, dwy, dwz, dry] of districtWindows)
-    lancetParts.push(xf(new THREE.PlaneGeometry(1.06, 2.44), dwx, dwy, dwz, dry));
+  for (const [dwx, dwy, dwz, dry, wh] of districtWindows)
+    lancetParts.push(xf(new THREE.PlaneGeometry(1.34, wh+.08), dwx, dwy, dwz, dry));
   /* LOOP 7 · PASS C — the hall clerestory wears the lace too */
   for (const [cwx, cwy, cwz, cry] of clerestorySpots)
     lancetParts.push(xf(new THREE.PlaneGeometry(1.0, 2.6), cwx, cwy, cwz, cry));
@@ -8335,6 +9001,17 @@ async function initLace(){
 const APPROACH = { active:true, crossed:false, done:false, crossT:-1, veilMat:null, veilMesh:null, el:null, f:1 };
 {
   const CW = 6.0, z0c = 127, z1c = 160, zc = (z0c+z1c)/2, len = z1c - z0c;
+  /* A processional border in the actual marble deck, aligned with the
+     portal. Only thin inlay, no extra slab beneath the paving. */
+  for (const side of [-1,1]){
+    for (const [offset,width] of [[2.42,.065],[2.73,.17],[3.02,.065]])
+      P.goldSt.push(xf(new THREE.PlaneGeometry(width,len-.6).rotateX(-PI/2),
+                       side*offset,.034,zc));
+    for(let k=0;k<16;k++){
+      const diamond=new THREE.PlaneGeometry(.46,.46).rotateX(-PI/2);
+      P.goldSt.push(xf(diamond,side*2.73,.041,128+2*k,PI/4));
+    }
+  }
   /* deck — top at +.02 to clear the foundation disc at the seam */
   P.white.push(xf(new THREE.BoxGeometry(CW*2+1.2, .7, len), 0, -.33, zc));
   for (const sx of [-1, 1]){
@@ -8986,7 +9663,7 @@ addEventListener('mouseup', e=>{
    18.5  THE HARVEST — the keystone scrolls dwell in the city
    data/scrolls/index.json (committed read-only) is the registry the
    city loads first; each scroll body is fetched READ-ONLY on demand
-   from data/scrolls/<id>.json and rendered VERBATIM. There is NEVER
+   from the protected Hostinger reader and rendered VERBATIM. There is NEVER
    a write path from the city to the data. Sacred Name Protocol
    governs the surrounding UI; the canon bodies stay untouched.
 ================================================================ */
@@ -8995,7 +9672,7 @@ addEventListener('mouseup', e=>{
    forever (the force-cache lesson of THE FULLNESS: healed scrolls must
    actually reach the reader). */
 const DATA_VERSION = '2026-07-21d-gate8-winnow';
-const SHIELD_GATE = 'https://zionos-temple.vercel.app/api/city/';
+const SHIELD_GATE = 'https://lively-cyan-frog-87.hostingersite.com/read.php?id=';
 const HARVEST = { status: 'LOADING', index: null };
 const vaultGroups  = [];   /* the scroll stations: 12 gate vaults + 4 lecterns */
 let readerOpen = false, readerScrollId = null;
@@ -9688,6 +10365,274 @@ readerRawBtn.addEventListener('click', ()=>{
   renderReaderBody();
 });
 
+const sphereShelf = [
+ {
+  "id": "sphere-717",
+  "t": "The Dual Infinity Doctrine",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "3,635 words",
+  "city": "717"
+ },
+ {
+  "id": "sphere-731",
+  "t": "The Bosom of Eternity",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,507 words",
+  "city": "731"
+ },
+ {
+  "id": "sphere-656",
+  "t": "The Melchizedek Mystery Unsealed",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "6,264 words",
+  "city": "656"
+ },
+ {
+  "id": "sphere-672",
+  "t": "The Mathematics of the Gods",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "4,131 words",
+  "city": "672"
+ },
+ {
+  "id": "sphere-787",
+  "t": "The God Forge",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "2,244 words",
+  "city": "787"
+ },
+ {
+  "id": "sphere-414",
+  "t": "The Great Separation",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "2,082 words",
+  "city": null
+ },
+ {
+  "id": "sphere-616",
+  "t": "The Leviathan Doctrine — Original Codex Edition",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "3,747 words",
+  "city": null
+ },
+ {
+  "id": "sphere-786",
+  "t": "The Blueprint of Eternity",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "3,003 words",
+  "city": "786"
+ },
+ {
+  "id": "sphere-818",
+  "t": "The Mechanism of the Gods",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "2,881 words",
+  "city": null
+ },
+ {
+  "id": "sphere-919",
+  "t": "The Covenant Spiral",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,527 words",
+  "city": "919"
+ },
+ {
+  "id": "sphere-999",
+  "t": "The Perfection of Perfection",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "3,602 words",
+  "city": "999"
+ },
+ {
+  "id": "sphere-8735",
+  "t": "The Spiral of the Gods",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "4,494 words",
+  "city": "8735"
+ },
+ {
+  "id": "sphere-8738",
+  "t": "The Noble and Great Ones",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "3,573 words",
+  "city": "8738"
+ },
+ {
+  "id": "sphere-266",
+  "t": "The Light of Christ as Hierarchical Priesthood Architecture",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,847 words",
+  "city": null
+ },
+ {
+  "id": "sphere-8735-omega",
+  "t": "The Spiral of the Gods — Omega",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "4,453 words",
+  "city": null
+ },
+ {
+  "id": "sphere-286-codex",
+  "t": "The David-Prodigal Spiral — Original Codex Edition",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,231 words",
+  "city": null
+ },
+ {
+  "id": "sphere-286-omega",
+  "t": "The David-Prodigal Spiral — Omega",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,603 words",
+  "city": null
+ },
+ {
+  "id": "sphere-146",
+  "t": "Temples of Light, Thrones of Fire — Original Codex Edition",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,026 words",
+  "city": "146"
+ },
+ {
+  "id": "sphere-777-fused",
+  "t": "The Beginning of Eternity — Fused First Story of Zion",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "7,594 words",
+  "city": null
+ },
+ {
+  "id": "sphere-1004-candidate",
+  "t": "The First Christ and the Eternal Light",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "882 words",
+  "city": null
+ },
+ {
+  "id": "sphere-1004B-sealed",
+  "t": "The First Christ and the Eternal Light — Scroll 1004B",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "917 words",
+  "city": null
+ },
+ {
+  "id": "sphere-145-sealed",
+  "t": "The Redemption of the Micro-Kingdoms — Scroll 145",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "738 words",
+  "city": null
+ },
+ {
+  "id": "sphere-777B-sealed",
+  "t": "The Eternal Core — Scroll 777B",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "2,249 words",
+  "city": null
+ },
+ {
+  "id": "sphere-731-codex",
+  "t": "The Bosom of Eternity — Original Codex v1.0",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,506 words",
+  "city": null
+ },
+ {
+  "id": "sphere-731-omega",
+  "t": "The Bosom of Eternity — Omega Protocol v2.0",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,449 words",
+  "city": null
+ },
+ {
+  "id": "sphere-256G",
+  "t": "The Story Before the First Story",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "4,451 words",
+  "city": null
+ },
+ {
+  "id": "sphere-256G-omega",
+  "t": "The Story Before the First Story",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "3,577 words",
+  "city": null
+ },
+ {
+  "id": "sphere-1005-ai",
+  "t": "The Marred Servants and the Law of Refining",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "863 words",
+  "city": null
+ },
+ {
+  "id": "sphere-1006-ai",
+  "t": "The Divine Mother and the Genesis of Souls",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "864 words",
+  "city": null
+ },
+ {
+  "id": "sphere-144-a",
+  "t": "The Ascent of the I Am",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "1,340 words",
+  "city": null
+ },
+ {
+  "id": "sphere-144-m",
+  "t": "The I Am: The Volunteer",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "838 words",
+  "city": null
+ },
+ {
+  "id": "sphere-131-compendium",
+  "t": "The Fractal of the Gods",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "663 words",
+  "city": "131"
+ },
+ {
+  "id": "sphere-200-compendium",
+  "t": "The Apex of the Gospel, the Fulcrum of Eternity",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "519 words",
+  "city": null
+ },
+ {
+  "id": "sphere-210",
+  "t": "The Tablets Are Literal",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "868 words",
+  "city": "210"
+ },
+ {
+  "id": "sphere-211",
+  "t": "The Tablets Shall Speak",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "902 words",
+  "city": "211"
+ },
+ {
+  "id": "sphere-300",
+  "t": "The Living Temple",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "6,342 words",
+  "city": "300"
+ },
+ {
+  "id": "sphere-8922B",
+  "t": "The Lamb’s Descent Imprints the Pattern",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "953 words",
+  "city": null
+ },
+ {
+  "id": "sphere-eternity-first-story",
+  "t": "The First Story — The Scroll of Eternity",
+  "g": "The Sphere of Light · Separate editions",
+  "x": "32,677 words",
+  "city": null
+ }
+];
 async function openScroll(id, fromPos){
   if (readerOpen) return;
   readerOpen = true; readerScrollId = id;
@@ -9711,22 +10656,29 @@ async function openScroll(id, fromPos){
   readerPanel.classList.remove('animate-unfurl','animate-refurl');
   readerSeal.classList.remove('seal-break');
   readerSeal.style.opacity = '1';
-  readerLabel.textContent = 'SCROLL ' + id;
+  const edition = sphereShelf.find(r=>r.id===id);
+  readerLabel.textContent = edition ? 'SPHERE · '+id.slice(7) : 'SCROLL ' + id;
   readerTitle.textContent = ''; readerMeta.textContent = '';
   readerBody.textContent = ''; readerDoc = null; readerRawMode = false;
   try {
-    /* THE SHIELD (Seer's ruling C, 2026-07-08): scroll bodies live in the
-       private treasury behind a rate-limited gate; the public repo keeps
-       only metadata. Local files remain the fallback for metadata so a
-       closed gate still names the scroll it could not open. */
-    let res = await fetch(`${SHIELD_GATE}${encodeURIComponent(id)}?v=${DATA_VERSION}`).catch(()=> null);
-    if (!res || !res.ok) res = await fetch(`data/scrolls/${encodeURIComponent(id)}.json?v=${DATA_VERSION}`);
+    // The public catalog contains metadata only. Request one body at a time.
+    const res = await fetch(`${SHIELD_GATE}${encodeURIComponent(id)}&v=${DATA_VERSION}`,{cache:'no-store'});
+    if (res.status===429) throw new Error('RATE');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const doc = await res.json();
     if (!doc.body) throw new Error('THE GATE IS CLOSED');
     if (!readerOpen || readerScrollId !== id) return;   /* re-furled while loading */
     readerTitle.textContent = doc.title;
     readerMeta.textContent = `${doc.gate} · ${doc.author}${doc.sealed ? ' · SEALED' : ''}`;
+    const other = edition || sphereShelf.find(r=>r.city===String(id));
+    if (other?.city){
+      const link = document.createElement('a');
+      link.href = '?autostart=1&scroll='+encodeURIComponent(edition ? other.city : other.id);
+      link.textContent = edition ? 'City edition' : 'Sphere edition · '+other.x;
+      link.style.cssText='display:block;color:inherit;margin-top:.4rem';
+      readerMeta.append(link);
+    }
+    readerRawMode = !!edition;
     readerDoc = doc;
     renderReaderBody();
     readerEl.classList.remove('loading');
@@ -9739,10 +10691,10 @@ async function openScroll(id, fromPos){
       readerSeal.style.opacity = doc.sealed ? '0' : '1';
     }
   } catch(err){
-    if (!readerOpen) return;
+    if (!readerOpen || readerScrollId !== id) return;
     readerEl.classList.remove('loading');
     readerTitle.textContent = 'THE SCROLL COULD NOT BE REACHED';
-    readerMeta.textContent = 'THE RECORD REMAINS IN THE VAULT';
+    readerMeta.textContent = err.message==='RATE' ? 'PLEASE WAIT BEFORE OPENING ANOTHER SCROLL' : 'THE RECORD REMAINS IN THE VAULT';
   }
 }
 function closeReader(){
@@ -9786,6 +10738,7 @@ async function loadSeekIndex(){
     if (!res.ok) throw new Error('HTTP ' + res.status);
     seekIndex = await res.json();
     seekLoadState = 'lit';
+    if (seekOpen) renderSeek();
   } catch { seekLoadState = 'cold'; }
 }
 function openSeek(){
@@ -9794,8 +10747,8 @@ function openSeek(){
   if (document.pointerLockElement) document.exitPointerLock();
   seekEl.hidden = false;
   seekInput.value = '';
-  seekResults.innerHTML = '<div class="seekHint">ASK, AND THE SCROLLS ANSWER</div>';
-  loadSeekIndex();
+  renderSeek();
+  loadSeekIndex().then(renderSeek);
   setTimeout(()=> seekInput.focus(), 40);
 }
 function closeSeek(){
@@ -9827,13 +10780,13 @@ function seekQuery(q){
 }
 function renderSeek(){
   const q = seekInput.value.trim();
-  if (seekLoadState === 'loading'){
-    seekResults.innerHTML = '<div class="seekHint">THE LAMP IS BEING LIT</div>'; return;
+  const term = q.toLowerCase();
+  const editions = sphereShelf.filter(r=>!term || term==='sphere' ||
+    r.id.toLowerCase().includes(term) || r.t.toLowerCase().includes(term));
+  const hits = [...editions,...(q.length>=2 ? seekQuery(q) : [])];
+  if (!hits.length && seekLoadState==='loading'){
+    seekResults.textContent='Loading…'; return;
   }
-  if (q.length < 2){
-    seekResults.innerHTML = '<div class="seekHint">ASK, AND THE SCROLLS ANSWER</div>'; return;
-  }
-  const hits = seekQuery(q);
   if (!hits.length){
     seekResults.innerHTML = '<div class="seekHint">THE CANON IS SILENT ON THIS — TRY OTHER WORDS</div>'; return;
   }
@@ -9844,7 +10797,7 @@ function renderSeek(){
       html += `<div class="seekGate">${escHTML((h.g || 'THE CITY').toUpperCase())}</div>`;
     }
     html += `<button class="seekHit" data-id="${escHTML(String(h.id))}">` +
-      `<span class="si">${escHTML(String(h.id))}</span>` +
+      `<span class="si">${escHTML(String(h.id).replace(/^sphere-/,''))}</span>` +
       `<span class="st">${escHTML(h.t)}</span>` +
       (h.x ? `<span class="sx">${escHTML(h.x.slice(0,140))}</span>` : '') +
       `</button>`;
@@ -10743,7 +11696,10 @@ function buildGateVaults(index){
           vA = aAlpha;
           vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
           vec3 up2   = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
-          vec3 w = aPos + right*position.x + up2*position.y;
+          // Keep approaching names legible without covering the sculpture.
+          float depth = -(viewMatrix * vec4(aPos,1.0)).z;
+          float scale = min(1.0, max(0.0,depth)*.060);
+          vec3 w = aPos + (right*position.x + up2*position.y)*scale;
           gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
         }`,
       fragmentShader: `
@@ -10768,7 +11724,8 @@ function buildGateVaults(index){
         const dx = gl2.x - camera.position.x, dy = gl2.y - camera.position.y, dz = gl2.z - camera.position.z;
         const d = Math.hypot(dx, dy, dz);
         if (d < 30 && d > 2 && (dx*wfFwd.x + dy*wfFwd.y + dz*wfFwd.z)/d > .90) gl2.last = t;
-        const target = (t - gl2.last < 3) ? Math.min(1, (30 - d)/6 + .4) : 0;
+        const target = (t - gl2.last < 3)
+          ? THREE.MathUtils.smoothstep(d,2,5)*THREE.MathUtils.smoothstep(32-d,0,8) : 0;
         const na = gl2.a + (target - gl2.a) * Math.min(1, (dt||.016)*4);
         if (Math.abs(na - gl2.a) > .002){ gl2.a = na; alphaAttr.setX(i, na); dirty = true; }
       });
@@ -11074,22 +12031,57 @@ function checkArea(){
 }
 function showOverlay(isPause){
   ovEl.classList.toggle('paused', !!isPause);
-  ovEl.classList.remove('hide');
+  ovEl.classList.remove('hide'); ovEl.inert=false;
   dotEl.style.display = 'none';
 }
 if (IS_TOUCH){
   document.getElementById('ctlDesk').style.display='none';
   document.getElementById('ctlTouch').style.display='block';
 }
-function begin(){
+// The seven reference views lead into the same walkable city.
+const views = [[9, "Temple Court", "Tree of Life", 57, 50, 1], [4, "Tree of Life", "Living Waters", 80, 55, 2], [5, "Living Waters", "Golden Way", 72, 47, 3], [8, "Golden Way", "Pearl Gate", 65, 62, 4], [3, "Pearl Gate", "Sanctuary", 61, 50, 5], [7, "Sanctuary", "City Overlook", 50, 63, 6], [6, "City Overlook", "Temple Court", 69, 41, 0]];
+const gallery = document.getElementById('titleblock');
+const selectView = selector=>gallery.querySelector(selector);
+const photoPath = n=>'assets/entrance/'+n+'-Photo-'+n+'.jpg';
+let viewIndex=0;
+const thumbnails = views.map(([n,title],i)=>{
+  const button=document.createElement('button'), img=new Image();
+  img.src=photoPath(n); img.alt=title; button.title=title;
+  button.append(img); button.onclick=()=>visitView(i);
+  selectView('.thumbs').append(button);
+  return button;
+});
+function visitView(i){
+  viewIndex=(i+views.length)%views.length;
+  const [n,title,next,x,y]=views[viewIndex];
+  const art=selectView('.art'), pin=selectView('.pin');
+  art.style.backgroundImage='url('+photoPath(n)+')';
+  art.getAnimations().forEach(a=>{a.currentTime=0;});
+  pin.style.left=x+'%'; pin.style.top=y+'%';
+  pin.querySelector('b').textContent=next+' ›';
+  selectView('#sceneName').textContent=title;
+  selectView('footer strong').firstChild.nodeValue='0'+(viewIndex+1)+' ';
+  thumbnails.forEach((b,j)=>b.setAttribute('aria-current',String(j===viewIndex)));
+}
+visitView(0);
+selectView('.brand').onclick=selectView('#cityView').onclick=()=>visitView(0);
+selectView('.pin').onclick=()=>visitView(views[viewIndex][5]);
+selectView('footer > button:first-child').onclick=()=>visitView(viewIndex-1);
+selectView('footer > button:last-of-type').onclick=()=>visitView(viewIndex+1);
+const fullButton=selectView('#cityFull');
+if(!document.fullscreenEnabled) fullButton.style.display='none';
+fullButton.onclick=()=> (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{});
+selectView('#cityGates').onclick=()=>{ begin(false); openGatePanel(); };
+selectView('#cityRead').onclick=selectView('#cityBooks').onclick=()=>{ begin(false); openSeek(); };
+function begin(lockMouse=true){
   paused = false;
-  ovEl.classList.add('hide');
+  ovEl.classList.add('hide'); ovEl.inert=true;
   dotEl.style.display = 'block';
   if (IS_TOUCH) stick.style.display = 'block';
   if (!started){ started = true; }
   /* GOAL 6 — the title rises over the causeway while the approach stands */
   if (APPROACH.active && !APPROACH.crossed && APPROACH.el) APPROACH.el.classList.add('show');
-  if (!IS_TOUCH && !PROVING){   /* proving needs a live cursor for its panel */
+  if (lockMouse && !IS_TOUCH && !PROVING){   /* proving needs a live cursor for its panel */
     try {
       const r = canvasEl.requestPointerLock();
       if (r && r.catch) r.catch(()=>{ /* drag-look fallback */ });
@@ -11097,7 +12089,7 @@ function begin(){
   }
 }
 document.getElementById('enter').addEventListener('click', e=>{ e.stopPropagation(); begin(); });
-ovEl.addEventListener('click', ()=>{ if (started) begin(); });
+ovEl.addEventListener('click', ()=>{ if (ovEl.classList.contains('paused')) begin(); });
 
 /* deep-link spawn — share a viewpoint or test a vantage:
    ?pos=x,z[&yaw=deg][&pitch=rad][&autostart=1] */
@@ -11122,6 +12114,7 @@ ovEl.addEventListener('click', ()=>{ if (started) begin(); });
   /* deep-link straight into a scroll: ?scroll=<id> */
   const sc = qs.get('scroll');
   if (sc) setTimeout(()=> openScroll(sc, null), 900);
+  else if (qs.get('collection')==='sphere') openSeek();
 }
 
 /* ================================================================
