@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'22eb862afff86d9692c4d9f4ba960b94e6b5fafeb3df8972857ea015fee59340';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f3ebd131af770872e5cc35f61212e3eb35adeca9989a2c1f7d7e0fa28d1ee94d';
 
 try {
 
@@ -1624,6 +1624,23 @@ function softenPaving(sh){
     outgoingLight *= min(1.0,compressed/max(yGold,1e-5));
   }
   #include <opaque_fragment>`);
+}
+/* Phase 5 Eternal Light: gentle white-gold architectural edge highlights on marble
+   (grazing-angle rim lifts columns, arches & spire edges; peak ~0.11 stays far below 1.8 bloom) */
+{
+  const addMarbleRim = (mat, strength) => {
+    mat.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        {
+          float dnM = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+          totalEmissiveRadiance += vec3(1.0, 0.96, 0.86) * (${strength.toFixed(3)} * pow(1.0 - dnM, 3.2));
+        }`);
+    };
+  };
+  addMarbleRim(MAT.white, 0.11);
+  addMarbleRim(MAT.ivory, 0.09);
 }
 /* Phase 1 Sacred Materials: subtle grazing-angle 24k gold rim sheen on sculptural gold
    (prevents dark/black grazing spire tips & moldings while staying well below 1.8 bloom) */
@@ -2921,6 +2938,151 @@ let motesMat, motes;
   motes.frustumCulled = false;
   scene.add(motes);
   particleMeshes.push(motes);
+}
+
+/* ========== PHASE 5 — ETERNAL LIGHT (volumetric rays, luminous motes, aerial depth) ==========
+   Permanent white-gold daylight: zero cast shadows, zero nighttime, zero global rng/rr drift,
+   all exterior-only (extOnly = true, +0 interior tris, +3 ext draws, ~216 ext tris). */
+{
+  const r5 = mulberry32(55210);
+
+  /* (a) Delicate volumetric light rays slanting from MEAN_SUN across key exterior avenues & plazas */
+  const rayMat5 = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uOp: { value: 0.044 }, uTime: { value: 0 } },
+    vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        vN = normalMatrix * normal;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vV = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `uniform float uOp, uTime; varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+      void main(){
+        float f = abs(dot(normalize(vN), normalize(vV)));
+        float edge = pow(f, 1.5);
+        float stria = 0.74 + 0.26 * sin(vUv.x * 25.1327 + uTime * 0.16) * sin(vUv.x * 12.5664 - uTime * 0.11);
+        float vfade = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.35, vUv.y);
+        float breath = 0.86 + 0.14 * sin(uTime * 0.38 + vUv.x * 6.28318);
+        float a = uOp * edge * stria * vfade * breath;
+        vec3 col = mix(vec3(1.0, 0.92, 0.72), vec3(1.0, 0.98, 0.90), vUv.y * 0.55);
+        gl_FragColor = vec4(col, a);
+      }`
+  });
+  rayMat5.userData.baseOp = 0.044;
+  TR.shafts.push(rayMat5);
+
+  const rayAnchors = [
+    [  0, 56, 78, 3.8, 7.6, 86],   /* South Street of Gold approach */
+    [-26, 46, 52, 3.2, 6.4, 76],   /* SW boulevard */
+    [ 28, 46, 50, 3.2, 6.4, 76],   /* SE boulevard */
+    [-54, 48, 22, 3.4, 6.8, 80],   /* Fountain Court outer approach */
+    [ 34, 48,-10, 3.4, 6.8, 80],   /* Great Sanctuary forecourt */
+    [-34, 46,-36, 3.0, 6.0, 74],   /* NW sacred quarter */
+    [ 34, 46,-42, 3.0, 6.0, 74],   /* NE sacred quarter */
+    [  0, 54,-46, 3.6, 7.2, 84],   /* North Throne approach */
+    [-68, 44,-14, 3.0, 6.2, 74],   /* West Avenue */
+    [ 68, 44, 24, 3.0, 6.2, 74],   /* East Avenue */
+  ];
+  const rayParts5 = [];
+  const rayQ = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    new THREE.Vector3(-0.34, 0.89, -0.30).normalize()
+  );
+  const rayM4 = new THREE.Matrix4();
+  const rayS = new THREE.Vector3(1, 1, 1);
+  for (const [rx, ry, rz, rt, rb, rh] of rayAnchors){
+    const g = new THREE.CylinderGeometry(rt, rb, rh, 6, 1, true);
+    rayM4.compose(new THREE.Vector3(rx, ry, rz), rayQ, rayS);
+    g.applyMatrix4(rayM4);
+    rayParts5.push(g);
+  }
+  const volRays = new THREE.Mesh(mergeGeometries(rayParts5), rayMat5);
+  volRays.name = 'LIGHT.volumetricRays';
+  volRays.frustumCulled = false;
+  volRays.userData.extOnly = true;
+  scene.add(volRays);
+  tickers.push(t => { rayMat5.uniforms.uTime.value = t; });
+
+  /* (b) Subtle luminous atmospheric particles drifting gently through eternal daylight */
+  const N5 = 360;
+  const p5 = new Float32Array(N5 * 3), s5 = new Float32Array(N5), sz5 = new Float32Array(N5);
+  for (let i = 0; i < N5; i++){
+    const ang = r5() * TAU;
+    const rad = 18 + Math.sqrt(r5()) * 112;   /* stays outside Tree fruit canopy (r > 18) */
+    p5[i*3]   = Math.sin(ang) * rad;
+    p5[i*3+1] = 1.6 + r5() * 32.0;
+    p5[i*3+2] = Math.cos(ang) * rad;
+    s5[i]     = r5() * 100.0;
+    sz5[i]    = 0.7 + r5() * 1.1;
+  }
+  const pg5 = new THREE.BufferGeometry();
+  pg5.setAttribute('position', new THREE.BufferAttribute(p5, 3));
+  pg5.setAttribute('aSeed', new THREE.BufferAttribute(s5, 1));
+  pg5.setAttribute('aSize', new THREE.BufferAttribute(sz5, 1));
+  const moteMat5 = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `attribute float aSeed; attribute float aSize; uniform float uTime; varying float vA;
+      void main(){
+        vec3 p = position;
+        p.x += sin(uTime * 0.22 + aSeed) * 1.9;
+        p.y = 1.6 + mod(p.y + uTime * (0.18 + fract(aSeed) * 0.16), 34.0);
+        p.z += cos(uTime * 0.19 + aSeed * 1.3) * 1.9;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float dist = max(-mv.z, 2.0);
+        gl_PointSize = clamp((36.0 * aSize) / dist, 1.5, 14.0);
+        float hFade = smoothstep(1.6, 5.0, p.y) * smoothstep(35.6, 28.0, p.y);
+        float dFade = smoothstep(145.0, 35.0, dist);
+        vA = hFade * dFade * (0.24 + 0.22 * sin(uTime * 0.85 + aSeed * 2.7));
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `varying float vA;
+      void main(){
+        float d = length(gl_PointCoord - vec2(0.5));
+        float soft = smoothstep(0.5, 0.04, d);
+        vec3 col = mix(vec3(1.0, 0.92, 0.72), vec3(1.0, 0.99, 0.93), soft);
+        gl_FragColor = vec4(col, soft * soft * vA);
+      }`
+  });
+  const eternalMotes = new THREE.Points(pg5, moteMat5);
+  eternalMotes.name = 'LIGHT.eternalMotes';
+  eternalMotes.frustumCulled = false;
+  eternalMotes.userData.extOnly = true;
+  scene.add(eternalMotes);
+  particleMeshes.push(eternalMotes);
+  tickers.push(t => { moteMat5.uniforms.uTime.value = t; });
+
+  /* (c) Greater atmospheric depth: feather-soft golden horizon aerial veil between city & distant spires */
+  const veilMat5 = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    side: THREE.BackSide, fog: false,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `uniform float uTime; varying vec2 vUv;
+      void main(){
+        float vBand = smoothstep(0.0, 0.34, vUv.y) * smoothstep(1.0, 0.36, vUv.y);
+        float sunBias = 0.72 + 0.28 * sin(vUv.x * 6.28318 + 2.4 + sin(uTime * 0.08) * 0.15);
+        float a = 0.072 * vBand * sunBias;
+        vec3 col = mix(vec3(1.0, 0.91, 0.72), vec3(1.0, 0.97, 0.88), vUv.y);
+        gl_FragColor = vec4(col, a);
+      }`
+  });
+  const horizonVeil = new THREE.Mesh(
+    new THREE.CylinderGeometry(285, 315, 76, 48, 1, true),
+    veilMat5
+  );
+  horizonVeil.name = 'LIGHT.horizonGlow';
+  horizonVeil.position.y = 32;
+  horizonVeil.frustumCulled = false;
+  horizonVeil.userData.extOnly = true;
+  scene.add(horizonVeil);
+  tickers.push(t => { veilMat5.uniforms.uTime.value = t; });
 }
 
 /* ================================================================
