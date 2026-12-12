@@ -257,3 +257,7 @@ Existing district windows, entrances and rooflines carry additional trim in 12 a
 ## 2026-12-12 · Phase VI and sanctuary visibility
 
 The existing Tree remains centered at (0,0). Its braid, ten roots, branches, leaf surfaces, twelve fruit materials, pillar and pool inlay have been refined. Fruit anchors remain separate from the treeOfLife replacement slot. No new occupied ground. The sanctuary west doorway at x=42, centered on z=-6, determines the visible wedge of exterior geometry for an interior camera. Collision boundaries, reflected views, exterior views and the opening itself remain unchanged.
+
+## 2026-12-12 · Phase VII
+
+The existing Fountain Court tiers carry pearl and gilt accents, separated spillways, spray, impact rings and a feathered spectral bow. The western canal and its two crossings carry marble and gilded trim. Same footprint, decks, stone crossings, hero and angel slots. WATERS.white, WATERS.gold and WATERS.pearl are exterior geometry batches.
