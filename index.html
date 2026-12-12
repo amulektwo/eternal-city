@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2d8d29bfed8442c735ae462e660c9aae8b6cb127c52657f916fcb6f1138084c0';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'efd992f62e567228e4ec57d9bf29c6cfd0af18139cb2b07a518a4b07c3d92eb1';
 
 try {
 
@@ -6272,6 +6272,60 @@ function addBuilding(x,z,ry,big,enter){
     const x = Math.sin(a)*17, z = Math.cos(a)*17;
     P.white.push(xf(new THREE.BoxGeometry(2.6,.5,.8), x,.35,z, a+PI/2));
     addCircle(x,z,1.2);
+  }
+  /* ========== PASS 3 — TREE OF LIFE PLAZA ROYAL SURROUND & CEREMONIAL URNS (extOnly) ==========
+     12-point gilded compass rose inlays, 12 inner sanctuary lotus pedestals, and 8 grand
+     ceremonial golden urns flanking the 4 cardinal plaza entrances. Pure gold + white-gold
+     glory (Law 3 / 29 strictly honored: ZERO red anywhere near the Tree of Life). */
+  {
+    const tpGold = [];
+    const tpGlow = [];
+    /* 12-point radial compass rays & tribe-bearing ring medallions */
+    for (let k = 0; k < 12; k++){
+      const a = k * PI / 6, sa = Math.sin(a), ca = Math.cos(a);
+      tpGold.push(xf(new THREE.BoxGeometry(.16, .03, 4.1), sa*9.8, .058, ca*9.8, a));
+      tpGold.push(xf(new THREE.BoxGeometry(.14, .03, 7.6), sa*16.0, .058, ca*16.0, a));
+      const med = new THREE.TorusGeometry(.54, .06, 5, 12); med.rotateX(PI/2);
+      tpGold.push(xf(med, sa*12.0, .09, ca*12.0));
+      tpGold.push(xf(new THREE.OctahedronGeometry(.20, 0), sa*12.0, .14, ca*12.0));
+    }
+    /* 12 sculpted gilded lotus bollards around the inner sanctuary ring (clear of cardinal paths) */
+    for (let k = 0; k < 12; k++){
+      const a = k * PI / 6 + PI / 12;
+      const bx = Math.sin(a)*11.4, bz = Math.cos(a)*11.4;
+      tpGold.push(xf(new THREE.CylinderGeometry(.32, .42, .22, 8), bx, .11, bz));
+      tpGold.push(xf(new THREE.CylinderGeometry(.16, .24, .78, 8), bx, .60, bz));
+      tpGold.push(xf(new THREE.CylinderGeometry(.36, .16, .28, 8), bx, 1.12, bz));
+      tpGlow.push(xf(new THREE.OctahedronGeometry(.20, 0), bx, 1.44, bz));
+      addCircle(bx, bz, .48);
+    }
+    /* 8 grand ceremonial golden urns framing the 4 cardinal plaza approaches */
+    for (let c = 0; c < 4; c++){
+      const baseA = c * PI / 2;
+      for (const off of [-.24, .24]){
+        const a = baseA + off;
+        const ux = Math.sin(a)*20.2, uz = Math.cos(a)*20.2;
+        tpGold.push(xf(new THREE.BoxGeometry(1.18, .36, 1.18), ux, .18, uz, baseA));
+        tpGold.push(xf(new THREE.BoxGeometry(.88, .68, .88), ux, .70, uz, baseA));
+        const collar = new THREE.TorusGeometry(.36, .06, 5, 10); collar.rotateX(PI/2);
+        tpGold.push(xf(collar, ux, 1.12, uz));
+        tpGold.push(xf(new THREE.CylinderGeometry(.68, .32, .74, 10), ux, 1.54, uz));
+        const rim = new THREE.TorusGeometry(.68, .065, 5, 12); rim.rotateX(PI/2);
+        tpGold.push(xf(rim, ux, 1.92, uz));
+        tpGlow.push(xf(new THREE.SphereGeometry(.26, 8, 6), ux, 2.12, uz));
+        tpGlow.push(xf(new THREE.ConeGeometry(.26, .66, 8), ux, 2.48, uz));
+        addCircle(ux, uz, .76);
+      }
+    }
+    const treeGold = new THREE.Mesh(mergeGeometries(tpGold.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+    treeGold.name = 'TREE.plazaCraft';
+    treeGold.userData.extOnly = true;
+    scene.add(treeGold);
+
+    const treeGlow = new THREE.Mesh(mergeGeometries(tpGlow.map(g=> g.index ? g.toNonIndexed() : g)), MAT.glowArch);
+    treeGlow.name = 'TREE.plazaGlow';
+    treeGlow.userData.extOnly = true;
+    scene.add(treeGlow);
   }
 }
 
