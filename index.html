@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e0ed33764818ed8f8c8abafd68c1f05c30a13ee92fa71046eb8697dfc9f61ce2';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f33ba8fa2b35f29aa0e38964e40c5a3cf34b29db80b978c7207cbaa7d9febd3b';
 
 try {
 
@@ -11626,14 +11626,19 @@ laceGold.onBeforeCompile = softenPaving;
         const inner = new THREE.TorusGeometry(.24, .04, 5, 12);
         B.goldLeaf.push(xf(inner, rp[0], ry, rp[1], b.ry));
         const glass = new THREE.CircleGeometry(.52, 14);
-        B.glow.push(xf(glass, rp[0], ry, rp[1] - Math.cos(b.ry)*.02, b.ry));
+        const gp = Wb(0, face + .08); /* Phase 9J: local-space seating behind torus rim at all b.ry */
+        B.glow.push(xf(glass, gp[0], ry, gp[1], b.ry));
       }
       /* Grounded marble corbel brackets supporting the lower-story front window sills */
       const cols = Math.max(2, b.w / 2.7 | 0);
       const sillY = b.h * .52 + .22;
+      const balYCheck = Math.max(DH + 2.35, b.h * .54);
+      const hasBal = b.h >= 12.2 && b.w >= 7.6 && balYCheck <= b.h - 2.6;
+      const balHalfW = Math.min(b.w * .62, 5.2) * .5 + .25;
       if (sillY < b.h - 2.0){
         for (let ci = 0; ci < cols; ci++){
           const lx = b.w * ((ci + .5) / cols - .5);
+          if (hasBal && Math.abs(lx) < balHalfW) continue; /* Phase 9J: clear of Stage 9E balcony slab */
           for (const ox of [-.52, .52]){
             const cp = Wb(lx + ox, face + .10);
             B.stone.push(xf(new THREE.BoxGeometry(.14, .26, .18), cp[0], sillY, cp[1], b.ry));
@@ -11646,7 +11651,7 @@ laceGold.onBeforeCompile = softenPaving;
     p9Passes.push((b, fam, Wb, DW, DH, B) => {
       const hd = b.dpt * .5, face = hd + .25, gKey = fam.goldKey;
       /* Select showcase facades with sufficient width & height above the porch gablet */
-      const balY = Math.max(DH + 2.25, b.h * .52);
+      const balY = Math.max(DH + 2.35, b.h * .54); /* Phase 9J: >=0.42m above 9B belt course */
       if (b.h < 12.2 || b.w < 7.6 || balY > b.h - 2.6) return;
       p9Stats.balconies++;
       const bw = Math.min(b.w * .62, 5.2), bd = 1.24, railH = 1.04;
@@ -11778,6 +11783,7 @@ laceGold.onBeforeCompile = softenPaving;
         districtNearCraft.push({ g: G, x: b.x, z: b.z, maxD2: 3844 }); /* 62m horizontal */
       }
     }
+    p9Stats.audit = { stage: '9J', roseLocalFixed: true, balconyBeltClearance: true, sillBalconyDedupe: true };
     window.__PHASE9__ = p9Stats;
   }
 
