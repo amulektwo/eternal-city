@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2873300b191f9dcdc9cd4698fae78e530377a2ff6466ac18a959d985b7e993f9';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'361c64606c8eb11829d8a24d1da97d9175819f7a11ba556a27b2f65a7f0566b5';
 
 try {
 
@@ -3928,15 +3928,27 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
 
     const tex = canvasTex(128, (g,w,h)=>{
       g.clearRect(0,0,w,h);
+      /* Phase 3 Twelve Pearl Gates: illuminated tribal inscription with soft celestial gold halo */
+      const hg = g.createRadialGradient(w/2, h/2-4, 8, w/2, h/2-4, w*.44);
+      hg.addColorStop(0, 'rgba(255,244,205,.38)');
+      hg.addColorStop(.55, 'rgba(255,222,138,.14)');
+      hg.addColorStop(1, 'rgba(255,222,138,0)');
+      g.fillStyle = hg; g.fillRect(0, 0, w, h);
       g.font = '600 54px Georgia, serif'; g.textAlign='center'; g.textBaseline='middle';
       g.lineJoin = 'round';
-      g.strokeStyle = 'rgba(30,18,2,.85)'; g.lineWidth = 8;
+      g.strokeStyle = 'rgba(42,24,4,.88)'; g.lineWidth = 8;
       g.strokeText(TRIBES[k], w/2, h/2-6);
-      g.shadowColor = 'rgba(20,12,0,.7)'; g.shadowBlur = 10;
-      g.fillStyle = '#ffe9ae'; g.fillText(TRIBES[k], w/2, h/2-6);
+      g.shadowColor = 'rgba(255,224,132,.85)'; g.shadowBlur = 14;
+      g.fillStyle = '#fff3cf'; g.fillText(TRIBES[k], w/2, h/2-6);
       g.shadowBlur = 0;
-      g.fillStyle = 'rgba(255,230,160,.9)';
-      g.fillRect(w/2-150, h-22, 300, 2.5);
+      g.fillStyle = 'rgba(255,236,174,.95)';
+      g.fillRect(w/2-162, h-24, 324, 2.8);
+      g.fillStyle = 'rgba(255,218,128,.75)';
+      g.fillRect(w/2-118, h-16, 236, 1.5);
+      for (const dx of [-170, 170]){
+        g.beginPath(); g.moveTo(w/2+dx, h-28); g.lineTo(w/2+dx+6, h-22.5);
+        g.lineTo(w/2+dx, h-17); g.lineTo(w/2+dx-6, h-22.5); g.closePath(); g.fill();
+      }
     }, 512);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }));
     /* y=25.4 clears the GLB gate-portal crown (~22.8 at manifest scale 12);
@@ -3983,6 +3995,75 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     gateCraft.name = 'GATES.pylonCraft';
     gateCraft.userData.extOnly = true;
     scene.add(gateCraft);
+  }
+
+  /* ========== PHASE 3 — THE TWELVE PEARL GATES (extOnly = true, +0 interior tris, +0 colliders) ==========
+     Stepped marble pedestals & wall-tie piers, open golden ornamental double-doors folded cleanly
+     against pylon reveals (Rev 21:25 — never shut, >7.8m clear passage), iridescent pearl cabochons,
+     and soft heavenly light emanating from within all twelve gateways. */
+  {
+    const gSt = [], gGd = [], gPr = [], gRd = [];
+    for (let k = 0; k < 12; k++){
+      const a = k * PI / 6, sx = Math.sin(a), cz = Math.cos(a);
+      const gx = sx * WALL_R, gz = cz * WALL_R;
+      const rx = Math.cos(a), rz = -Math.sin(a);
+
+      for (const side of [-1, 1]){
+        const px = gx + rx * side * 5.6, pz = gz + rz * side * 5.6;
+        /* stepped monumental marble pedestal + gilded base molding (inside r=2.3 pylon collider) */
+        gSt.push(xf(new THREE.BoxGeometry(3.76, .68, 3.76), px, .34, pz, a));
+        gSt.push(xf(new THREE.BoxGeometry(3.40, .54, 3.40), px, .95, pz, a));
+        gGd.push(xf(new THREE.BoxGeometry(3.84, .12, 3.84), px, .70, pz, a));
+        gGd.push(xf(new THREE.BoxGeometry(3.48, .12, 3.48), px, 1.24, pz, a));
+        /* marble wall-integration buttress pier tying each gate pylon cleanly into the outer wall */
+        const bx = gx + rx * side * 7.25, bz = gz + rz * side * 7.25;
+        gSt.push(xf(new THREE.BoxGeometry(.95, 11.4, 2.35), bx, 5.7, bz, a));
+        /* engraved spring-line gilded capital block supporting the pearl arch */
+        const spx = gx + rx * side * 4.18, spz = gz + rz * side * 4.18;
+        gGd.push(xf(new THREE.BoxGeometry(.52, .48, 2.86), spx, 8.35, spz, a));
+        /* iridescent pearl cabochons nestled inside the outward & inward pylon sunburst medallions */
+        for (const face of [-1.58, 1.58]){
+          const mx = px + sx * face, mz = pz + cz * face;
+          gPr.push(xf(new THREE.SphereGeometry(.56, 8, 6), mx, 12.6, mz, a, 1, 1, .45));
+        }
+        /* golden ornamental open door leaf folded back along inner pylon reveal (clear of +/-3.92m) */
+        const dx = gx + rx * side * 4.02, dz = gz + rz * side * 4.02;
+        gGd.push(xf(new THREE.BoxGeometry(.16, 7.6, 2.52), dx, 4.05, dz, a));
+        for (const ryY of [1.2, 4.05, 6.9]){
+          gGd.push(xf(new THREE.BoxGeometry(.24, .22, 2.62), dx, ryY, dz, a));
+        }
+        gGd.push(xf(new THREE.OctahedronGeometry(.34, 0), dx - rx * side * .12, 4.05, dz - rz * side * .12, a));
+      }
+
+      /* heavenly light emanating from within each gateway (soft radial additive veil, non-blocking) */
+      gRd.push(xf(new THREE.PlaneGeometry(7.6, 9.6), gx, 5.1, gz, a));
+    }
+
+    const mSt = new THREE.Mesh(mergeGeometries(gSt.map(g=> g.index ? g.toNonIndexed() : g)), MAT.white);
+    mSt.name = 'GATES.monumentStone'; mSt.receiveShadow = SHADOWS; mSt.userData.extOnly = true;
+    const mGd = new THREE.Mesh(mergeGeometries(gGd.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+    mGd.name = 'GATES.monumentGold'; mGd.receiveShadow = SHADOWS; mGd.userData.extOnly = true;
+    const mPr = new THREE.Mesh(mergeGeometries(gPr.map(g=> g.index ? g.toNonIndexed() : g)), MAT.pearl);
+    mPr.name = 'GATES.monumentPearl'; mPr.receiveShadow = SHADOWS; mPr.userData.extOnly = true;
+
+    const radMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader: `varying vec2 vUv;
+        void main(){
+          vec2 p = vUv * 2.0 - 1.0;
+          float r = length(vec2(p.x * 1.05, (p.y - 0.12) * 0.92));
+          float glow = smoothstep(1.0, 0.08, r);
+          float archFade = smoothstep(0.0, 0.24, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+          float a = glow * glow * archFade * 0.22;
+          gl_FragColor = vec4(1.0, 0.92, 0.72, a);
+        }`
+    });
+    const mRd = new THREE.Mesh(mergeGeometries(gRd.map(g=> g.index ? g.toNonIndexed() : g)), radMat);
+    mRd.name = 'GATES.radiance'; mRd.userData.extOnly = true; mRd.renderOrder = 2;
+
+    scene.add(mSt, mGd, mPr, mRd);
   }
 
   /* ---- HERO: the twelve gate arches  (slot: gateArch) ----
