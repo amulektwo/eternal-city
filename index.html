@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ed73de52edb0abdff5a88ce4de688ac46e6ae9414ebf6fb5ceae988ba20381c2';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'9b164f93ef5e9d564b9bd61758632de0f633045f6f75139fbbb19226879c7928';
 
 try {
 
@@ -11532,6 +11532,55 @@ laceGold.onBeforeCompile = softenPaving;
             B.stone.push(xf(new THREE.BoxGeometry(.14, .26, .18), cp[0], sillY, cp[1], b.ry));
           }
         }
+      }
+    });
+
+    /* --- STAGE 9E: Structurally Supported Celestial Balconies & Ornate Golden Balustrades --- */
+    p9Passes.push((b, fam, Wb, DW, DH, B) => {
+      const hd = b.dpt * .5, face = hd + .25, gKey = fam.goldKey;
+      /* Select showcase facades with sufficient width & height above the porch gablet */
+      const balY = Math.max(DH + 2.25, b.h * .52);
+      if (b.h < 12.2 || b.w < 7.6 || balY > b.h - 2.6) return;
+      p9Stats.balconies++;
+      const bw = Math.min(b.w * .62, 5.2), bd = 1.24, railH = 1.04;
+      const zMid = face + bd * .5 - .06; /* embeds .06m into front wall — zero floating gap */
+      const zOut = face + bd - .08;
+      /* 1. Projecting white marble balcony slab + layered gilded edge moldings */
+      const sp = Wb(0, zMid);
+      B.stone.push(xf(new THREE.BoxGeometry(bw, .24, bd), sp[0], balY, sp[1], b.ry));
+      B[gKey].push(xf(new THREE.BoxGeometry(bw + .14, .09, bd + .10), sp[0], balY + .12, sp[1], b.ry));
+      B.goldAnt.push(xf(new THREE.BoxGeometry(bw + .08, .08, bd + .06), sp[0], balY - .12, sp[1], b.ry));
+      /* 2. Four stepped marble support corbel brackets seated squarely into the wall under the slab */
+      const nBrk = bw >= 4.2 ? 4 : 3;
+      for (let i = 0; i < nBrk; i++){
+        const bx = -bw * .40 + (i / (nBrk - 1)) * (bw * .80);
+        const b1 = Wb(bx, face + bd * .42);
+        const b2 = Wb(bx, face + bd * .22);
+        const b3 = Wb(bx, face + .10);
+        B.stone.push(xf(new THREE.BoxGeometry(.26, .22, bd * .84), b1[0], balY - .23, b1[1], b.ry));
+        B.stone.push(xf(new THREE.BoxGeometry(.24, .24, bd * .48), b2[0], balY - .44, b2[1], b.ry));
+        B.goldAnt.push(xf(new THREE.BoxGeometry(.28, .12, .26), b3[0], balY - .60, b3[1], b.ry));
+      }
+      /* 3. Ornate openwork golden filigree balustrade (front + left/right side returns) */
+      const fp = Wb(0, zOut);
+      B.rail.push(xf(new THREE.PlaneGeometry(bw - .08, railH), fp[0], balY + .16 + railH * .5, fp[1], b.ry));
+      for (const sgn of [-1, 1]){
+        const rp = Wb(sgn * (bw * .5 - .04), zMid);
+        B.rail.push(xf(new THREE.PlaneGeometry(bd - .08, railH), rp[0], balY + .16 + railH * .5, rp[1], b.ry + sgn * PI/2));
+      }
+      /* 4. Sculpted golden newel posts crowned with pearl-gold orb finials */
+      const postXs = [-bw * .5 + .04, -bw * .17, bw * .17, bw * .5 - .04];
+      for (const px of postXs){
+        const pp = Wb(px, zOut);
+        B.goldAnt.push(xf(new THREE.BoxGeometry(.16, railH + .08, .16), pp[0], balY + .16 + railH * .5, pp[1], b.ry));
+        B.goldLeaf.push(xf(new THREE.CylinderGeometry(.11, .09, .08, 8), pp[0], balY + .24 + railH, pp[1]));
+        B.pearl.push(xf(new THREE.SphereGeometry(.11, 8, 6), pp[0], balY + .36 + railH, pp[1]));
+      }
+      /* wall-anchored rear return posts */
+      for (const sgn of [-1, 1]){
+        const rp = Wb(sgn * (bw * .5 - .04), face + .04);
+        B.goldAnt.push(xf(new THREE.BoxGeometry(.16, railH + .08, .16), rp[0], balY + .16 + railH * .5, rp[1], b.ry));
+        B.pearl.push(xf(new THREE.SphereGeometry(.10, 8, 6), rp[0], balY + .34 + railH, rp[1]));
       }
     });
 
