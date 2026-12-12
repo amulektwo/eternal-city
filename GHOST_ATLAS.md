@@ -269,3 +269,7 @@ Keep the south landing and approach clear through z=10 at x=-110.5. Gate 9 libra
 ## 2026-12-12 · Phase VIII · Throne Hall upper arcade
 
 Occupied above the paired columns at x=±6, z=-59.5, -63.8, -68.1 and -72.4. Six longitudinal arches carry the cornices. Eight outward arches meet the drum at the same z coordinates, above the windows. Keep the aisle, the view toward the Tree and the oculus open. The new work begins above y=9.28 and uses the existing pier footprints. No new floor obstacles.
+
+## 2026-12-12 · Phase IX · Districts
+
+All 60 district buildings retain their footprints and door clearances. Their 37 galleries are decorative, with solid gold coping and corbels. Keep the existing nine rose compositions and nameplates clear. The gallery height and belt course respect the host wall recorded in districtRoseFaces. Near trim uses the 62 m registry, furnishings use 40 m. No new walkable upper floors. Gate 9 remains at (-110.5,13.2).

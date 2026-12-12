@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f33ba8fa2b35f29aa0e38964e40c5a3cf34b29db80b978c7207cbaa7d9febd3b';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'94289ecb2a59a1d4470138cb4e7cd3e26afb777f2c836445f0a374cb196d092a';
 
 try {
 
@@ -1659,6 +1659,15 @@ const archStainedTex = canvasTex(512, (g, w, h) => {
     g.beginPath(); g.moveTo(w*.08, y); g.lineTo(w*.92, y - 96); g.stroke();
     g.beginPath(); g.moveTo(w*.08, y - 96); g.lineTo(w*.92, y); g.stroke();
   }
+  // Double gold border and small sapphire lozenges set into the lead.
+  for(const side of [-1,1]){
+    const x=w*(.5+side*.34);
+    g.fillStyle='#e6bc64'; g.fillRect(x-6,h*.36,12,h*.62);
+    for(let y=h*.39;y<h*.95;y+=34){
+      g.save();g.translate(x,y);g.rotate(PI/4);
+      g.fillStyle='#285080';g.fillRect(-6,-6,12,12);g.restore();
+    }
+  }
   /* luminous golden rose medallion in pointed arch head */
   const ry = h * .23;
   const rg = g.createRadialGradient(w/2, ry, 2, w/2, ry, w*.17);
@@ -1668,6 +1677,13 @@ const archStainedTex = canvasTex(512, (g, w, h) => {
   g.fillStyle = rg; g.beginPath(); g.arc(w/2, ry, w*.17, 0, TAU); g.fill();
   g.strokeStyle = '#6c5218'; g.lineWidth = 5;
   g.beginPath(); g.arc(w/2, ry, w*.17, 0, TAU); g.stroke();
+  g.save(); g.translate(w/2,ry);
+  for(let i=0;i<8;i++){
+    g.rotate(PI/4); g.fillStyle=i%2?'#437b93':'#304e84';
+    g.strokeStyle='#ffd77e';g.lineWidth=2;
+    g.beginPath();g.ellipse(0,-23,7.8,15,0,0,TAU);g.fill();g.stroke();
+  }
+  g.restore(); g.strokeStyle='#785323';
   /* golden central mullion & horizontal transoms */
   g.lineWidth = 6;
   g.beginPath(); g.moveTo(w/2, h*.33); g.lineTo(w/2, h*.97); g.stroke();
@@ -1677,8 +1693,12 @@ const archStainedTex = canvasTex(512, (g, w, h) => {
   g.restore();
 }, 256);
 archStainedTex.anisotropy = 8;
-MAT.glowArch = new THREE.MeshStandardMaterial({ color:0xfff4dc, emissive:0xffffff,
-  emissiveMap:archStainedTex, emissiveIntensity:1.85, roughness:.34, alphaMap:archGlowTex, alphaTest:.5 });
+// The Tree and Sanctuary keep the original warm glazing. Only the
+// district lancets and apses receive the jewel glass.
+MAT.glowArch = new THREE.MeshStandardMaterial({ color:0xfff3d2, emissive:0xffd98a,
+  emissiveIntensity:2.1, roughness:.4, alphaMap:archGlowTex, alphaTest:.5 });
+MAT.districtGlass = new THREE.MeshStandardMaterial({ color:0x786049, emissive:0xffffff,
+  emissiveMap:archStainedTex, emissiveIntensity:1.42, roughness:.34, alphaMap:archGlowTex, alphaTest:.5 });
 
 /* THE GOLD FROM ABOVE (2026-08-12): from the Wings the street-gold fields
    read matte mustard — a horizontal metal mirrors the ZENITH (the one
@@ -2028,11 +2048,12 @@ function p9Rng(seed){
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+const districtRoseFaces = new Map();
 const districtNearCraft = []; /* { g, x, z, maxD2 } — distance-tiered exterior craft (<=62m) */
 
 const P9_FAMILIES = [
   { id: 0, key: 'CATHEDRAL', goldKey: 'goldLeaf',    accentHex: 0x2c5bb8, archStyle: 'pointed' },
-  { id: 1, key: 'PALACE',    goldKey: 'goldAntique', accentHex: 0xdca548, archStyle: 'round'   },
+  { id: 1, key: 'PALACE',    goldKey: 'goldAnt', accentHex: 0xdca548, archStyle: 'round'   },
   { id: 2, key: 'LIBRARY',   goldKey: 'goldSatin',   accentHex: 0x1f8064, archStyle: 'layered' },
   { id: 3, key: 'LIGHT',     goldKey: 'goldLeaf',    accentHex: 0x7a56be, archStyle: 'rosette' },
 ];
@@ -2050,7 +2071,7 @@ function p9UvQuad(geo, qx, qy, cols=2, rows=2){
   const uv = geo.attributes.uv;
   const su = 1 / cols, sv = 1 / rows;
   for (let i = 0; i < uv.count; i++){
-    uv.setXY(i, uv.getX(i) * su + qx * su, uv.getY(i) * sv + qy * sv);
+    uv.setXY(i, uv.getX(i) * su + qx * su, (uv.getY(i) + rows - 1 - qy) * sv);
   }
   return geo;
 }
@@ -2063,9 +2084,24 @@ const P9_MAT = (() => {
     g.clearRect(0, 0, w, h);
     const Q = w / 2;
     const drawBase = (ox, oy) => {
+      // Four tessellated borders in lapis, verdigris, sapphire and amber.
+      g.save(); g.translate(ox+Q/2,oy+Q/2);
+      const jewel=['#466790','#548878','#395684','#a37442'][ox/Q+2*oy/Q];
+      for(let side=0;side<4;side++){
+        g.rotate(PI/2);
+        for(let i=-9;i<=9;i++){
+          g.save();g.translate(i*22,-221);g.rotate(PI/4);
+          g.fillStyle=i%2?'#ce9c43':jewel;g.fillRect(-6,-6,12,12);
+          g.fillStyle='#fff3cc';g.fillRect(-2,-2,4,4);g.restore();
+        }
+        g.save();g.translate(-221,-221);g.fillStyle=jewel;
+        g.beginPath();g.arc(0,0,12,0,TAU);g.fill();
+        g.strokeStyle='#f3cb76';g.lineWidth=3;g.stroke();g.restore();
+      }
+      g.restore();
       g.strokeStyle = 'rgba(178,136,52,0.88)'; g.lineWidth = 6;
       g.strokeRect(ox + 18, oy + 18, Q - 36, Q - 36);
-      g.strokeStyle = 'rgba(84,68,50,0.68)'; g.lineWidth = 10;
+      g.strokeStyle = 'rgba(184,136,54,0.66)'; g.lineWidth = 2;
       g.strokeRect(ox + 34, oy + 34, Q - 68, Q - 68);
       g.strokeStyle = 'rgba(204,162,64,0.82)'; g.lineWidth = 3;
       g.strokeRect(ox + 48, oy + 48, Q - 96, Q - 96);
@@ -2157,7 +2193,15 @@ const P9_MAT = (() => {
         g.strokeStyle = 'rgba(222,178,76,0.84)'; g.lineWidth = 2;
         g.strokeRect(x + 20, y + 20, cw - 40, rh - 40);
         g.fillStyle = 'rgba(228,184,80,0.88)';
-        g.beginPath(); g.arc(x + cw*.5, y + rh*.5, Math.min(cw, rh) * .12, 0, TAU); g.fill();
+        g.save(); g.translate(x+cw*.5,y+rh*.5);
+        const radius=Math.min(cw,rh)*.19;
+        for(let k=0;k<8;k++){
+          g.rotate(PI/4); g.beginPath();
+          g.ellipse(0,radius*.6,radius*.18,radius*.46,0,0,TAU);
+          g.fillStyle=k%2?'#dca852':'#b68639';g.fill();
+          g.strokeStyle='#fff1c3';g.lineWidth=1.4;g.stroke();
+        }
+        g.fillStyle='#f9e2a0';g.beginPath();g.arc(0,0,radius*.26,0,TAU);g.fill();g.restore();
       }
     };
     /* Q(0,0) Cathedral ribbed coffers */
@@ -2190,8 +2234,8 @@ const P9_MAT = (() => {
     g.fillRect(0, h - 22, w, 22);
     g.strokeStyle = '#fff0b8'; g.lineWidth = 4;
     g.beginPath(); g.moveTo(0, 12); g.lineTo(w, 12); g.stroke();
-    /* 4 ornate filigree medallion bays */
-    const bays = 4, bw = w / bays;
+    /* Three bays align with the four newel posts. */
+    const bays = 3, bw = w / bays;
     for (let i = 0; i < bays; i++){
       const x0 = i * bw, cx = x0 + bw * .5, cy = h * .52;
       /* vertical divider baluster */
@@ -2206,12 +2250,12 @@ const P9_MAT = (() => {
       /* central oval scrollwork medallion */
       g.strokeStyle = '#f2c864'; g.lineWidth = 8;
       g.beginPath(); g.ellipse(cx, cy, bw * .30, h * .28, 0, 0, TAU); g.stroke();
-      /* inner quatrefoil filigree spokes */
+      /* Curved eight-petal flower with a pearl boss */
       g.lineWidth = 5;
       for (let k = 0; k < 8; k++){
         const a = k * PI / 4;
-        g.beginPath(); g.moveTo(cx, cy);
-        g.lineTo(cx + Math.cos(a)*bw*.28, cy + Math.sin(a)*h*.26); g.stroke();
+        g.save();g.translate(cx,cy);g.scale(bw*.30,h*.28);g.rotate(a);
+        g.lineWidth=.085;g.beginPath();g.ellipse(.52,0,.48,.19,0,0,TAU);g.stroke();g.restore();
       }
       g.fillStyle = '#fff2c2';
       g.beginPath(); g.arc(cx, cy, 10, 0, TAU); g.fill();
@@ -2222,7 +2266,7 @@ const P9_MAT = (() => {
   const balconyRail = new THREE.MeshStandardMaterial({
     map: balconyRailTex, alphaTest: .42, side: THREE.DoubleSide,
     color: 0xffd878, emissive: 0xdca038, emissiveIntensity: .15,
-    roughness: .25, metalness: .94, envMapIntensity: 1.02
+    roughness: .31, metalness: .88, envMapIntensity: .88
   });
   balconyRail.customProgramCacheKey = () => 'p9BalconyRail:rim';
   balconyRail.onBeforeCompile = sh => {
@@ -3700,7 +3744,7 @@ function bake(){
     if (!P[k].length) continue;
     const casts = SHADOWS && (k==='white'||k==='ivory'||k==='gold');
     const add = (geos, name) => {
-      const m = new THREE.Mesh(mergeGeometries(geos), MAT[k]);
+      const m = new THREE.Mesh(mergeGeometries(geos), k==="glowArch" ? MAT.districtGlass : MAT[k]);
       m.name = name;                          /* P.white#cx,cz (cell) · P.white (spine / cosmetic whole) */
       m.castShadow = casts;
       m.receiveShadow = SHADOWS;
@@ -4959,7 +5003,7 @@ function buildEnterable(x,z,ry,w,dpt,h){
      far reclaims its tris from every distant view; identical when inside.
      Ceiling, dressing, architecture-in-relief, and the focal furnishing all
      ride here. Colliders (walls above; furniture below) stay ALWAYS on. */
-  const II = { white:[], gold:[], glow:[], goldSt:[], ivory:[], crimson:[], soffit:[] };
+  const II = { districtGlass:[], white:[], gold:[], glow:[], goldSt:[], ivory:[], crimson:[], soffit:[] };
   II.ivory.push(xf(new THREE.BoxGeometry(w-T, .3, dpt-T), x, h-.15, z, ry));   /* interior ceiling */
   /* THE SOFFITS OF GOLD — the room's ceiling gets no key and almost no
      IBL; every chapel, hall, shrine and feast hall stood under a slab of
@@ -5026,8 +5070,8 @@ function buildEnterable(x,z,ry,w,dpt,h){
     const D  = Math.min(1.45, dpt*.22), rw = Math.min(1.7, w*.30);
     const y0 = .42, yT = Math.min(h-1.35, h*.58), hgt = yT-y0, midY = (y0+yT)/2;
     const fzW = -hd + .34, fzM = fzW + D, mid = (fzW+fzM)/2;
-    const bp = W(0, fzW+.05);              /* a contained shaft of light within the apse (not a wall of glow) */
-    II.glow.push(xf(new THREE.PlaneGeometry(rw*.6, hgt*.72), bp[0], midY+hgt*.05, bp[1], ry));
+    const bp = W(0, fzW+.12);              /* a contained shaft of light within the apse (not a wall of glow) */
+    II.districtGlass.push(xf(new THREE.PlaneGeometry(rw*1.16, Math.min(hgt*.89,rw*3.8)), bp[0], midY+hgt*.05, bp[1], ry));
     for (const sgn of [-1,1]){ const rp = W(sgn*rw, mid);   /* marble return walls carry the recess forward */
       II.white.push(xf(new THREE.BoxGeometry(.14, hgt, D), rp[0], midY, rp[1], ry)); }
     const sf = W(0, mid);                   /* a coffered marble soffit closes the top */
@@ -5805,6 +5849,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     addCircle(x,z,.3);
   });
   postI.frustumCulled = orbI.frustumCulled = false;
+  postI.userData.staticRow=orbI.userData.staticRow=true;
   scene.add(postI, orbI);
 
   /* ASCENT PASS 2·II terminal glory — FOLDED into ROUND 3's twelve
@@ -10813,6 +10858,7 @@ laceGold.onBeforeCompile = softenPaving;
     };
     const placeRose = (k, b, f)=>{
       const fp = f.fp, outYaw = f.yaw;
+      districtRoseFaces.set(b,Math.round((outYaw-b.ry)/(PI/2)));
       const ry2 = b.h*.52, rr3 = Math.min(1.55, f.fw*.16);
       roseGeos.push(tileUVrose(xf(new THREE.CircleGeometry(rr3, 24), fp[0], ry2, fp[1], outYaw), k));
       LG2.push(tileUV(xf(new THREE.TorusGeometry(rr3 + .09, .085, 6, 24).rotateY(PI/2), fp[0], ry2, fp[1], outYaw - PI/2), 4));
@@ -11500,6 +11546,10 @@ laceGold.onBeforeCompile = softenPaving;
   {
     const p9Stats = { buildings: 0, families: { CATHEDRAL:0, PALACE:0, LIBRARY:0, LIGHT:0 }, balconies: 0, parapets: 0 };
     const p9Passes = [];
+    // Reserve the full rose, bezel, tip and plaque. Lift front galleries
+    // above that composition and stop adjacent mouldings at the frame.
+    const galleryHeight=(b,dh)=>Math.max(dh+2.35,b.h*.54,
+      districtRoseFaces.get(b)===0 ? b.h*.52+Math.min(1.55,b.w*.16)+1.2 : 0);
 
     /* --- STAGE 9B: Layered Marble Foundation Plinths, Supported Pilasters, Belt Courses & Medallions --- */
     p9Passes.push((b, fam, Wb, DW, DH, B) => {
@@ -11551,14 +11601,18 @@ laceGold.onBeforeCompile = softenPaving;
       const beltY = Math.max(DH + 1.85, b.h * .50);
       if (beltY < b.h - 1.6){
         const bw = b.w + .54, bd = b.dpt + .54, bt = .18;
-        addBox(B.stone, bw, .22, bt, 0, beltY,  face + .08);
-        addBox(B.stone, bw, .22, bt, 0, beltY, -(face + .08));
-        addBox(B.stone, bt, .22, bd,  (hw + .08), beltY, 0);
-        addBox(B.stone, bt, .22, bd, -(hw + .08), beltY, 0);
-        addBox(B[gKey], bw + .08, .08, bt + .06, 0, beltY + .14,  face + .08);
-        addBox(B[gKey], bw + .08, .08, bt + .06, 0, beltY + .14, -(face + .08));
-        addBox(B[gKey], bt + .06, .08, bd + .08,  (hw + .08), beltY + .14, 0);
-        addBox(B[gKey], bt + .06, .08, bd + .08, -(hw + .08), beltY + .14, 0);
+        for(const faceId of [0,1,2,-1]){
+          const side=Math.abs(faceId)===1, extent=side?bd:bw;
+          const split=districtRoseFaces.get(b)===faceId;
+          const gap=split ? Math.min(1.55,(extent-.54)*.16)+.23 : 0;
+          const len=split ? extent*.5-gap : extent;
+          for(const u of split?[-1,1]:[0]){
+            const offset=u*(gap+len*.5);
+            const x=side?faceId*(hw+.08):offset, z=side?offset:(faceId===0?1:-1)*(face+.08);
+            addBox(B.stone,side?bt:len,.22,side?len:bt,x,beltY,z);
+            addBox(B[gKey],side?bt+.06:len+.08,.08,side?len+.08:bt+.06,x,beltY+.14,z);
+          }
+        }
       }
       /* 4. Family-specific upper side-bay Pearl Medallions */
       const medY = b.h * .74;
@@ -11603,8 +11657,8 @@ laceGold.onBeforeCompile = softenPaving;
           const br = Wb(sgn * sconceX, face + .06);
           B.goldAnt.push(xf(new THREE.BoxGeometry(.18, .44, .10), br[0], 2.55, br[1], b.ry));
           B.goldAnt.push(xf(new THREE.BoxGeometry(.08, .08, .22), sp[0], 2.48, sp[1], b.ry));
-          B[gKey].push(xf(new THREE.ConeGeometry(.18, .18, 6), sp[0], 2.94, sp[1]));
-          B[gKey].push(xf(new THREE.ConeGeometry(.10, .14, 6), sp[0], 2.42, sp[1]));
+          B[gKey].push(xf(new THREE.ConeGeometry(.18, .18, 6), sp[0], 2.91, sp[1]));
+          B[gKey].push(xf(new THREE.ConeGeometry(.10, .18, 6).rotateX(PI), sp[0], 2.49, sp[1]));
           B.glow.push(xf(new THREE.SphereGeometry(.13, 8, 6), sp[0], 2.70, sp[1]));
         }
       }
@@ -11632,12 +11686,13 @@ laceGold.onBeforeCompile = softenPaving;
       /* Grounded marble corbel brackets supporting the lower-story front window sills */
       const cols = Math.max(2, b.w / 2.7 | 0);
       const sillY = b.h * .52 + .22;
-      const balYCheck = Math.max(DH + 2.35, b.h * .54);
+      const balYCheck = galleryHeight(b,DH);
       const hasBal = b.h >= 12.2 && b.w >= 7.6 && balYCheck <= b.h - 2.6;
       const balHalfW = Math.min(b.w * .62, 5.2) * .5 + .25;
       if (sillY < b.h - 2.0){
         for (let ci = 0; ci < cols; ci++){
           const lx = b.w * ((ci + .5) / cols - .5);
+          if (districtRoseFaces.get(b)===0 && Math.abs(lx)<2.4) continue;
           if (hasBal && Math.abs(lx) < balHalfW) continue; /* Phase 9J: clear of Stage 9E balcony slab */
           for (const ox of [-.52, .52]){
             const cp = Wb(lx + ox, face + .10);
@@ -11651,7 +11706,7 @@ laceGold.onBeforeCompile = softenPaving;
     p9Passes.push((b, fam, Wb, DW, DH, B) => {
       const hd = b.dpt * .5, face = hd + .25, gKey = fam.goldKey;
       /* Select showcase facades with sufficient width & height above the porch gablet */
-      const balY = Math.max(DH + 2.35, b.h * .54); /* Phase 9J: >=0.42m above 9B belt course */
+      const balY = galleryHeight(b,DH); /* Phase 9J: >=0.42m above 9B belt course */
       if (b.h < 12.2 || b.w < 7.6 || balY > b.h - 2.6) return;
       p9Stats.balconies++;
       const bw = Math.min(b.w * .62, 5.2), bd = 1.24, railH = 1.04;
@@ -11680,6 +11735,8 @@ laceGold.onBeforeCompile = softenPaving;
         const rp = Wb(sgn * (bw * .5 - .04), zMid);
         B.rail.push(xf(new THREE.PlaneGeometry(bd - .08, railH), rp[0], balY + .16 + railH * .5, rp[1], b.ry + sgn * PI/2));
       }
+      // A solid coping catches the light along the upper edge of the lace.
+      B[gKey].push(xf(new THREE.BoxGeometry(bw+.09,.085,.13),fp[0],balY+.16+railH,fp[1],b.ry));
       /* 4. Sculpted golden newel posts crowned with pearl-gold orb finials */
       const postXs = [-bw * .5 + .04, -bw * .17, bw * .17, bw * .5 - .04];
       for (const px of postXs){
@@ -11842,6 +11899,7 @@ laceGold.onBeforeCompile = softenPaving;
     pinMesh.setMatrixAt(i, pd.matrix);
   });
   pinMesh.frustumCulled = false;
+  pinMesh.userData.staticRow=true;
   scene.add(pinMesh);
 }
 
@@ -15393,11 +15451,37 @@ for (const c of cloudSprites) HALL.cull.push(c);
 /* Sanctuary west portal. Keep the full scene for reflections and outside
    cameras. For the main pass only, omit runs of triangles hidden behind
    masonry. Share vertex buffers and preserve original triangle order. */
-const portalBatches = [];
+const portalBatches = [], districtRows=[];
+function prepareDistrictRow(o){
+  // Only immutable architecture. Keep the original matrices for all other
+  // passes, the picking API and flight outside a district.
+  const g=o.geometry, m=new THREE.Matrix4(), boxes=[];
+  if(!g.boundingBox) g.computeBoundingBox();
+  for(let i=0;i<o.count;i++){
+    o.getMatrixAt(i,m);
+    boxes.push(g.boundingBox.clone().applyMatrix4(m.premultiply(o.matrixWorld)));
+  }
+  districtRows.push({o,boxes,full:o.instanceMatrix,subset:o.instanceMatrix.clone(),n:o.count,k:0});
+}
+function selectDistrictRows(pos){
+  for(const row of districtRows){
+    const {boxes,full,subset,n}=row;
+    let k=0;
+    for(let i=0;i<n;i++){
+      const {min,max}=boxes[i];
+      if(!portalInView(min,max,pos) || districtHidden(min,max)) continue;
+      for(let j=0;j<16;j++) subset.array[16*k+j]=full.array[16*i+j];
+      k++;
+    }
+    row.k=k;
+    subset.needsUpdate=true;
+  }
+}
 function preparePortal(){
   scene.updateMatrixWorld(true);
   const v = new THREE.Vector3();
   scene.traverse(o=>{
+    if(o.isInstancedMesh && !o.instanceColor && (o.userData.staticRow || o.name.startsWith('RAMPART.'))) prepareDistrictRow(o);
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.material.isShaderMaterial ||
         Array.isArray(o.material) || !o.frustumCulled) return;
     const g=o.geometry, p=g.attributes.position;
@@ -15466,25 +15550,86 @@ function portalInView(min,max,pos){
   }
   return true;
 }
-let portalWasHall=false;
-function renderPortal(hall=false){
+// Local coordinates follow buildEnterable. Only engage under the ceiling,
+// on the room side of the wall. No Sanctuary clipping in district rooms.
+const districtBounds=bldRecords.filter(b=>b.enter).map(b=>({
+  x:b.x,z:b.z,c:Math.cos(b.ry),s:Math.sin(b.ry),w:b.w*.5,d:b.dpt*.5,h:b.h-.30
+}));
+function inDistrictRoom(eye){
+  for(const b of districtBounds){
+    const x=eye.x-b.x,z=eye.z-b.z;
+    if(eye.y>0 && eye.y<b.h && Math.abs(x*b.c-z*b.s)<b.w && Math.abs(x*b.s+z*b.c)<b.d) return true;
+  }
+  return false;
+}
+// Conservative occlusion from the solid backs and sides of nearby houses.
+// A box must be entirely beyond one wall and inside all four edge planes.
+// Inset edges cover cached eye movement. Front walls with doors never qualify.
+const solidWalls=[], occluders=[];
+for(const b of districtBounds){
+  for(const side of [-1,0,1]){
+    const nx=side?b.c*side:-b.s, nz=side?-b.s*side:-b.c;
+    const d=side?b.w:b.d;
+    solidWalls.push({x:b.x+nx*d,z:b.z+nz*d,nx,nz,w:(side?b.d:b.w)-.20,
+      h:b.h,planes:Array.from({length:5},()=>new THREE.Plane())});
+  }
+}
+function wallPlane(planes,pos,i,A,B,C,D=0){
+  planes[i].setComponents(A,B,C,-A*pos.x-B*pos.y-C*pos.z-D).normalize();
+}
+function districtWalls(pos){
+  occluders.length=0;
+  for(const wall of solidWalls){
+    const {planes,x,z,nx,nz,w,h}=wall;
+    const dx=x-pos.x,dz=z-pos.z;
+    const dist=dx*dx+dz*dz;
+    if(dist>85*85) continue;
+    const sign=dx*nx+dz*nz>0?1:-1, a=sign*nx,b=sign*nz;
+    const depth=dx*a+dz*b, u=dx*b-dz*a;
+    if(depth<.6 || depth*depth<dist*.12) continue;
+    wallPlane(planes,pos,0,a,0,b,depth);
+    wallPlane(planes,pos,1,b*depth-a*(u-w),0,-a*depth-b*(u-w));
+    wallPlane(planes,pos,2,a*(u+w)-b*depth,0,b*(u+w)+a*depth);
+    wallPlane(planes,pos,3,a*(pos.y-.05),depth,b*(pos.y-.05));
+    wallPlane(planes,pos,4,a*(h-pos.y),-depth,b*(h-pos.y));
+    wall.score=w*depth/dist;
+    occluders.push(wall);
+  }
+  occluders.sort((a,b)=>b.score-a.score);
+  if(occluders.length>20) occluders.length=20;
+}
+function districtHidden(min,max){
+  walls: for(const wall of occluders){
+    for(const plane of wall.planes){
+      const n=plane.normal;
+      if(n.x*(n.x>0?min.x:max.x)+n.y*(n.y>0?min.y:max.y)+
+         n.z*(n.z>0?min.z:max.z)+plane.constant<.16) continue walls;
+    }
+    return true;
+  }
+  return false;
+}
+let portalWasDistrict=false;
+let portalSkippedWestDoor=false;
+function renderPortal(skipWestDoor=false,district=false){
   if (!portalBatches.length) preparePortal();
   const pos=camera.position;
   // Limit projected error at the opening even when close to a jamb.
-  const tolerance=hall ? .50 : .30*(pos.x-42)/(pos.x-42+Math.max(10.5,Math.abs(pos.z+6)+3.4,pos.y));
-  if(portalWasHall!==hall || portalEye.distanceToSquared(pos)>tolerance*tolerance ||
+  const tolerance=district ? .12 : skipWestDoor ? .50 : .30*(pos.x-42)/(pos.x-42+Math.max(10.5,Math.abs(pos.z+6)+3.4,pos.y));
+  if(portalWasDistrict!==district || portalSkippedWestDoor!==skipWestDoor || portalEye.distanceToSquared(pos)>tolerance*tolerance ||
      portalRotation.angleTo(camera.quaternion)>.039 ||
      !portalProjection.equals(camera.projectionMatrix)){
-    portalWasHall=hall;
+    portalSkippedWestDoor=skipWestDoor; portalWasDistrict=district;
     camera.updateMatrixWorld();
     portalProjection.copy(camera.projectionMatrix);
     portalRotation.copy(camera.quaternion);
     portalView.setFromProjectionMatrix(portalVP.multiplyMatrices(portalProjection,camera.matrixWorldInverse));
     portalEye.copy(pos);
+    if(district){ districtWalls(pos); selectDistrictRows(pos); }
     for(const {o,g,cut,data,planes,runs} of portalBatches){
       let k=0;
       for(const {i,end,min,max} of runs){
-        if((!hall && !throughDoor(min,max,pos.x,pos.y,pos.z)) || !portalInView(min,max,pos)) continue;
+        if((!skipWestDoor && !throughDoor(min,max,pos.x,pos.y,pos.z)) || !portalInView(min,max,pos) || (district && districtHidden(min,max))) continue;
         const idx=g.index?.array;
         for(let j=i,t=i/3*4;j<end;j+=3,t+=4){
           if(planes && o.material.side===THREE.FrontSide &&
@@ -15500,8 +15645,16 @@ function renderPortal(hall=false){
   }
   for(const {o,g,cut,matrix} of portalBatches)
     if(o.geometry===g && matrix.equals(o.matrixWorld)) o.geometry=cut;
+  if(district) for(const row of districtRows){
+    row.o.instanceMatrix=row.subset; row.o.count=row.k;
+  }
   try { composer.render(); }
-  finally { for(const {o,g,cut} of portalBatches) if(o.geometry===cut) o.geometry=g; }
+  finally {
+    for(const {o,g,cut} of portalBatches) if(o.geometry===cut) o.geometry=g;
+    if(district) for(const row of districtRows){
+      row.o.instanceMatrix=row.full; row.o.count=row.n;
+    }
+  }
 }
 
 const clock = new THREE.Clock();
@@ -15586,7 +15739,8 @@ function animate(){
   if (FARCITY.u) FARCITY.u.uHour.value.set(h, v);   /* LOOP 14-B: the far cities keep the hour */
   if (HORIZON.u) HORIZON.u.uHour.value.set(h, v);   /* THE GLORY OF THE NEARER NATIONS: the near band keeps the hour */
   if (SISTER.tick) SISTER.tick(h, v);               /* THE FIRST CITY keeps the hour (FARCITY algebra) */
-  MAT.glowArch.emissiveIntensity = 1.85 + 1.0*v;     /* Phase 9I: calibrated so stained-glass jewel detail & leadwork stay crisp in daylight */
+  MAT.glowArch.emissiveIntensity = 2.1 + 1.2*v;
+  MAT.districtGlass.emissiveIntensity = 1.42 + .65*v;     /* Phase 9I: calibrated so stained-glass jewel detail & leadwork stay crisp in daylight */
   if (HOUR.stars){ HOUR.stars.visible = v > .02;
     HOUR.stars.material.opacity = Math.min(.95, v*1.1); }
   /* SINGLE WRITER of shaft opacity: tier × hour × approach-swell */
@@ -15687,6 +15841,7 @@ function animate(){
   const eye=camera.position;
   if (_inSanct && eye.x>42.5 && eye.x<85.9 && eye.z>-20.9 && eye.z<8.9 && eye.y>.4)
     renderPortal();
+  else if(inDistrictRoom(eye)) renderPortal(true,true);
   else if(HALL.inside) renderPortal(true); // no doorway clip inside the rotunda
   else composer.render();
 }

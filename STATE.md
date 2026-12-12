@@ -1433,3 +1433,11 @@ Gate 9's pedestal at (-110.5,6.2) blocked the last steps at z=4.65. Shifted its 
 Reviewed a0194e5 against c92f673 on Apple M4 Metal. The Throne Hall columns ended at isolated horizontal caps. Joined all eight pairs with marble arcades, gilt mouldings, keystones and outward arches to the drum. Corrected the canvas dimensions of both coffered ceilings and both lancet textures.
 
 The Sanctuary threshold exceeded the interior limit even on c92f673. Extended the main-pass static geometry filter to skip off-camera runs and back-facing single-sided triangles with motion padding. Only the Sanctuary uses the doorway planes. The rotunda retains all sightlines. At matched desktop poses, the dais fell from 349,717 to 168,182 triangles and the Sanctuary threshold from 462,443 to 290,518 versus a0194e5. No changes to colliders, scrolls or global lighting.
+
+## 2026-12-12 · Phase IX · The Twelve Districts
+
+Integrated the ten district stages from 16dc3bb over 50160ce. The original Palace batch referenced goldAntique where the batch key was goldAnt. Corrected the startup failure and verified all 60 rooms. The 12 sectors share four architectural families. Restored original glazing at the Tree and Sanctuary, separated district lancets, added petaled glass and ceiling bosses, aligned floor and ceiling atlas rows, and added tessellated borders. Raised front balconies over protected rose windows and split conflicting trim.
+
+District interior rendering reuses static face and frustum filtering without the Sanctuary door test. Conservative planes from nearby opaque side and rear walls reject fully hidden bounds. Immutable architectural instance rows use a compacted selection for the district pass only. Original geometry and transforms remain available for other passes and picking. At one metre inside each entrance, 60 outward views peaked at 330,935 triangles. Matched inward views peaked at 64,592. The 60 facade views peaked at 410,941. Counts are sampled on Apple M4 Metal.
+
+Release checks on Apple M4 Metal passed. Standard desktop and simulated touch minimum sampled medians were 60.0 and 59.9 FPS. Exterior peaks were 680,950 and 660,676 triangles. All 3,780 door probes, ramparts, Gate 9, south bridge crossings and Scroll 144 passed. Physical iPad performance remains unmeasured.
