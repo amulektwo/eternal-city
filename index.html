@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'942a2adbf6487ae8b7c15ae1701165744406c1b369b9873d272a4cfc0f2316fc';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5398a14d0f0851fc6bb4895ee349ad7cd7e79894834d42497a8f506824f81b44';
 
 try {
 
@@ -3320,6 +3320,10 @@ async function initSlots(){
           scene.add(inst);
         }
         hero.group.visible = false;
+        // The Tree pool may already have cached its reflection scene.
+        // Include newly loaded heroes in the next mirror rebuild instead
+        // of drawing their full geometry for up to 900 mirror frames.
+        if (MIRROR.glass) MIRROR.glassAge = 900;
         const hci = HALL.cull.indexOf(hero.group);
         if (hci !== -1) HALL.cull.splice(hci, 1);
         status = 'GLB';
@@ -6459,7 +6463,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       const glowMat2 = new THREE.MeshBasicMaterial({ color:0xf3ddA0, transparent:true,
         opacity:.10, blending:THREE.AdditiveBlending, depthWrite:false });
       const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(16.5, 48).rotateX(-PI/2), glowMat2);
-      floorGlow.position.y = .09;
+      floorGlow.position.y = .106;
       heroTree.add(floorGlow);
       tickers.push(t=>{ glowMat2.opacity = .08 + .04*Math.sin(t*.6); });
 
@@ -6478,14 +6482,27 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     }
 
     /* root flare into the reflecting pool */
+    // 6A · Reprofile the ten existing roots. Anchor each shoulder
+    // inside its own braid and close the tip beneath the reflecting pool.
     const rootParts = [];
-    for (let b = 0; b < 10; b++){
-      const a = b/10*TAU + .31;
-      rootParts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(Math.sin(a)*2.0, 2.6, Math.cos(a)*2.0),
-        new THREE.Vector3(Math.sin(a+.06)*4.2, .9, Math.cos(a+.06)*4.2),
-        new THREE.Vector3(Math.sin(a+.14)*7.0, .07, Math.cos(a+.14)*7.0),
-      ]), 12, .34, 6));
+    for (let b=0;b<10;b++){
+      const phi=b*TAU/10, a=phi+.31, t=2.6/TRUNK_H;
+      const start=(3.15+.42*Math.sin(t*TAU*2.6+phi*4))*(1-t*.55);
+      const polar=(angle,r,y)=>new THREE.Vector3(Math.sin(angle)*r,y,Math.cos(angle)*r);
+      const path=new THREE.CatmullRomCurve3([
+        polar(phi+t*TWIST,start,2.6), polar(a+.11,3.54,1.34),
+        polar(a+.06,4.42,.72), polar(a+.13,6.05,.29), polar(a+.14,7,-.11)
+      ]);
+      const root=new THREE.TubeGeometry(path,12,.34,6);
+      const pos=root.attributes.position, normal=root.attributes.normal;
+      for(let i=0;i<pos.count;i++){
+        const u=root.attributes.uv.getX(i);
+        const width=.10+.40*(1-u)+.10*Math.sin(u*Math.PI);
+        const pt=new THREE.Vector3().fromBufferAttribute(pos,i);
+        pt.addScaledVector(new THREE.Vector3().fromBufferAttribute(normal,i),width-.34);
+        pos.setXYZ(i,pt.x,pt.y,pt.z);
+      }
+      rootParts.push(root);
     }
     const rootM = new THREE.Mesh(mergeGeometries(rootParts), MAT.white);
     rootM.castShadow = SHADOWS;
@@ -6493,17 +6510,9 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     /* the bed gives the water its depth; the crystal reads against it */
     const bedM = new THREE.Mesh(new THREE.CircleGeometry(8.7, 40).rotateX(-PI/2),
       new THREE.MeshStandardMaterial({ color:0x16283a, roughness:.35, metalness:.2 }));
-    bedM.position.set(0, .045, 0);
+    // Keep bed, mirror (.045), inner gold (.050), sill and water distinct.
+    bedM.position.set(0, .026, 0);
     heroTree.add(bedM);
-    /* root knuckles gripping the pool rim */
-    for (let b = 0; b < 10; b++){
-      const a = b/10*TAU + .31;
-      const kn = new THREE.SphereGeometry(.5, 8, 6);
-      kn.scale(1.3, .6, 1.0);
-      kn.translate(Math.sin(a+.14)*7.0, .18, Math.cos(a+.14)*7.0);
-      rootParts.push(kn);
-    }
-
     /* THE MIRROR BENEATH — the pool holds the tree's light: crystal
        depths, golden dapples of canopy-light dancing, ripple rings
        spreading from the ten root touches. One draw (replaces the flat
@@ -6573,7 +6582,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         }`
     });
     const pool = new THREE.Mesh(new THREE.CircleGeometry(8.6, 40).rotateX(-PI/2), poolMat);
-    pool.position.set(0, .07, 0);
+    pool.position.set(0, .082, 0);
     heroTree.add(pool);
     tickers.push(t=>{ poolMat.uniforms.uTime.value = t; });
   }
@@ -6704,7 +6713,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       color:0xffd894, emissive:0xffd17e, emissiveIntensity:.19, roughness:.42, metalness:.84, envMapIntensity:.92 });
     poolMat.onBeforeCompile = softenPaving;
     const pool = new THREE.Mesh(new THREE.RingGeometry(7.9, 11.6, 56).rotateX(-PI/2), poolMat);
-    pool.position.set(0, .045, 0);
+    pool.position.set(0, .058, 0);
     pool.receiveShadow = SHADOWS;
     scene.add(pool);
     if (TIER>0){
