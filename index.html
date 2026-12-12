@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'efd992f62e567228e4ec57d9bf29c6cfd0af18139cb2b07a518a4b07c3d92eb1';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'10612bcce88a56b8f0534d14b72853b197954dbaf69a9a2c854383b02692a0e6';
 
 try {
 
@@ -4298,6 +4298,37 @@ function addBuilding(x,z,ry,big,enter){
     }
     addCircle(x,z,4.4);
   }
+  /* ========== PASS 4A — NORTH CROWN MEGA-SPIRES GILDED CRAFT (extOnly, +1 draw) ==========
+     Double gilded spire-ring collars, 8 vertical gothic drum ribs, 8 crown pinnacles &
+     corner spirelet collars on all 5 north crown mega-spires for unmistakable Zion skyline contrast. */
+  {
+    const sc = [];
+    for (const deg of [158,166,174,186,194]){
+      const a = deg*D2R, r = 101 + (deg%2)*6;
+      const x = Math.sin(a)*r, z = Math.cos(a)*r;
+      const h = 34 + (deg%3)*5;
+      const lowRing = new THREE.TorusGeometry(3.24, .22, 6, 16); lowRing.rotateX(PI/2);
+      sc.push(xf(lowRing, x, h*.38, z));
+      const topRing = new THREE.TorusGeometry(2.74, .22, 6, 16); topRing.rotateX(PI/2);
+      sc.push(xf(topRing, x, h + 2.05, z));
+      for (let k = 0; k < 8; k++){
+        const b = k * PI / 4;
+        const rx = Math.sin(b), rz = Math.cos(b);
+        sc.push(xf(new THREE.BoxGeometry(.22, h*.94, .22), x + rx*3.02, h*.48, z + rz*3.02, b));
+        sc.push(xf(new THREE.ConeGeometry(.28, 1.9, 5), x + rx*2.65, h + 2.95, z + rz*2.65));
+      }
+      for (let k = 0; k < 4; k++){
+        const b = k * PI / 2;
+        const px = x + Math.sin(b)*3.4, pz = z + Math.cos(b)*3.4;
+        const sr = new THREE.TorusGeometry(.68, .10, 5, 10); sr.rotateX(PI/2);
+        sc.push(xf(sr, px, h*.5, pz));
+      }
+    }
+    const crownMesh = new THREE.Mesh(mergeGeometries(sc.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+    crownMesh.name = 'SKYLINE.crownCraft';
+    crownMesh.userData.extOnly = true;
+    scene.add(crownMesh);
+  }
   /* golden garden trees in the open quarters */
   const tPos = [];
   for (let i=0;i<26;i++){
@@ -6430,6 +6461,45 @@ function addBuilding(x,z,ry,big,enter){
     P.ivory.push(xf(new THREE.ConeGeometry(3.1, 9, 4), X0-1, 29.5, tz, PI/4));
     P.gold.push(xf(new THREE.ConeGeometry(.7, 2.6, 4), X0-1, 35.3, tz));
     addBox(X0-3.3, X0+1.3, tz-2.3, tz+2.3);
+  }
+  /* ========== PASS 4B — SANCTUARY TWIN BELL TOWERS GILDED GOTHIC CRAFT (extOnly, +1 draw) ==========
+     Corner pilasters, triple stringcourse cornices, 4-face gothic belfry lancet frames &
+     4 corner spire pinnacles on both twin west bell towers (Law 16/38 silhouette contrast). */
+  {
+    const tc = [];
+    const tx = X0 - 1;
+    for (const tz of [Z0-1.4, Z1+1.4]){
+      /* 4 corner pilasters + 4 spire-base corner pinnacles */
+      for (const ox of [-2.18, 2.18]) for (const oz of [-2.18, 2.18]){
+        tc.push(xf(new THREE.BoxGeometry(.28, 24.8, .28), tx + ox, 12.5, tz + oz));
+        tc.push(xf(new THREE.CylinderGeometry(.22, .28, 1.4, 6), tx + ox*.96, 25.7, tz + oz*.96));
+        tc.push(xf(new THREE.ConeGeometry(.26, 1.85, 5), tx + ox*.96, 27.3, tz + oz*.96));
+      }
+      /* triple cornice stringcourse bands */
+      for (const by of [8.5, 16.8, 24.9]){
+        tc.push(xf(new THREE.BoxGeometry(4.74, .28, 4.74), tx, by, tz));
+      }
+      /* 4-face upper belfry gothic lancet frames (y=18.8..23.6) */
+      for (let f = 0; f < 4; f++){
+        const fa = f * PI / 2;
+        const fx = tx + Math.sin(fa)*2.24, fz = tz + Math.cos(fa)*2.24;
+        const rx = Math.cos(fa), rz = -Math.sin(fa);
+        for (const off of [-.95, 0, .95]){
+          tc.push(xf(new THREE.BoxGeometry(.14, 4.1, .16), fx + rx*off, 20.9, fz + rz*off, fa));
+        }
+        tc.push(xf(new THREE.BoxGeometry(2.08, .14, .18), fx, 18.85, fz, fa));
+        for (const side of [-1, 1]){
+          const bar = new THREE.BoxGeometry(1.18, .14, .16);
+          bar.rotateZ(-side * .56);
+          tc.push(xf(bar, fx + rx*(side*.48), 23.22, fz + rz*(side*.48), fa));
+        }
+        tc.push(xf(new THREE.OctahedronGeometry(.18, 0), fx, 23.68, fz));
+      }
+    }
+    const towerMesh = new THREE.Mesh(mergeGeometries(tc.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+    towerMesh.name = 'SANCTUARY.towerCraft';
+    towerMesh.userData.extOnly = true;
+    scene.add(towerMesh);
   }
   /* portal arch + pearl */
   pushArch(P.gold, 4.2, .45, 1.4, X0-.7, 5.2, CZ, -PI/2);
