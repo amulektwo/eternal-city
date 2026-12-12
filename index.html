@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a546a95c7f6575637f69a61552812ed1a5dc185ae05613f4e9ef04d62dc819d4';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'bccc6d8e29b2e3e33254cb1a22c9541903c9da2646bb57e57bb499647983be78';
 
 try {
 
@@ -6494,6 +6494,71 @@ function addBuilding(x,z,ry,big,enter){
     xf(arc, cx, 14.2, cz);
     P.gold.push(arc);
   }
+  /* ========== UPGRADE #3 — SANCTUARY SACRED FOCAL CRAFT (extOnly, 0 tris at dais) ==========
+     Gilded Corinthian nave capitals (double astragal collars, flared bell, 8 acanthus
+     volutes, molded abacus), pointed gothic transverse vault ribs with central ridge beam
+     and circular boss medallions, plus the monumental 24-ray Altar Sunburst Glory. */
+  {
+    const scGold = [];
+    const scGlow = [];
+    /* 1a. Gilded Corinthian Capitals on all 10 nave columns */
+    for (const [cx, cz] of colPos){
+      const r1 = new THREE.TorusGeometry(1.03, .08, 6, 12); r1.rotateX(PI/2);
+      scGold.push(xf(r1, cx, 13.08, cz));
+      const r2 = new THREE.TorusGeometry(1.07, .07, 6, 12); r2.rotateX(PI/2);
+      scGold.push(xf(r2, cx, 13.34, cz));
+      scGold.push(xf(new THREE.CylinderGeometry(1.30, .98, .86, 10), cx, 13.76, cz));
+      scGold.push(xf(new THREE.BoxGeometry(2.74, .18, 2.74), cx, 14.34, cz));
+      for (let k = 0; k < 8; k++){
+        const a = k * PI / 4;
+        const vol = new THREE.BoxGeometry(.22, .64, .22);
+        vol.rotateZ(-.32);
+        scGold.push(xf(vol, cx + Math.cos(a)*1.08, 13.86, cz + Math.sin(a)*1.08, -a));
+      }
+    }
+    /* 1b. Pointed Gothic Transverse Vault Ribs, Longitudinal Ridge Beam & Bosses */
+    scGold.push(xf(new THREE.BoxGeometry(34, .34, .34), 64, 22.95, CZ));
+    const ribHalfLen = Math.hypot(7.5, 8.65), ribAng = Math.atan2(8.65, 7.5);
+    for (let cx = 50; cx <= 78; cx += 7){
+      for (const s of [-1, 1]){
+        scGold.push(xf(new THREE.BoxGeometry(.34, .36, ribHalfLen), cx, 18.62, CZ + s*3.75, 0, 1,1,1, s*ribAng, 0));
+      }
+      const bossRing = new THREE.TorusGeometry(.72, .11, 6, 14); bossRing.rotateX(PI/2);
+      scGold.push(xf(bossRing, cx, 22.88, CZ));
+      scGold.push(xf(new THREE.OctahedronGeometry(.38, 0), cx, 22.76, CZ));
+    }
+    /* 1c. Monumental 24-Ray Altar Sunburst & Sculpted Inner Halo (AX=84.3, AY=7.4, AZ=-6) */
+    const AX = 84.3, AY = 7.4, AZ = CZ;
+    for (let k = 0; k < 24; k++){
+      const a = k * TAU / 24;
+      const major = (k % 2 === 0);
+      const len = major ? 4.35 : 2.75;
+      const rad = major ? .16 : .10;
+      const ray = new THREE.ConeGeometry(rad, len, 4);
+      ray.translate(0, 1.05 + len * .5, 0);
+      scGold.push(xf(ray, AX - .04, AY, AZ, 0, 1,1,1, a, 0));
+    }
+    for (const [rr, tube] of [[1.05, .09], [1.88, .08], [2.78, .06]]){
+      const halo = new THREE.TorusGeometry(rr, tube, 6, 24); halo.rotateY(PI/2);
+      scGold.push(xf(halo, AX - .02, AY, AZ));
+    }
+    for (let k = 0; k < 12; k++){
+      const a = k * PI / 6;
+      scGold.push(xf(new THREE.OctahedronGeometry(.16, 0), AX - .06, AY + Math.cos(a)*1.88, AZ + Math.sin(a)*1.88));
+    }
+    const heart = new THREE.CircleGeometry(.82, 20); heart.rotateY(-PI/2);
+    scGlow.push(xf(heart, AX - .10, AY, AZ));
+
+    const sacGoldMesh = new THREE.Mesh(mergeGeometries(scGold.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+    sacGoldMesh.name = 'SANCTUARY.sacredCraft';
+    sacGoldMesh.userData.extOnly = true;
+    scene.add(sacGoldMesh);
+
+    const sacGlowMesh = new THREE.Mesh(mergeGeometries(scGlow.map(g=> g.index ? g.toNonIndexed() : g)), MAT.glowArch);
+    sacGlowMesh.name = 'SANCTUARY.altarHeart';
+    sacGlowMesh.userData.extOnly = true;
+    scene.add(sacGlowMesh);
+  }
   /* ========== LOOP V-3 — THE INLAID FLOOR (board 3) ==========
      The vision's basilica lives on VALUE CONTRAST: dark marble figures
      inlaid in the pale floor. The inlay canvas draws ONLY the dark
@@ -6821,12 +6886,27 @@ function addBuilding(x,z,ry,big,enter){
     HALL.doorShaftMat = shaftMat;
     tickers.push(t=>{ shaftMat.uniforms.uTime.value = t; });
   }
-  /* ring of glowing windows */
+  /* ring of glowing windows with gilded gothic lancet surrounds & mullions */
   for (let i=0;i<12;i++){
     const a = i*PI/6;
     if (angDiff(a, 0) < GAP+.18) continue;
     const wx = CX+Math.sin(a)*(R-.7), wz = CZ+Math.cos(a)*(R-.7);
+    const fx = CX+Math.sin(a)*(R-.78), fz = CZ+Math.cos(a)*(R-.78);
+    const tx = Math.cos(a), tz = -Math.sin(a);
     P.glow.push(xf(new THREE.PlaneGeometry(1.6,4.6), wx, 8.5, wz, a+PI));
+    /* jamb colonnettes, central mullion, transom, sill & pointed gothic arch head */
+    for (const side of [-.84, .84]){
+      P.gold.push(xf(new THREE.BoxGeometry(.10, 4.76, .14), fx + tx*side, 8.5, fz + tz*side, a+PI));
+    }
+    P.gold.push(xf(new THREE.BoxGeometry(.07, 4.70, .12), fx, 8.5, fz, a+PI));
+    P.gold.push(xf(new THREE.BoxGeometry(1.78, .10, .15), fx, 8.5, fz, a+PI));
+    P.gold.push(xf(new THREE.BoxGeometry(1.86, .12, .18), fx, 6.16, fz, a+PI));
+    for (const side of [-1, 1]){
+      const archBar = new THREE.BoxGeometry(1.06, .12, .15);
+      archBar.rotateZ(-side * .56);
+      P.gold.push(xf(archBar, fx + tx*(side*.43), 11.12, fz + tz*(side*.43), a+PI));
+    }
+    P.gold.push(xf(new THREE.OctahedronGeometry(.14, 0), fx, 11.52, fz));
   }
   /* LOOP 7 · PASS C — THE BONES OF THE HALL: paired marble columns down
      both sides of the carpet (one instanced mesh, 16 columns), and a
@@ -7159,14 +7239,20 @@ function addBuilding(x,z,ry,big,enter){
     scene.add(bow);
     tickers.push(t=>{ bowM.uniforms.uTime.value = t; });
     /* THE SEVEN LAMPS OF FIRE (Rev 4:5) — burning before the throne.
-       Stands ride P.gold, flames ride P.glow — ZERO new draws. */
+       Stepped plinth bases, knopped shafts, fluted chalice fire-bowls &
+       3D sculpted teardrop flames (P.gold + P.glow — ZERO new draws). */
     for (let i=0;i<7;i++){
       const la = (i-3)*18*D2R;
       const lx = DX + Math.sin(la)*7.1, lz = DZ + Math.cos(la)*7.1;
-      P.gold.push(xf(new THREE.CylinderGeometry(.07,.11,1.5,8), lx,.75,lz));
-      P.gold.push(xf(new THREE.CylinderGeometry(.2,.09,.24,8), lx,1.6,lz));
-      P.glow.push(xf(new THREE.PlaneGeometry(.3,.58), lx,1.98,lz, la));
-      P.glow.push(xf(new THREE.PlaneGeometry(.3,.58), lx,1.98,lz, la+PI/2));
+      P.gold.push(xf(new THREE.CylinderGeometry(.22,.30,.14,8), lx,.07,lz));
+      P.gold.push(xf(new THREE.CylinderGeometry(.14,.22,.12,8), lx,.20,lz));
+      P.gold.push(xf(new THREE.CylinderGeometry(.065,.095,1.32,8), lx,.92,lz));
+      P.gold.push(xf(new THREE.SphereGeometry(.12,8,6), lx,.94,lz));
+      P.gold.push(xf(new THREE.CylinderGeometry(.26,.11,.28,10), lx,1.66,lz));
+      const rim = new THREE.TorusGeometry(.25,.035,5,10); rim.rotateX(PI/2);
+      P.gold.push(xf(rim, lx,1.80,lz));
+      P.glow.push(xf(new THREE.SphereGeometry(.14,8,6), lx,1.94,lz));
+      P.glow.push(xf(new THREE.ConeGeometry(.14,.46,8), lx,2.16,lz));
       addCircle(lx,lz,.3);
     }
     /* LOOP V-3 — THE INLAID RING (board 3, the hall's floor): a dark
@@ -7858,21 +7944,7 @@ function addBuilding(x,z,ry,big,enter){
      rose at its heart now stands behind the altar (P.gold — zero new
      draws), and a column of consecration descends onto the altar table
      (the god-column recipe, TR.shafts, +1 draw). */
-  {
-    const AX = 84.3, AY = 7.4, AZ = -6;
-    for (let k = 0; k < 12; k++){
-      const t = k*PI/6 + PI/12;
-      const ray = new THREE.BoxGeometry(.1, 2.9, .38);
-      ray.rotateX(t);
-      P.gold.push(xf(ray, AX, AY + Math.cos(t)*2.45, AZ + Math.sin(t)*2.45));
-    }
-    const rose1 = new THREE.TorusGeometry(1.15, .07, 6, 22); rose1.rotateY(PI/2);
-    P.gold.push(xf(rose1, AX, AY, AZ));
-    const rose2 = new THREE.TorusGeometry(2.05, .05, 6, 26); rose2.rotateY(PI/2);
-    P.gold.push(xf(rose2, AX, AY, AZ));
-    const heart = new THREE.CircleGeometry(.55, 18); heart.rotateY(-PI/2);
-    P.gold.push(xf(heart, AX - .06, AY, AZ));
-  }
+  /* Altar Sunburst upgraded to 24-ray layered glory in SANCTUARY.sacredCraft (Upgrade #3) */
   /* The nave floor is at .40 and the raised altar at 1.51. Keep the
      inlays on their respective surfaces and leave the stair clear. */
   for (const x of [54, 62, 70]) addFloorMedallion(x,-6,1.45,.423,12,PI/12);
