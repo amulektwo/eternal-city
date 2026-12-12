@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'398eecc149b3856f2a51f41750ae83fd76b442ced4533cc7176ffa162e123ab4';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'6f7e724be60352b987a25f4a2060d91258d92e912b416b28f28f3565848b98c7';
 
 try {
 
@@ -2262,6 +2262,7 @@ const P9_MAT = (() => {
     }
     g.fillStyle = '#d4a23c'; g.fillRect(w - 6, 22, 6, h - 42);
   }, 512);
+  balconyRailTex.wrapS = THREE.RepeatWrapping; balconyRailTex.wrapT = THREE.ClampToEdgeWrapping; /* Phase 10F: zero-stretch tiling */
   balconyRailTex.anisotropy = 8;
   const balconyRail = new THREE.MeshStandardMaterial({
     map: balconyRailTex, alphaTest: .42, side: THREE.DoubleSide,
@@ -5399,15 +5400,17 @@ function addBuilding(x,z,ry,big,enter){
     P.pearl.push(xf(new THREE.SphereGeometry(.17, 6, 5), x, apexY+.62+domeR*.25, z));
     P.gold.push(xf(new THREE.ConeGeometry(.11, 2.2, 6, 1, true), x, apexY+1.65+domeR*.25, z));
     apexY += 1.5;
-  } else if (rtype === 3){          /* HIP — elongated ridge, not a square cap */
-    P.ivory.push(xf(new THREE.ConeGeometry(roofBase, roofH, 4), x, h+roofH/2, z, ry+PI/4, 1, 1, 1.75));
+  } else if (rtype === 3){          /* HIP — Phase 10F refined ridge with seated pearl finial & slender needle */
+    P.ivory.push(xf(new THREE.ConeGeometry(roofBase, roofH, 4, 1, true), x, h+roofH/2, z, ry+PI/4, 1, 1, 1.75));
     apexY = h + roofH;
-    P.gold.push(xf(new THREE.ConeGeometry(.15, 2.5, 6), x, apexY+1.2, z, ry));
+    P.pearl.push(xf(new THREE.SphereGeometry(.16, 6, 5), x, apexY+.06, z));
+    P.gold.push(xf(new THREE.ConeGeometry(.11, 2.5, 6, 1, true), x, apexY+1.30, z, ry));
     apexY += 1.4;
-  } else {                          /* PYRAMID — the classic square cap */
-    P.ivory.push(xf(new THREE.ConeGeometry(roofBase, roofH, 4), x, h+roofH/2, z, ry+PI/4));
+  } else {                          /* PYRAMID — Phase 10F refined square cap with seated pearl finial & slender needle */
+    P.ivory.push(xf(new THREE.ConeGeometry(roofBase, roofH, 4, 1, true), x, h+roofH/2, z, ry+PI/4));
     apexY = h + roofH;
-    P.gold.push(xf(new THREE.ConeGeometry(.15, 2.5, 6), x, apexY+1.2, z, ry));
+    P.pearl.push(xf(new THREE.SphereGeometry(.16, 6, 5), x, apexY+.06, z));
+    P.gold.push(xf(new THREE.ConeGeometry(.11, 2.5, 6, 1, true), x, apexY+1.30, z, ry));
     apexY += 1.4;
   }
   /* THE LACE: every roof apex joins the skyline forest (deterministic scale — no rng, layout law) */
