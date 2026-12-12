@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'d20721362bfcca38db5d9fb2d21145c3fd3ff2898a1b0976926bf687c1ca0cce';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2873300b191f9dcdc9cd4698fae78e530377a2ff6466ac18a959d985b7e993f9';
 
 try {
 
@@ -9366,33 +9366,54 @@ laceGold.onBeforeCompile = softenPaving;
   }));
   bayMesh.name='LACE.lancetBays';bayMesh.receiveShadow=SHADOWS;scene.add(bayMesh);
 
-  /* — THE TRACERY — gothic lace cut from light (alpha-cutout planes) — */
+  /* — THE TRACERY — Phase 2 Architecture of Heaven: elaborate cathedral golden gothic tracery — */
   const lancetTex = canvasTex(512, (g,w,h)=>{
     g.clearRect(0,0,w,h);
     g.strokeStyle = '#ffffff'; g.lineWidth = 20; g.lineCap = 'round';
-    /* pointed-arch outer frame */
+    /* outer pointed-arch archivolt */
     g.beginPath();
-    g.moveTo(24, h-14); g.lineTo(24, h*.36);
-    g.quadraticCurveTo(24, h*.16, w/2, h*.055);
-    g.quadraticCurveTo(w-24, h*.16, w-24, h*.36);
-    g.lineTo(w-24, h-14);
-    g.lineTo(24, h-14);
+    g.moveTo(22, h-14); g.lineTo(22, h*.36);
+    g.quadraticCurveTo(22, h*.15, w/2, h*.045);
+    g.quadraticCurveTo(w-22, h*.15, w-22, h*.36);
+    g.lineTo(w-22, h-14); g.lineTo(22, h-14);
     g.stroke();
-    /* central mullion */
-    g.lineWidth = 14;
-    g.beginPath(); g.moveTo(w/2, h-14); g.lineTo(w/2, h*.40); g.stroke();
-    /* twin sub-lancets */
+    /* inner molded pointed archivolt */
+    g.lineWidth = 10;
     g.beginPath();
-    g.moveTo(24, h*.52); g.quadraticCurveTo(24, h*.40, w*.27, h*.36);
-    g.quadraticCurveTo(w/2, h*.40, w/2, h*.52); g.stroke();
-    g.beginPath();
-    g.moveTo(w/2, h*.52); g.quadraticCurveTo(w/2, h*.40, w*.73, h*.36);
-    g.quadraticCurveTo(w-24, h*.40, w-24, h*.52); g.stroke();
-    /* quatrefoil */
+    g.moveTo(36, h-24); g.lineTo(36, h*.37);
+    g.quadraticCurveTo(36, h*.19, w/2, h*.085);
+    g.quadraticCurveTo(w-36, h*.19, w-36, h*.37);
+    g.lineTo(w-36, h-24);
+    g.stroke();
+    /* central & side mullions + decorative transom */
+    g.lineWidth = 13;
+    g.beginPath(); g.moveTo(w/2, h-14); g.lineTo(w/2, h*.36); g.stroke();
+    g.lineWidth = 9;
+    g.beginPath(); g.moveTo(22, h*.68); g.lineTo(w-22, h*.68); g.stroke();
+    /* twin cusped sub-lancets */
     g.lineWidth = 12;
-    const qx = w/2, qy = h*.21, qr = 20;
-    for (const [ox, oy] of [[0,-qr],[qr,0],[0,qr],[-qr,0]]){
-      g.beginPath(); g.arc(qx+ox, qy+oy, qr*.8, 0, TAU); g.stroke();
+    g.beginPath();
+    g.moveTo(36, h*.50); g.quadraticCurveTo(36, h*.39, w*.28, h*.34);
+    g.quadraticCurveTo(w/2, h*.39, w/2, h*.50); g.stroke();
+    g.beginPath();
+    g.moveTo(w/2, h*.50); g.quadraticCurveTo(w/2, h*.39, w*.72, h*.34);
+    g.quadraticCurveTo(w-36, h*.39, w-36, h*.50); g.stroke();
+    /* trefoil cusps inside each sub-lancet */
+    g.lineWidth = 8;
+    for (const sx of [w*.28, w*.72]){
+      g.beginPath(); g.arc(sx, h*.44, 15, 0, TAU); g.stroke();
+    }
+    /* celestial 8-foil rose tracery medallion in the arch head */
+    g.lineWidth = 10;
+    const qx = w/2, qy = h*.22, qr = 26;
+    g.beginPath(); g.arc(qx, qy, qr*1.25, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(qx, qy, qr*.36, 0, TAU); g.stroke();
+    for (let i=0;i<8;i++){
+      const a = i/8*TAU;
+      g.beginPath();
+      g.moveTo(qx+Math.cos(a)*qr*.36, qy+Math.sin(a)*qr*.36);
+      g.lineTo(qx+Math.cos(a)*qr*1.25, qy+Math.sin(a)*qr*1.25);
+      g.stroke();
     }
   }, 256);
   const roseLaceTex = canvasTex(512, (g,w,h)=>{
@@ -9415,7 +9436,8 @@ laceGold.onBeforeCompile = softenPaving;
   });
   const traceryMatOf = (tex)=> new THREE.MeshStandardMaterial({
     map: tex, alphaTest: .55, side: THREE.DoubleSide,
-    color: 0xe9d094, roughness: .35, metalness: .7, envMapIntensity: 1.0 });
+    color: 0xffda84, emissive: 0xffce70, emissiveIntensity: .14,
+    roughness: .28, metalness: .88, envMapIntensity: 1.06 });
   const lancetParts = [];
   /* sanctuary clerestory — exterior faces */
   for (const s of [-1, 1]) for (let wx = 48; wx <= 80; wx += 5){
@@ -9451,6 +9473,116 @@ laceGold.onBeforeCompile = softenPaving;
   const roseLaceMesh = new THREE.Mesh(
     mergeGeometries(roseParts.map(g=> g.index ? g.toNonIndexed() : g)), traceryMatOf(roseLaceTex));
   scene.add(roseLaceMesh);
+
+  /* ===== PHASE 2 — THE ARCHITECTURE OF HEAVEN (extOnly = true, +0 interior tris, +2 draws) =====
+     1. Recessed Gothic window sills, marble jambs & gilded pointed hood-moldings on districtWindows.
+     2. Enterable building golden entrance borders & pointed cathedral portal gablets (clear of DW).
+     3. Sculpted corner marble plinths, gilded ornamental capitals, rooftop corner Gothic pinnacles,
+        and distinctive upper crown galleries on taller silhouettes. Zero rng/rr calls, zero colliders. */
+  {
+    const AS = [], AG = [];
+    const pushBox = (arr, sx, sy, sz, x, y, z, ry=0, rx=0, rz=0) => {
+      const g = new THREE.BoxGeometry(sx, sy, sz);
+      if (rx) g.rotateX(rx);
+      if (rz) g.rotateZ(rz);
+      arr.push(tileUV(xf(g, x, y, z, ry), 2, 2));
+    };
+
+    /* 2A. Recessed Gothic window frames & pointed golden hood-moldings */
+    for (const [dwx, dwy, dwz, dry, wh] of districtWindows){
+      const c = Math.cos(dry), s = Math.sin(dry);
+      const Ww = (lx, lz) => [dwx + c*lx + s*lz, dwz - s*lx + c*lz];
+      const hw = .72, hh = wh * .5;
+      /* projecting carved marble sill + narrow recessed jambs */
+      const sl = Ww(0, .06);
+      pushBox(AS, 1.62, .14, .22, sl[0], dwy - hh - .06, sl[1], dry);
+      for (const sgn of [-1, 1]){
+        const jb = Ww(sgn * hw, .04);
+        pushBox(AS, .12, wh * .78, .18, jb[0], dwy - hh * .10, jb[1], dry);
+        /* pointed Gothic golden hood-molding arms crowning the lancet */
+        const hm = Ww(sgn * .40, .09);
+        pushBox(AG, .92, .10, .14, hm[0], dwy + hh * .82, hm[1], dry, 0, -sgn * .62);
+      }
+      /* gilded apex diamond keystone */
+      const kx = Ww(0, .11);
+      AG.push(tileUV(xf(new THREE.OctahedronGeometry(.14, 0), kx[0], dwy + hh + .14, kx[1], dry), 1));
+    }
+
+    /* 2B. Enterable building decorative golden portal borders & pointed cathedral gablets (clear of DW) */
+    for (const b of bldRecords){
+      const c = Math.cos(b.ry), s = Math.sin(b.ry);
+      const Wb = (lx, lz) => [b.x + c*lx + s*lz, b.z - s*lx + c*lz];
+      const hw = b.w / 2, hd = b.dpt / 2;
+
+      if (b.enter){
+        const DW = Math.min(3.4, b.w * .45), DH = Math.min(4.3, b.h - 1.5);
+        /* flush gilded vertical door-jamb borders outside DW opening (zero walkway intrusion) */
+        for (const sgn of [-1, 1]){
+          const dj = Wb(sgn * (DW / 2 + .18), hd + .28);
+          pushBox(AG, .14, DH + .12, .14, dj[0], (DH + .12) / 2, dj[1], b.ry);
+        }
+        /* pointed Gothic cathedral gablet & gilded sunburst crest above the porch canopy */
+        const topY = DH + .55;
+        if (topY + 1.4 < b.h){
+          const armL = Math.min(DW * .62, 2.05);
+          for (const sgn of [-1, 1]){
+            const ga = Wb(sgn * (armL * .42), hd + .58);
+            pushBox(AG, armL, .14, .22, ga[0], topY + .55, ga[1], b.ry, 0, -sgn * .60);
+          }
+          const tm = Wb(0, hd + .52);
+          pushBox(AS, DW * .52, .48, .18, tm[0], topY + .30, tm[1], b.ry);
+          const md = Wb(0, hd + .64);
+          AG.push(tileUV(xf(new THREE.CylinderGeometry(.34, .34, .10, 8).rotateX(PI/2), md[0], topY + .52, md[1], b.ry), 1));
+          AG.push(tileUV(xf(new THREE.ConeGeometry(.16, .68, 6), md[0], topY + 1.38, md[1], b.ry), 1));
+        }
+      }
+
+      /* 2C. Sculpted corner bases, ornamental capitals, layered cornices & rooftop crowns */
+      if (b.h >= 9){
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]){
+          const pc = Wb(sx * (hw + .08), sz * (hd + .08));
+          /* stepped marble corner plinth + gilded base collar */
+          pushBox(AS, .86, .48, .86, pc[0], .24, pc[1], b.ry);
+          pushBox(AG, .78, .12, .78, pc[0], .52, pc[1], b.ry);
+          /* ornamental upper gilded capital under the roofline cornice */
+          pushBox(AG, .84, .24, .84, pc[0], b.h - .88, pc[1], b.ry);
+          /* rooftop corner Gothic pinnacle spirelet (lacy cathedral silhouette) */
+          const pinH = b.h >= 14 ? 2.4 : 1.55;
+          pushBox(AS, .44, pinH * .52, .44, pc[0], b.h + pinH * .26, pc[1], b.ry);
+          AG.push(tileUV(xf(new THREE.ConeGeometry(.26, pinH * .68, 6), pc[0], b.h + pinH * .82, pc[1], b.ry), 1));
+        }
+        /* layered upper cornice & gilded rooftop crown cresting on taller silhouettes */
+        if (b.h >= 14){
+          const cw = b.w + .96, cd = b.dpt + .96, ct = .26;
+          const putC = (lx, lz, sx, sz) => {
+            const p = Wb(lx, lz);
+            pushBox(AG, sx, .22, sz, p[0], b.h + .24, p[1], b.ry);
+          };
+          putC(0,  (cd - ct)/2, cw, ct);
+          putC(0, -(cd - ct)/2, cw, ct);
+          putC( (cw - ct)/2, 0, ct, cd - 2*ct);
+          putC(-(cw - ct)/2, 0, ct, cd - 2*ct);
+        }
+      }
+    }
+
+    if (AS.length){
+      const archStoneMesh = new THREE.Mesh(
+        mergeGeometries(AS.map(g=> g.index ? g.toNonIndexed() : g)), laceStone);
+      archStoneMesh.name = 'CITY.archStone';
+      archStoneMesh.receiveShadow = SHADOWS;
+      archStoneMesh.userData.extOnly = true;
+      scene.add(archStoneMesh);
+    }
+    if (AG.length){
+      const archGoldMesh = new THREE.Mesh(
+        mergeGeometries(AG.map(g=> g.index ? g.toNonIndexed() : g)), laceGold);
+      archGoldMesh.name = 'CITY.archGold';
+      archGoldMesh.receiveShadow = SHADOWS;
+      archGoldMesh.userData.extOnly = true;
+      scene.add(archGoldMesh);
+    }
+  }
 
   /* — PINNACLES + CROCKETS — the skyline forest, one draw call — */
   /* deterministic extra sites (no rng): gates, buttresses, mega-spire turrets, throne dome rim */
