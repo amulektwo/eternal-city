@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'75c6d62e515592620155fc3b022cfe906e829ff5a341ecaad723a39af9f9954d';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f26e78eaa9f256a37dafdc81fd6eeee920d43f03225aa0ffbc1cae7ca3bf64ef';
 
 try {
 
@@ -5562,23 +5562,8 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   rainbow.userData.extOnly = true;
   scene.add(rainbow);   /* survives a GLB fountain swap, like the spray */
   /* PASS C — the rainbow doubles its presence as the hour sinks to gold */
-  tickers.push(t=>{ rainbow.material.opacity = (.18 + .07*Math.sin(t*1.7)) * (1 + (1 - HOUR.h)*.65); });
-
-  /* ========== WATCH A — THE WATERS (TRUE VISION, boards 01+05) ==========
-     (1) A second faint rainbow standing in the far spray.
-     (2) THE WATERFALL — a chuted sheet of living water on the west façade
-         behind the court: scrolling dual-noise shader ribbon in a marble
-         chute (chute merges into the city's own accumulators — the sheet
-         and its splash are the only new draws), pouring into the court.
-     (3) The pools SHIMMER — every waterDisc breathes its opacity.
-     +3 draw calls, ~1.6k tris. */
-  const rainbow2 = new THREE.Sprite(new THREE.SpriteMaterial({
-    map:rainbowTex, transparent:true, opacity:.16, depthWrite:false }));
-  rainbow2.position.set(FX-2.2, 4.4, FZ-2.4);
-  rainbow2.scale.set(3.8, 2.2, 1);
-  rainbow2.userData.extOnly = true;
-  scene.add(rainbow2);
-  tickers.push(t=>{ rainbow2.material.opacity = (.12 + .05*Math.sin(t*1.3 + 2.1)) * (1 + (1 - HOUR.h)*.65); });
+  /* Phase 7D: restrained secondary mist-glint in lower spray; redundant overlapping rainbow2 retired (-1 draw) */
+  tickers.push(t=>{ rainbow.material.opacity = (.08 + .03*Math.sin(t*1.7)) * (1 + (1 - HOUR.h)*.45); });
 
   {
     const WX = -63.2, WZ = 8, WH = 12.5, WW = 3.4;
@@ -6255,7 +6240,8 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     fragmentShader:`uniform sampler2D uTex; uniform vec3 uWTint; varying float vA; varying vec3 vC;
       void main(){
         vec4 s = texture2D(uTex, gl_PointCoord);
-        gl_FragColor = vec4(vC*uWTint, s.a*vA);
+        vec3 sunlitMist = mix(vC, vec3(1.0, 0.96, 0.86), 0.36) * uWTint;
+        gl_FragColor = vec4(sunlitMist, s.a * vA * 0.92);
       }`
   });
   sprayMat.uniforms.uWTint = RIVER.tint;
@@ -6274,41 +6260,82 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
      fountainAngel houses). The court's own paving is already rich —
      its pattern waits on his circle (rerun scope). */
   {
-    /* PHASE B #2 — PRISMATIC RAINBOW ARC (Plate 5): broadside curved spectral
-       ribbon framing the fountain mist, oriented toward the East/SE court approach
-       with NormalBlending Gaussian 7-band iridescence that reads vividly in
-       permanent bright daylight without tripping bloom. 128 tris, 0 net new draws. */
-    const bowG = new THREE.RingGeometry(5.7, 7.6, 64, 1, 0, PI);
+    /* Phase 7D: optical mist-suspended primary rainbow arc — restrained spectral prism,
+       viewpoint-responsive angular scattering & feathered mist wisps so architecture reads cleanly behind it */
+    const bowG = new THREE.RingGeometry(5.6, 7.7, 64, 1, 0, PI);
     const bowM = new THREE.ShaderMaterial({
-      transparent:true, depthWrite:false, side:THREE.DoubleSide,
-      uniforms:{ uTime:{value:0}, uAmp:{value:.56} },
-      vertexShader:`varying vec3 vP;
-        void main(){ vP=position;
-          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-      fragmentShader:`uniform float uTime,uAmp; varying vec3 vP;
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { uTime: { value: 0 }, uAmp: { value: 0.38 } },
+      vertexShader: `varying vec3 vP; varying vec3 vN; varying vec3 vV;
+        void main(){ vP = position; vN = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform float uTime, uAmp; varying vec3 vP; varying vec3 vN; varying vec3 vV;
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n2(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), u.x),
+                     mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), u.x), u.y); }
         void main(){
           float r = length(vP.xy);
-          float t = clamp((r - 5.7) / 1.9, 0.0, 1.0);
-          /* smooth 7-band spectral prism (violet inner -> rose-crimson outer) */
-          vec3 col = mix(vec3(.52,.28,.88), vec3(.22,.50,.96), smoothstep(.04,.22,t));
-          col = mix(col, vec3(.16,.78,.86), smoothstep(.22,.38,t));
-          col = mix(col, vec3(.24,.84,.44), smoothstep(.38,.52,t));
-          col = mix(col, vec3(.98,.84,.24), smoothstep(.52,.68,t));
-          col = mix(col, vec3(.98,.54,.20), smoothstep(.68,.84,t));
-          col = mix(col, vec3(.92,.28,.34), smoothstep(.84,.96,t));
-          float radEnv = smoothstep(0.0, 0.22, t) * smoothstep(1.0, 0.78, t);
+          float t = clamp((r - 5.6) / 2.1, 0.0, 1.0);
+          /* feathered optical 7-band spectrum lifted with soft sunlit mist white */
+          vec3 col = mix(vec3(.58,.44,.86), vec3(.38,.62,.94), smoothstep(.06,.24,t));
+          col = mix(col, vec3(.34,.80,.88), smoothstep(.24,.40,t));
+          col = mix(col, vec3(.44,.84,.58), smoothstep(.40,.54,t));
+          col = mix(col, vec3(.98,.88,.44), smoothstep(.54,.68,t));
+          col = mix(col, vec3(.98,.68,.40), smoothstep(.68,.82,t));
+          col = mix(col, vec3(.94,.46,.48), smoothstep(.82,.94,t));
+          col = mix(col, vec3(1.0, 0.98, 0.92), 0.24);
+          float radEnv = smoothstep(0.0, 0.28, t) * smoothstep(1.0, 0.72, t);
           float ang = atan(vP.y, vP.x);
-          float endFade = smoothstep(0.04, 0.34, ang) * smoothstep(3.10, 2.80, ang);
-          float shimmer = 0.88 + 0.12*sin(uTime*0.75 + ang*3.0);
-          gl_FragColor = vec4(col, uAmp * radEnv * endFade * shimmer);
-        }`});
+          float endFade = smoothstep(0.06, 0.42, ang) * smoothstep(3.08, 2.72, ang);
+          /* optical viewpoint response: fades gently at oblique grazing angles, never pops */
+          float viewF = 0.36 + 0.64 * pow(abs(dot(normalize(vN), normalize(vV))), 0.65);
+          /* drifting mist density wisps so the arc lives inside illuminated droplets */
+          float mist = 0.72 + 0.28 * n2(vec2(ang * 5.0 + uTime * 0.14, t * 4.0 - uTime * 0.22));
+          gl_FragColor = vec4(col, uAmp * radEnv * endFade * viewF * mist);
+        }`
+    });
     const bow = new THREE.Mesh(bowG, bowM);
     bow.name = 'FOUNTAIN.rainbowArc';
-    bow.position.set(FX - 1.2, 2.1, FZ);
-    bow.rotation.y = PI/2 - 0.14;   /* broadside to the East court camera & Tree Plaza approach */
+    bow.position.set(FX - 1.0, 2.1, FZ);
+    bow.rotation.y = PI/2 - 0.14;
     fountainCourt.add(bow);
     tickers.push(t=>{ bowM.uniforms.uTime.value = t;
-      bowM.uniforms.uAmp.value = .56 * (1 + (1 - HOUR.h)*.35 + HOUR.v*.25); });
+      bowM.uniforms.uAmp.value = .38 * (1 + (1 - HOUR.h)*.28 + HOUR.v*.20); });
+
+    /* Phase 7D: subtle procedural caustics confined strictly to submerged basin beds (+1 ext draw) */
+    {
+      const cParts = [
+        xf(new THREE.CircleGeometry(4.92, 32).rotateX(-PI/2), FX, 0.582, FZ),
+        xf(new THREE.CircleGeometry(2.36, 24).rotateX(-PI/2), FX, 3.632, FZ),
+      ];
+      const caustMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { uTime: RIVER.time, uWTint: RIVER.tint, uQual: RIVER.qual },
+        vertexShader: `varying vec3 vW; varying vec2 vUv;
+          void main(){ vUv = uv; vW = (modelMatrix * vec4(position, 1.0)).xyz;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform float uTime, uQual; uniform vec3 uWTint; varying vec3 vW; varying vec2 vUv;
+          float cWave(vec2 p, float t){
+            float w1 = sin(p.x * 2.4 + t * 1.1 + sin(p.y * 1.9 - t * 0.8));
+            float w2 = sin(p.y * 2.7 - t * 0.9 + sin(p.x * 2.1 + t * 0.7));
+            return pow(1.0 - abs(w1 + w2) * 0.5, 4.0);
+          }
+          void main(){
+            float c1 = cWave(vW.xz * 1.35, uTime * 0.85);
+            float c2 = (uQual > 0.5) ? cWave(vW.xz * 2.15 + vec2(3.7, 1.9), -uTime * 0.65) : c1;
+            float web = clamp(c1 * 0.55 + c2 * 0.45, 0.0, 1.0);
+            float rEdge = smoothstep(0.50, 0.38, length(vUv - vec2(0.5)));
+            float a = web * rEdge * 0.20;
+            vec3 col = mix(vec3(0.76, 0.92, 1.0), vec3(1.0, 0.96, 0.84), web) * uWTint;
+            gl_FragColor = vec4(col, a);
+          }`
+      });
+      const caustMesh = new THREE.Mesh(mergeGeometries(cParts.map(g => g.index ? g.toNonIndexed() : g)), caustMat);
+      caustMesh.name = 'FOUNTAIN.caustics';
+      fountainCourt.add(caustMesh);
+    }
     /* THE URNS — six carved marble-and-gold urns on the old garden ring
        (r15.4, clear of the walkers' circuits — Law 15), EMPTY until the
        Seer's word returns the green. Lathe-carved, merged, zero draws. */
