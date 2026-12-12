@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ac3e3b6e75639ba319b0dda7191d8e25de3bee2239b7b47038fd3b156cbcc9b7';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5fa3d8e722ecc4d79f120b753595fc504e3c5f6ea58fdca0e0ebc6cc8fbc3f69';
 
 try {
 
@@ -5280,10 +5280,29 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   /* submerged royal-sapphire pool beds (gives liquid depth beneath translucent waterDiscs) */
   P.crimson.push(xf(new THREE.CircleGeometry(5.12, 36).rotateX(-PI/2), FX, .54, FZ));
   P.crimson.push(xf(new THREE.CircleGeometry(2.48, 28).rotateX(-PI/2), FX, 3.60, FZ));
-  /* 12 radial gold floor inlays beneath the lower pool */
+  /* Phase 7B: submerged sapphire, pearl & gold mosaic floor + double-beaded lower collar */
+  fGold.push(xf(new THREE.TorusGeometry(5.96, .048, 6, 40).rotateX(PI/2), FX, .35, FZ));
+  fGold.push(xf(new THREE.RingGeometry(1.58, 1.72, 32).rotateX(-PI/2), FX, .565, FZ));
+  fGold.push(xf(new THREE.RingGeometry(3.26, 3.42, 40).rotateX(-PI/2), FX, .565, FZ));
+  fGold.push(xf(new THREE.RingGeometry(4.58, 4.74, 44).rotateX(-PI/2), FX, .565, FZ));
+  fGold.push(xf(new THREE.RingGeometry(1.76, 1.90, 28).rotateX(-PI/2), FX, 3.62, FZ));
+  /* 12 radial gold floor inlays + alternating submerged pearl mosaic lozenges */
   for (let i = 0; i < 12; i++){
-    const a = i / 12 * TAU;
+    const a = i / 12 * TAU, aMid = (i + .5) / 12 * TAU;
     fGold.push(xf(new THREE.BoxGeometry(.09, .03, 3.8), FX + Math.sin(a)*2.9, .57, FZ + Math.cos(a)*2.9, a));
+    P.pearl.push(xf(new THREE.BoxGeometry(.34, .03, .34), FX + Math.sin(aMid)*3.34, .565, FZ + Math.cos(aMid)*3.34, aMid + PI/4));
+  }
+  /* 4 sculpted golden perimeter jet nozzles inside lower basin (origins for Phase 7C arcs) */
+  for (let i = 0; i < 4; i++){
+    const a = i * PI / 2;
+    const nx = FX + Math.sin(a)*4.55, nz = FZ + Math.cos(a)*4.55;
+    fGold.push(xf(new THREE.CylinderGeometry(.11, .18, .28, 8), nx, .98, nz));
+    fGold.push(xf(new THREE.TorusGeometry(.13, .03, 5, 10).rotateX(PI/2), nx, 1.12, nz));
+  }
+  /* subtle mother-of-pearl beadwork edging along lower basin lip (24 pearls, 0 new draws) */
+  for (let i = 0; i < 24; i++){
+    const a = (i + .5) / 24 * TAU;
+    P.pearl.push(xf(new THREE.OctahedronGeometry(.065, 1), FX + Math.sin(a)*5.56, 1.24, FZ + Math.cos(a)*5.56));
   }
 
   /* procedural central column fallback (replaced cleanly when fountain.glb loads) */
@@ -5304,7 +5323,10 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const rib = new THREE.BoxGeometry(.10, .86, .12);
     rib.rotateX(.72);
     fGold.push(xf(rib, FX + Math.sin(a)*2.58, 3.45, FZ + Math.cos(a)*2.58, a));
-    fGold.push(xf(new THREE.ConeGeometry(.07, .24, 6).rotateX(PI), FX + Math.sin(a)*2.94, 3.74, FZ + Math.cos(a)*2.94, a));
+    /* Phase 7B: sculpted rosette escutcheon + flared overflow spout lip */
+    fGold.push(xf(new THREE.CylinderGeometry(.12, .12, .05, 8).rotateX(PI/2), FX + Math.sin(a)*2.90, 3.78, FZ + Math.cos(a)*2.90, a));
+    fGold.push(xf(new THREE.ConeGeometry(.075, .26, 6).rotateX(PI), FX + Math.sin(a)*2.96, 3.74, FZ + Math.cos(a)*2.96, a));
+    P.pearl.push(xf(new THREE.OctahedronGeometry(.052, 1), FX + Math.sin(a + PI/16)*2.79, 4.02, FZ + Math.cos(a + PI/16)*2.79));
   }
 
   /* upper basin + sculpted gilded lotus crown nozzle */
@@ -5319,6 +5341,10 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const urib = new THREE.BoxGeometry(.075, .58, .09);
     urib.rotateX(.62);
     fGold.push(xf(urib, FX + Math.sin(a)*1.48, 5.56, FZ + Math.cos(a)*1.48, a));
+    /* Phase 7B: 12 sculpted upper-basin overflow spouts + pearl lip beads */
+    fGold.push(xf(new THREE.CylinderGeometry(.085, .085, .04, 6).rotateX(PI/2), FX + Math.sin(a)*1.65, 5.84, FZ + Math.cos(a)*1.65, a));
+    fGold.push(xf(new THREE.ConeGeometry(.055, .18, 6).rotateX(PI), FX + Math.sin(a)*1.70, 5.80, FZ + Math.cos(a)*1.70, a));
+    P.pearl.push(xf(new THREE.OctahedronGeometry(.042, 1), FX + Math.sin(a + PI/12)*1.57, 6.06, FZ + Math.cos(a + PI/12)*1.57));
   }
   /* lotus chalice crown nozzle at y=6.0..7.2 */
   fGold.push(xf(new THREE.CylinderGeometry(.36, .48, .55, 12), FX, 6.28, FZ));
