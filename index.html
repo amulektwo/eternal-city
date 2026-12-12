@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'6cee9649639bcf6b8937e0e39d726a5dd6c218e8c4bd04735614995952d8e4c9';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'be7a90e500d5f9cb0fd6aa716911c12e4088701bf9cd2f8ecab39fe6c2075d3d';
 
 try {
 
@@ -6813,14 +6813,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     glows.push(mkGlow(0, 1.0, 0, 29, 0xffe2a6, .22));         /* a stronger golden-foot halo — the light gathers at the roots */
   }
 
-  /* THE TWELVE FRUIT — the keystone scrolls of the Tree (THE HARVEST)
-     ALL fruit live in ONE InstancedMesh — a single draw call. White-gold
-     emissive only, ZERO red (Runbook B white-gold law). The 10 whole
-     Supreme scrolls light their fruit and open verbatim; the two whose
-     bodies are not yet recovered (787 The God Forge, 672 The Mathematics
-     of the Gods) hang DIM and SEALED — no reader binding, no click target
-     — until their bodies arrive in data/scrolls/. Per-instance brightness
-     rides instanceColor, which also scales the shared emissive below. */
+  /* The twelve original bindings, with per-instance white-gold light. */
   const FRUIT_ORDER = ['144','300','656','672','717','786','787','999','07','6B','0001E','06'];
   const FRUIT_PLACEHOLDER = new Set([]);   /* THE TREE IS WHOLE — 672 recovered and 787 sealed by the Seer, 2026-07-05. All twelve fruit burn. */
   const fruitMat = new THREE.MeshStandardMaterial({
@@ -6829,13 +6822,36 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
        Hue is unchanged (warm white-gold 0xffe2a6); scaling intensity preserves
        the r:g:b ratio and clips toward WHITE, never red (Law 3 scan-verified). */
     color:0xfff3d6, emissive:0xffe2a6, emissiveIntensity:2.9, roughness:.32, metalness:.15 });
-  fruitMat.onBeforeCompile = (sh)=>{
-    sh.fragmentShader = sh.fragmentShader.replace(
-      'vec3 totalEmissiveRadiance = emissive;',
-      `vec3 totalEmissiveRadiance = emissive;
+  // 6D · Filigree lives on the existing sphere. Instance brightness
+  // remains the single source for pulse, hover, selection and availability.
+  fruitMat.onBeforeCompile = sh=>{
+    sh.vertexShader='varying vec2 vPearl;\n'+sh.vertexShader.replace(
+      '#include <project_vertex>', '#include <project_vertex>\n vPearl=uv;');
+    sh.fragmentShader='varying vec2 vPearl;\n'+sh.fragmentShader.replace(
+      '#include <opaque_fragment>', `
+      float gaze=clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);
+      float rim=pow(1.-gaze,1.6);
+      float lon=vPearl.x*50.265482;
+      float lat=abs(vPearl.y-.5);
+      float scallop=.155+.065*cos(lon);
+      float wire=min(abs(lat-scallop),abs(lat-.285));
+      float aa=max(.001,fwidth(lat)+.055*fwidth(lon));
+      float band=1.-smoothstep(.006,.012+aa,wire);
+      float arches=1.-smoothstep(.05,.11+fwidth(lon),abs(sin(lon*.5)));
+      float filigree=max(band,arches*smoothstep(.14,.22,lat));
+      filigree=max(filigree,smoothstep(.31,.34,lat));
+      float closeDetail=1.-smoothstep(7.,35.,length(vViewPosition));
+      float sheen=.5+.5*cos(16.*gaze+sin(lon)*.75+lat*12.);
+      float glow=1.;
       #ifdef USE_INSTANCING_COLOR
-        totalEmissiveRadiance *= vColor;
-      #endif`);
+        glow=vColor.r;
+      #endif
+      vec3 shell=vec3(1.,.90,.66)*(.46+.31*sheen+1.65*pow(gaze,5.))
+         + vec3(.91,.97,1.)*(rim*1.4+.24*sheen);
+      vec3 gilt=vec3(.56,.35,.085)*(.82+.45*cos(lon)) + vec3(.74,.59,.23)*rim;
+      vec3 pearl=mix(shell,gilt,filigree)*glow;
+      outgoingLight=mix(outgoingLight*glow,pearl,closeDetail*.96);
+      #include <opaque_fragment>`);
   };
   const fruitMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.58, 20, 14), fruitMat, 12);
   fruitMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(12*3).fill(1), 3);
@@ -6907,8 +6923,10 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         /* 2.6→3.05 base: the lanterns read in the opened air under the
            spreading crown (ASCENT PASS 1·II) — glow only, targets & hue law-fixed */
         fr.glow.scale.set((3.05 + near*.5 + hov*.6)*fr.sz, (3.05 + near*.5 + hov*.6)*fr.sz, 1);
+        // Let a nearby visitor see the setting through the halo.
+        const halo = THREE.MathUtils.smoothstep(camera.position.distanceTo(fr.pos),2,10);
         fr.glow.material.opacity = fr.lit
-          ? .3 + .14*Math.sin(t*1.35 + fr.ph) + .3*flash + near*.16 + hov*.22
+          ? (.3 + .14*Math.sin(t*1.35 + fr.ph) + .3*flash + near*.16 + hov*.22)*(.32+.68*halo)
           : .08;
       }
       fruitMesh.instanceMatrix.needsUpdate = true;
