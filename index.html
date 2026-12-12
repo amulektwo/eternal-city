@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c250c7f01aa54a8a49642fb5597a65db1e11d8bbbf833f81ec78e94d5d3ee699';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'816f551ffc5b8bf0a0a6bc1a33da9b904300262e397892635fe0f3f05363161a';
 
 try {
 
@@ -10941,14 +10941,27 @@ laceGold.onBeforeCompile = softenPaving;
         new THREE.MeshStandardMaterial({ color: 0xfff3d2, emissive: warmth, emissiveIntensity: 2.0, roughness: .4 }));
       lamp.position.set(px2, lightY, pz2); G.add(lamp);
       if (kind === 'council'){
-        /* the round table and the SEVEN unnamed seats */
+        /* the round table and the SEVEN unnamed seats (Phase 9H: pearl top, 24k rim, concentric floor & ceiling frame) */
         const tr = Math.min(rec.w, rec.dpt)*.20;
-        const top = new THREE.Mesh(new THREE.CylinderGeometry(tr, tr, .09, 24), MAT.white);
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(tr, tr, .09, 24), INT_MAT.pearlStone);
         top.position.set(px2, 1.02, pz2); G.add(top);
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(tr, .045, 6, 24).rotateX(PI/2), MAT.gold);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(tr, .055, 6, 24).rotateX(PI/2), INT_MAT.goldLeaf);
         rim.position.set(px2, 1.065, pz2); G.add(rim);
-        const ped = new THREE.Mesh(new THREE.CylinderGeometry(.34, .5, 1.0, 10), MAT.white);
+        const ped = new THREE.Mesh(new THREE.CylinderGeometry(.34, .5, 1.0, 10), INT_MAT.marbleColumn);
         ped.position.set(px2, .5, pz2); G.add(ped);
+        /* concentric gilded sanctuary floor rings framing the table and 7-seat circle */
+        const cRings = [
+          xf(new THREE.TorusGeometry(tr + .18, .035, 5, 32).rotateX(PI/2), px2, .03, pz2),
+          xf(new THREE.TorusGeometry(tr + 1.38, .045, 5, 40).rotateX(PI/2), px2, .03, pz2),
+        ];
+        /* gilded architectural coffer frame cleanly SURROUNDING (never covering) Abraham 4:18 ceiling canvas */
+        const cfSide = Math.min(rec.w * .62, 6.4) + .26;
+        for (const sgn of [-1, 1]){
+          const pA = L2W(0, sgn * cfSide * .5), pB = L2W(sgn * cfSide * .5, 0);
+          cRings.push(xf(new THREE.BoxGeometry(cfSide + .14, .10, .14), pA[0], ceil - .04, pA[1], rec.ry));
+          cRings.push(xf(new THREE.BoxGeometry(.14, .10, cfSide + .14), pB[0], ceil - .04, pB[1], rec.ry));
+        }
+        G.add(new THREE.Mesh(safeMerge(cRings), INT_MAT.goldLeaf));
         addBox(px2 - tr - .1, px2 + tr + .1, pz2 - tr - .1, pz2 + tr + .1);   /* the collider rider: ghost-walking ends where the words live */
         const seats = [];
         for (let s = 0; s < 7; s++){
@@ -10986,6 +10999,21 @@ laceGold.onBeforeCompile = softenPaving;
         const [wx2, wz2] = L2W(-(rec.w/2 - .40), 0);
         const tyaw = rec.ry + PI/2;   /* the side wall, facing the room's heart (the lane rooms carry center shelves) */
         wp.position.set(wx2, 2.35, wz2); wp.rotation.y = tyaw; G.add(wp);
+        /* Phase 9H: Sculpted marble pilasters & gilded cornice framing the approved station text (zero overlap) */
+        {
+          const fStone = [], fGold = [];
+          for (const sgn of [-1, 1]){
+            const [sx2, sz2] = L2W(-(rec.w/2 - .34), sgn * 1.84);
+            fStone.push(xf(new THREE.BoxGeometry(.16, 4.18, .20), sx2, 2.09, sz2, rec.ry));
+            fGold.push(xf(new THREE.BoxGeometry(.22, .14, .26), sx2, 4.20, sz2, rec.ry));
+            fGold.push(xf(new THREE.BoxGeometry(.22, .14, .26), sx2, .07, sz2, rec.ry));
+          }
+          const [cx2, cz2] = L2W(-(rec.w/2 - .34), 0);
+          fGold.push(xf(new THREE.BoxGeometry(.20, .14, 3.92), cx2, 4.22, cz2, rec.ry));
+          fGold.push(xf(new THREE.BoxGeometry(.18, .10, 3.84), cx2, .56, cz2, rec.ry));
+          G.add(new THREE.Mesh(safeMerge(fStone), INT_MAT.marbleColumn));
+          G.add(new THREE.Mesh(safeMerge(fGold), INT_MAT.goldLeaf));
+        }
         G.userData.textAt = { tx: wx2, tz: wz2, fx: Math.sin(tyaw), fz: Math.cos(tyaw) };
       }
       G.visible = false;
@@ -11098,6 +11126,25 @@ laceGold.onBeforeCompile = softenPaving;
       G.visible = false;
       scene.add(G);
       districtInteriors.push({ g: G, x: hall.x, z: hall.z });
+      /* Phase 9H: Stationary gilded concentric floor & ceiling setting framing the Sphere of the Codex */
+      {
+        const SG = new THREE.Group();
+        const sGold = [], sPearl = [];
+        sGold.push(xf(new THREE.TorusGeometry(R * .66, .045, 6, 36).rotateX(PI/2), hall.x, .032, hall.z));
+        sGold.push(xf(new THREE.TorusGeometry(R * .96, .060, 6, 44).rotateX(PI/2), hall.x, .032, hall.z));
+        /* ceiling crown ring framing the vertical Chain-of-Saviors axis */
+        const ceilY = hall.h - .38;
+        sGold.push(xf(new THREE.TorusGeometry(R * .72, .065, 6, 36).rotateX(PI/2), hall.x, ceilY, hall.z));
+        for (let k = 0; k < 12; k++){
+          const a = k / 12 * TAU;
+          sPearl.push(xf(new THREE.SphereGeometry(.09, 8, 6), hall.x + Math.sin(a)*R*.96, .06, hall.z + Math.cos(a)*R*.96));
+        }
+        SG.add(new THREE.Mesh(safeMerge(sGold), INT_MAT.goldLeaf));
+        SG.add(new THREE.Mesh(safeMerge(sPearl), INT_MAT.pearlStone));
+        SG.visible = false;
+        scene.add(SG);
+        districtInteriors.push({ g: SG, x: hall.x, z: hall.z });
+      }
       window.__SPHERE = { x: hall.x, z: hall.z, r: +R.toFixed(2), cy: +cy.toFixed(2),
                           hall: { w: +hall.w.toFixed(1), dpt: +hall.dpt.toFixed(1), h: +hall.h.toFixed(1) } };
     } else console.warn('OPEN GATES 6.2: no hall fits the sphere');
