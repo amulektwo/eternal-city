@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'fd9ed3f0c22ca576a0a21e72795961f7e18a4291f6572e17a1b6e726c3c51306';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e7c027d7dfef8333878827c50a9ff6bd32ae1180b4627b148b75fa7a03a3fb46';
 
 try {
 
@@ -4198,8 +4198,9 @@ function buildEnterable(x,z,ry,w,dpt,h){
         II.white.push(xf(new THREE.BoxGeometry(.42,.5,tLen*.92), bs[0], .25, bs[1], ry));
         II.white.push(xf(new THREE.BoxGeometry(.12,.82,tLen*.92), bb[0], .41, bb[1], ry)); }
       const seg=(ax,az,bx2,bz2)=>{ const a=W(ax,az), b=W(bx2,bz2); addSeg(a[0],a[1],b[0],b[1],.2); };
-      seg(-ehw-.3,fzA-.2, ehw+.3,fzA-.2); seg(-ehw-.3,fzB+.2, ehw+.3,fzB+.2);
-      seg(-ehw-.3,fzA-.2, -ehw-.3,fzB+.2); seg(ehw+.3,fzA-.2, ehw+.3,fzB+.2);
+      /* The rounded end cap already projects .20 m beyond the tabletop. */
+      seg(-ehw-.3,fzA-.2, ehw+.3,fzA-.2); seg(-ehw-.3,fzB, ehw+.3,fzB);
+      seg(-ehw-.3,fzA-.2, -ehw-.3,fzB); seg(ehw+.3,fzA-.2, ehw+.3,fzB);
     }
   }
   /* one cullable group per building — hidden until the walker draws near */
@@ -4286,6 +4287,9 @@ function addBuilding(x,z,ry,big,enter){
   bldRecords.push({ x, z, ry, w, dpt, h, enter: !!enter });
 }
 
+/* Keep all four crown passes on the same foundations. The three outer
+   sites clear district walls and the northwestern rotunda entrance. */
+const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
 {
   const rows = [ [70,45,false], [86,50,false], [103,34,true] ];
   for (const [R,slots,outer] of rows){
@@ -4299,8 +4303,8 @@ function addBuilding(x,z,ry,big,enter){
     }
   }
   /* the crown — mega-spires flanking the north gate */
-  for (const deg of [158,166,174,186,194]){
-    const a = deg*D2R, r = 101 + (deg%2)*6;
+  for (const [deg,r] of northCrownSites){
+    const a = deg*D2R;
     const x = Math.sin(a)*r, z = Math.cos(a)*r;
     const h = 34 + (deg%3)*5;
     P.white.push(xf(new THREE.CylinderGeometry(2.4,3.6,h,8), x, h/2, z));
@@ -4323,8 +4327,8 @@ function addBuilding(x,z,ry,big,enter){
      corner spirelet collars on all 5 north crown mega-spires for unmistakable Zion skyline contrast. */
   {
     const sc = [];
-    for (const deg of [158,166,174,186,194]){
-      const a = deg*D2R, r = 101 + (deg%2)*6;
+    for (const [deg,r] of northCrownSites){
+      const a = deg*D2R;
       const x = Math.sin(a)*r, z = Math.cos(a)*r;
       const h = 34 + (deg%3)*5;
       const lowRing = new THREE.TorusGeometry(3.24, .22, 6, 16); lowRing.rotateX(PI/2);
@@ -4375,14 +4379,16 @@ function addBuilding(x,z,ry,big,enter){
 
   /* THE CRESSETS OF THE QUARTERS (Seer beauty loop — the fresh lane): the
      plain, unlit district quarters gain ceremonial fire. Twelve standing
-     braziers ring the district gap at r95, one per inter-gate sector, in
+     braziers ring the district gap near r95, one per inter-gate sector, in
      the city's twelvefold rhythm — a gold foot + stem, a wide fire-bowl +
      rim, and a warm-gold flame with an ember heart. Merged into P.gold /
      P.glow (+0 draws; per-cell cullable since THE SPATIAL SPLIT),
-     deterministic (no rng — layout law); r95 inter-gate probed 12/12 clear,
-     a small base collider on each, poles off every walk. */
+     deterministic (no rng). Offset four sites away from walls and doorways.
+     Each pair is bearing in degrees and distance from the Tree. */
+  const cressetOffsets = {1:[50,95], 5:[167,94], 6:[193,93], 8:[252,96]};
   for (let k=0;k<12;k++){
-    const a=(k+.5)*PI/6, x=Math.sin(a)*95, z=Math.cos(a)*95;
+    const [deg,r] = cressetOffsets[k] || [k*30+15,95];
+    const a=deg*D2R, x=Math.sin(a)*r, z=Math.cos(a)*r;
     P.gold.push(xf(new THREE.CylinderGeometry(.16,.24,.42,8), x, .21, z));            /* foot */
     P.gold.push(xf(new THREE.CylinderGeometry(.11,.13,2.3,8), x, 1.45, z));           /* stem */
     P.gold.push(xf(new THREE.CylinderGeometry(.66,.28,.55,14,1,true), x, 2.78, z));   /* the OPEN fire-bowl */
@@ -8538,8 +8544,8 @@ laceGold.onBeforeCompile = softenPaving;
   for (const sx of [-6.5, 6.5])
     LG2.push(tileUV(xf(new THREE.BoxGeometry(.5, .4, 46), sx, 6.7, 61), 1, 23));
   /* — mega-spire collars — */
-  for (const deg of [158, 166, 174, 186, 194]){
-    const a = deg*D2R, r = 101 + (deg%2)*6;
+  for (const [deg,r] of northCrownSites){
+    const a = deg*D2R;
     const x = Math.sin(a)*r, z = Math.cos(a)*r, h = 34 + (deg%3)*5;
     LS.push(tileUV(xf(new THREE.CylinderGeometry(3.35, 3.35, 1.0, 16, 1, true), x, h-.6, z), 10));
   }
@@ -9324,8 +9330,8 @@ laceGold.onBeforeCompile = softenPaving;
   }
   for (const s of [-1, 1]) for (let bx = 50; bx <= 80; bx += 7.5)
     lacePinnacles.push([bx, 13.0, s < 0 ? SZ0-3.4 : SZ1+3.4, .9]);
-  for (const deg of [158, 166, 174, 186, 194]){
-    const a = deg*D2R, r = 101 + (deg%2)*6;
+  for (const [deg,r] of northCrownSites){
+    const a = deg*D2R;
     const x = Math.sin(a)*r, z = Math.cos(a)*r, h = 34 + (deg%3)*5;
     for (let k = 0; k < 4; k++){
       const b = k*PI/2;
