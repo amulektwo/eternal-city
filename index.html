@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5398a14d0f0851fc6bb4895ee349ad7cd7e79894834d42497a8f506824f81b44';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ffa94cf36541bad2a319bc578ddaabc8a351043c769ad3358246e6cd030dbd1c';
 
 try {
 
@@ -6201,7 +6201,72 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     knot.translate(0, TRUNK_H - .4, 0);
     trunkParts.push(knot);
   }
-  const trunkM = new THREE.Mesh(mergeGeometries(trunkParts), MAT.white);
+  // 6B · Bark follows the tube's length and wraps seamlessly around its
+  // circumference. Bake the fine grain once, separate from city marble.
+  const barkGrain = canvasTex(512, (g,w,h)=>{
+    const rand = mulberry32(61228);
+    g.fillStyle='#fff9e9'; g.fillRect(0,0,w,h);
+    for(let i=0;i<180;i++){
+      const y=rand()*h, phase=rand()*TAU, frequency=1+rand()*3;
+      const width=i%19===0?4+rand()*3:.45+rand()*1.65;
+      const color=i%19===0?'#c99c46':i%3?'#d4bd91':'#fffef6';
+      for(const offset of [-h,0,h]){
+        const trace=(dy,stroke,weight,opacity)=>{
+          g.beginPath();
+          for(let j=0;j<=128;j++){
+            const x=j/128, drift=TAU*(x+y/h);
+            const wave=10*Math.sin(drift)+5*Math.sin(drift*2.0+3*x)
+              + 3*Math.sin(x*frequency*TAU+phase)+.6*Math.sin(62*x+phase);
+            g.lineTo(x*w,y+offset+wave+dy);
+          }
+          g.strokeStyle=stroke; g.lineWidth=weight; g.globalAlpha=opacity; g.stroke();
+        };
+        trace(0,color,width,width>4?.86:.43);
+        if(width>4) trace(-width*.32,'#fff8c9',width*.24,.94);
+      }
+    }
+    g.globalAlpha=1;
+  },1024);
+  barkGrain.wrapT=THREE.RepeatWrapping;
+  const barkMat = new THREE.MeshStandardMaterial({
+    map:barkGrain, bumpMap:barkGrain, bumpScale:.016, color:0xfffbef,
+    roughness:.47, metalness:.10, envMapIntensity:.49
+  });
+  const sapTime={value:0};
+  tickers.push(t=>{sapTime.value=t;});
+  barkMat.onBeforeCompile = sh=>{
+    sh.uniforms.uSapTime=sapTime;
+    sh.vertexShader='varying float vBarkHeight;\n'+sh.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n vBarkHeight = position.y;');
+    sh.fragmentShader='uniform float uSapTime; varying float vBarkHeight;\n'+sh.fragmentShader.replace(
+      '#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      float vein=smoothstep(.18,.48,diffuseColor.r-diffuseColor.b);
+      float flow=.5+.5*cos(vBarkHeight*1.6-uSapTime*.66);
+      totalEmissiveRadiance += vec3(1.,.89,.60)*(.055+.23*vein*flow);
+    `);
+  };
+  // Use the existing strand cross sections to flare the base and narrow
+  // the tips. The centerlines, hit radius and mesh counts stay fixed.
+  function profileWood(tube,foot,tip){
+    const {position,normal,uv}=tube.attributes;
+    const v=new THREE.Vector3(), n=new THREE.Vector3();
+    for(let i=0;i<position.count;i++){
+      const u=uv.getX(i), phi=uv.getY(i)*TAU;
+      const radius=tip+(foot-tip)*Math.pow(1-u,1.45);
+      const fluting=.065*Math.sin(3*phi+7*u)+.035*Math.cos(4*phi-12*u);
+      v.fromBufferAttribute(position,i).addScaledVector(n.fromBufferAttribute(normal,i),
+        tube.parameters.radius*(radius*(1+fluting)-1));
+      position.setXYZ(i,v.x,v.y,v.z);
+    }
+    return tube;
+  }
+  trunkParts.forEach((g,i)=>{
+    if (g.isTubeGeometry || g.type==='TubeGeometry'){
+      if(i<10) profileWood(g,1.39,.87);
+      else if(i>=18) profileWood(g,1.3,.25);
+    }
+  });
+  const trunkM = new THREE.Mesh(mergeGeometries(trunkParts), barkMat);
   trunkM.castShadow = SHADOWS;
   const goldM = new THREE.Mesh(mergeGeometries(goldParts), MAT.gold);
   heroTree.add(trunkM, goldM);
@@ -6325,7 +6390,8 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         new THREE.Vector3(Math.sin(a)*(reach*.7), y0 + .8, Math.cos(a)*(reach*.7)),
         new THREE.Vector3(Math.sin(a)*reach, y0 + 1.15, Math.cos(a)*reach),
       ]), 10, .14, 5));
-    const boughM = new THREE.Mesh(mergeGeometries(boughParts), MAT.white);
+    boughParts.forEach(g=>profileWood(g,1.35,.19));
+    const boughM = new THREE.Mesh(mergeGeometries(boughParts), barkMat);
     boughM.castShadow = SHADOWS;
     heroTree.add(boughM);
   }
@@ -6504,7 +6570,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       }
       rootParts.push(root);
     }
-    const rootM = new THREE.Mesh(mergeGeometries(rootParts), MAT.white);
+    const rootM = new THREE.Mesh(mergeGeometries(rootParts), barkMat);
     rootM.castShadow = SHADOWS;
     heroTree.add(rootM);
     /* the bed gives the water its depth; the crystal reads against it */
