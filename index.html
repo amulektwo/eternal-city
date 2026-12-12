@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'3f107e837c2d793c14040f4413991f64f730ed80cfb0de62f1d0514cee03b613';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'200741cb686c9b97f4aaed076bdbf0f70db14098a5622defa785868c9ea4e049';
 
 try {
 
@@ -12111,18 +12111,18 @@ laceGold.onBeforeCompile = softenPaving;
     scene.add(gvM);
 
     const gates12 = [
-      { k:0,  name:'Reuben (South Causeway)',     pos:[0, 5.2, 134],      look:[0, 14, 0],     focus:'Grand Arcade, Triumphal Archways, Street of Gold & Tree axis' },
-      { k:1,  name:'Simeon (SSW Highway)',        pos:[76, 3.2, 132],     look:[24, 16, 42],   focus:'Celestial Highway golden balustrades & Palace balconies' },
-      { k:2,  name:'Levi (WSW Overlook)',         pos:[146, 3.6, 84],     look:[56, 15, 22],   focus:'Library district facades, sapphire domes & Sanctuary towers' },
-      { k:3,  name:'Judah (East Sanctuary Axis)', pos:[136, 9.8, 0],      look:[62, 14, -6],   focus:'Great Sanctuary twin spires, rampart filigree & skyline depth' },
-      { k:4,  name:'Issachar (ENE Rampart)',      pos:[104, 10.6, -60],   look:[38, 18, -28],  focus:'Cathedral spires with gilded ribs & sapphire-pearl domes' },
-      { k:5,  name:'Zebulun (NNE Crown)',         pos:[66, 11.2, -114],   look:[0, 26, -72],   focus:'North Crown mega-spires & Grand Throne Hall lantern corona' },
-      { k:6,  name:'Joseph (North Throne Axis)',  pos:[0, 22.0, -142],    look:[0, 20, -72],   focus:'Sovereign Throne Dome lantern corona & flanking mega-spires' },
-      { k:7,  name:'Benjamin (NNW Rampart)',      pos:[-62, 10.6, -108],  look:[-18, 20, -52], focus:'Palace/Light skyline silhouettes & atmospheric horizon veil' },
-      { k:8,  name:'Dan (WNW Waterfall Overlook)',pos:[-126, 2.6, -72],   look:[-68, 14, -36], focus:'Waterfall Terrace golden balustrades & outer-ring domes' },
-      { k:9,  name:'Naphtali (West Gate 9)',      pos:[-136, 3.2, 0],     look:[-52, 12, 8],   focus:'Gate 9 library clearance, Fountain Court & cathedral spires' },
-      { k:10, name:'Gad (WSW Rampart Vista)',     pos:[-104, 10.6, 60],   look:[-36, 15, 18],  focus:'Fountain Court rainbow, district roofs & distant Sister Cities' },
-      { k:11, name:'Asher (SSE Skyline Wing)',    pos:[-72, 34.0, 126],   look:[0, 16, 0],     focus:'High aerial skyline panorama — all 4 families, domes & spires' }
+      { k:0, name:TRIBES[0]+' (South Causeway)',     pos:[0, 5.2, 134],      look:[0, 14, 0],     focus:'Grand Arcade, Triumphal Archways, Street of Gold & Tree axis' },
+      { k:1, name:TRIBES[1]+' (Southeast Highway)',        pos:[76, 3.2, 132],     look:[24, 16, 42],   focus:'Celestial Highway golden balustrades & Palace balconies' },
+      { k:2, name:TRIBES[2]+' (Southeast Overlook)',         pos:[146, 3.6, 84],     look:[56, 15, 22],   focus:'Library district facades, sapphire domes & Sanctuary towers' },
+      { k:3, name:TRIBES[3]+' (East Sanctuary Axis)', pos:[136, 9.8, 0],      look:[62, 14, -6],   focus:'Great Sanctuary twin spires, rampart filigree & skyline depth' },
+      { k:4, name:TRIBES[4]+' (Northeast Rampart)',      pos:[104, 10.6, -60],   look:[38, 18, -28],  focus:'Cathedral spires with gilded ribs & sapphire-pearl domes' },
+      { k:5, name:TRIBES[5]+' (Northeast Crown)',         pos:[66, 11.2, -114],   look:[0, 26, -72],   focus:'North Crown mega-spires & Grand Throne Hall lantern corona' },
+      { k:6, name:TRIBES[6]+' (North Throne Axis)',  pos:[0, 22.0, -142],    look:[0, 20, -72],   focus:'Sovereign Throne Dome lantern corona & flanking mega-spires' },
+      { k:7, name:TRIBES[7]+' (Northwest Rampart)',      pos:[-62, 10.6, -108],  look:[-18, 20, -52], focus:'Palace/Light skyline silhouettes & atmospheric horizon veil' },
+      { k:8, name:TRIBES[8]+' (Northwest Waterfall Overlook)',pos:[-126, 2.6, -72],   look:[-68, 14, -36], focus:'Waterfall Terrace golden balustrades & outer-ring domes' },
+      { k:9, name:TRIBES[9]+' (West Gate)',      pos:[-136, 3.2, 0],     look:[-52, 12, 8],   focus:'Gate 9 library clearance, Fountain Court & cathedral spires' },
+      { k:10, name:TRIBES[10]+' (Southwest Rampart)',     pos:[-104, 10.6, 60],   look:[-36, 15, 18],  focus:'Fountain Court rainbow, district roofs & distant Sister Cities' },
+      { k:11, name:TRIBES[11]+' (Southwest Skyline)',    pos:[-72, 34.0, 126],   look:[0, 16, 0],     focus:'High aerial skyline panorama — all 4 families, domes & spires' }
     ];
     window.__PHASE10_VISTAS__ = gates12;
     window.__PHASE10__ = {
@@ -15720,7 +15720,7 @@ scene.traverse(o => { if (o.userData.extOnly) HALL.cull.push(o); });
 for (const m of seaMeshes) HALL.cull.push(m);
 for (const c of cloudSprites) HALL.cull.push(c);
 
-/* Sanctuary west portal. Keep the full scene for reflections and outside
+/* Sanctuary west portal. Keep the full scene for reflections and mirror
    cameras. For the main pass only, omit runs of triangles hidden behind
    masonry. Share vertex buffers and preserve original triangle order. */
 const portalBatches = [], districtRows=[];
@@ -15749,10 +15749,17 @@ function selectDistrictRows(pos){
     subset.needsUpdate=true;
   }
 }
-function preparePortal(){
+// Prepare only the dense static trim for exterior views. Its cached
+// runs are shared with interiors. Never precompute moving or skinned heroes.
+const skylineBatches=[];
+function preparePortal(outside=false){
+  const trimReady=skylineBatches.length>0;
   scene.updateMatrixWorld(true);
   const v = new THREE.Vector3();
   scene.traverse(o=>{
+    const trim=o.name.startsWith('LACE.') || o.name.startsWith('P.gold');
+    if(outside && !trim) return;
+    if(!outside && trim && trimReady) return;
     if(o.isInstancedMesh && !o.instanceColor && (o.userData.staticRow || o.name.startsWith('RAMPART.'))) prepareDistrictRow(o);
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.material.isShaderMaterial ||
         Array.isArray(o.material) || !o.frustumCulled) return;
@@ -15791,7 +15798,9 @@ function preparePortal(){
       }
       runs.push({i,end,min:box.min,max:box.max});
     }
-    portalBatches.push({o,g,cut,data,planes,runs,matrix:o.matrixWorld.clone()});
+    const batch={o,g,cut,data,planes,runs,matrix:o.matrixWorld.clone()};
+    portalBatches.push(batch);
+    if(trim) skylineBatches.push(batch);
   });
 }
 const portalEye=new THREE.Vector3(Infinity,0,0);
@@ -15883,22 +15892,25 @@ function districtHidden(min,max){
 }
 let portalWasDistrict=false;
 let portalSkippedWestDoor=false;
-function renderPortal(skipWestDoor=false,district=false){
-  if (!portalBatches.length) preparePortal();
+let interiorReady=false, wasExterior=false;
+function renderPortal(skipWestDoor=false,district=false,outside=false){
+  if(outside && !skylineBatches.length) preparePortal(true);
+  if(!outside && !interiorReady){ preparePortal(); interiorReady=true; }
+  const batches=outside ? skylineBatches : portalBatches;
   const pos=camera.position;
   // Limit projected error at the opening even when close to a jamb.
   const tolerance=district ? .12 : skipWestDoor ? .50 : .30*(pos.x-42)/(pos.x-42+Math.max(10.5,Math.abs(pos.z+6)+3.4,pos.y));
-  if(portalWasDistrict!==district || portalSkippedWestDoor!==skipWestDoor || portalEye.distanceToSquared(pos)>tolerance*tolerance ||
+  if(wasExterior!==outside || portalWasDistrict!==district || portalSkippedWestDoor!==skipWestDoor || portalEye.distanceToSquared(pos)>tolerance*tolerance ||
      portalRotation.angleTo(camera.quaternion)>.039 ||
      !portalProjection.equals(camera.projectionMatrix)){
-    portalSkippedWestDoor=skipWestDoor; portalWasDistrict=district;
+    wasExterior=outside; portalSkippedWestDoor=skipWestDoor; portalWasDistrict=district;
     camera.updateMatrixWorld();
     portalProjection.copy(camera.projectionMatrix);
     portalRotation.copy(camera.quaternion);
     portalView.setFromProjectionMatrix(portalVP.multiplyMatrices(portalProjection,camera.matrixWorldInverse));
     portalEye.copy(pos);
     if(district){ districtWalls(pos); selectDistrictRows(pos); }
-    for(const {o,g,cut,data,planes,runs} of portalBatches){
+    for(const {o,g,cut,data,planes,runs} of batches){
       let k=0;
       for(const {i,end,min,max} of runs){
         if((!skipWestDoor && !throughDoor(min,max,pos.x,pos.y,pos.z)) || !portalInView(min,max,pos) || (district && districtHidden(min,max))) continue;
@@ -15915,14 +15927,14 @@ function renderPortal(skipWestDoor=false,district=false){
       cut.index.needsUpdate=true;
     }
   }
-  for(const {o,g,cut,matrix} of portalBatches)
+  for(const {o,g,cut,matrix} of batches)
     if(o.geometry===g && matrix.equals(o.matrixWorld)) o.geometry=cut;
   if(district) for(const row of districtRows){
     row.o.instanceMatrix=row.subset; row.o.count=row.k;
   }
   try { composer.render(); }
   finally {
-    for(const {o,g,cut} of portalBatches) if(o.geometry===cut) o.geometry=g;
+    for(const {o,g,cut} of batches) if(o.geometry===cut) o.geometry=g;
     if(district) for(const row of districtRows){
       row.o.instanceMatrix=row.full; row.o.count=row.n;
     }
@@ -16115,7 +16127,7 @@ function animate(){
     renderPortal();
   else if(inDistrictRoom(eye)) renderPortal(true,true);
   else if(HALL.inside) renderPortal(true); // no doorway clip inside the rotunda
-  else composer.render();
+  else renderPortal(true,false,true);
 }
 
 addEventListener('resize', ()=>{

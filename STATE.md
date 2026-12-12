@@ -1441,3 +1441,7 @@ Integrated the ten district stages from 16dc3bb over 50160ce. The original Palac
 District interior rendering reuses static face and frustum filtering without the Sanctuary door test. Conservative planes from nearby opaque side and rear walls reject fully hidden bounds. Immutable architectural instance rows use a compacted selection for the district pass only. Original geometry and transforms remain available for other passes and picking. At one metre inside each entrance, 60 outward views peaked at 330,935 triangles. Matched inward views peaked at 64,592. The 60 facade views peaked at 410,941. Counts are sampled on Apple M4 Metal.
 
 Release checks on Apple M4 Metal passed. Standard desktop and simulated touch minimum sampled medians were 60.0 and 59.9 FPS. Exterior peaks were 680,950 and 660,676 triangles. All 3,780 door probes, ramparts, Gate 9, south bridge crossings and Scroll 144 passed. Physical iPad performance remains unmeasured.
+
+## 2026-12-12 · Phase X · Local skyline review
+
+Reviewed f0c7a24 against 937faa0. Eleven of twelve gate views exceeded 700k triangles. Reused static frustum and backface filtering for LACE and P.gold batches on the main exterior pass. Gate-view peak fell from 719,758 to 633,540 triangles. Camera labels now use TRIBES. All 180 district samples passed, with an interior peak of 340,819. M4 Chrome desktop and simulated touch minimum sampled medians were both 60 FPS. Reader 144, 3,780 doorway probes, gates, wall and bridge checks passed. Physical iPad and temporal shimmer at every viewing angle remain unverified.
