@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e0cb51ba6b002f50bf3fe012157a0877d60c507dff9aede6b31d2daedaf49ffc';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'35244f552024dece15e07684889b64e387e83abd8f0b44f17b49f1a1654e1915';
 
 try {
 
@@ -8159,20 +8159,49 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         g.lineTo(cx2 + Math.cos(a)*(R+184), cy2 + Math.sin(a)*(R+184)*.62);
         g.stroke();
       }
-      /* twin side medallions on the nave axis */
+      /* Phase 8G: Cosmatesque inner golden compass rosette & processional nave runners */
+      g.strokeStyle = gold + '.95)'; g.lineWidth = 8;
+      for (let k = 0; k < 12; k++){
+        const a = k / 12 * TAU;
+        g.beginPath();
+        g.moveTo(cx2 + Math.cos(a) * R * .12, cy2 + Math.sin(a) * R * .12);
+        g.lineTo(cx2 + Math.cos(a) * R * .48, cy2 + Math.sin(a) * R * .48);
+        g.stroke();
+      }
+      g.fillStyle = gold + '.88)';
+      g.beginPath(); g.arc(cx2, cy2, R * .11, 0, TAU); g.fill();
+      /* double-gold processional runner bands linking medallions along the nave axis */
+      for (const ry of [cy2 - 92, cy2 + 92]){
+        g.strokeStyle = gold + '.86)'; g.lineWidth = 5;
+        g.beginPath(); g.moveTo(w*.26, ry); g.lineTo(cx2 - R - 38, ry); g.stroke();
+        g.beginPath(); g.moveTo(cx2 + R + 38, ry); g.lineTo(w*.74, ry); g.stroke();
+      }
+      /* diamond guilloche fretwork along the north & south border bands */
+      g.strokeStyle = gold + '.82)'; g.lineWidth = 4;
+      for (let gx = 150; gx <= w - 150; gx += 64){
+        for (const gy of [88*2.4, h - 88*2.4]){
+          g.save(); g.translate(gx, gy); g.rotate(PI/4);
+          g.strokeRect(-10, -10, 20, 20); g.restore();
+        }
+      }
+      /* twin side medallions on the nave axis with 8-point golden star hearts */
       for (const mx of [w*.17, w*.83]){
-        g.strokeStyle = dark + '.8)'; g.lineWidth = 16;
+        g.strokeStyle = dark + '.82)'; g.lineWidth = 18;
         g.beginPath(); g.arc(mx, cy2, 184, 0, TAU); g.stroke();
-        g.strokeStyle = gold + '.9)'; g.lineWidth = 6;
+        g.strokeStyle = gold + '.94)'; g.lineWidth = 7;
         g.beginPath(); g.arc(mx, cy2, 156, 0, TAU); g.stroke();
-        g.save(); g.translate(mx, cy2); g.rotate(PI/4);
-        g.strokeStyle = dark + '.75)'; g.lineWidth = 12;
-        g.strokeRect(-104, -104, 208, 208); g.restore();
+        g.beginPath(); g.arc(mx, cy2, 206, 0, TAU); g.stroke();
+        for (const rot of [0, PI/4]){
+          g.save(); g.translate(mx, cy2); g.rotate(rot);
+          g.strokeStyle = rot === 0 ? (gold + '.88)') : (dark + '.78)');
+          g.lineWidth = rot === 0 ? 7 : 12;
+          g.strokeRect(-104, -104, 208, 208); g.restore();
+        }
       }
     }, 2048);
     inlayTex.anisotropy = 16;
     const inlayMat = new THREE.MeshStandardMaterial({
-      map: inlayTex, transparent: true, roughness: .34, metalness: .05,
+      map: inlayTex, transparent: true, roughness: .26, metalness: .14, envMapIntensity: .65,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const inlay = new THREE.Mesh(new THREE.PlaneGeometry(40, 15.5).rotateX(-PI/2), inlayMat);
     inlay.position.set(63, .415, CZ);
@@ -8988,28 +9017,48 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
        the seats — value on the pale floor. Transparent canvas ring,
        +1 draw, clear of the carpet's run and every S-1 work. */
     {
-      const ringTex = canvasTex(1024, (g,w,h)=>{
-        g.clearRect(0,0,w,h);
-        const cx2 = w/2, cy2 = h/2, dark = 'rgba(43,34,28,', gold = 'rgba(158,120,42,';
-        const rMid = w*.395;
-        g.strokeStyle = dark + '.8)'; g.lineWidth = w*.032;
+      /* Phase 8G: 2048x2048 Masterwork Cosmatesque rotunda floor ring & 24-seat golden star inlays */
+      const ringTex = canvasTex(2048, (g, w, h) => {
+        g.clearRect(0, 0, w, h);
+        const cx2 = w/2, cy2 = h/2;
+        const dark = 'rgba(44,34,26,', warm = 'rgba(104,84,56,', gold = 'rgba(186,142,48,';
+        const rMid = w*.395, rIn = w*.338, rOut = w*.452;
+        /* primary bronze-marble inlaid band */
+        g.strokeStyle = dark + '.82)'; g.lineWidth = w*.034;
         g.beginPath(); g.arc(cx2, cy2, rMid, 0, TAU); g.stroke();
-        g.strokeStyle = gold + '.9)'; g.lineWidth = 3;
-        for (const rr2 of [rMid - w*.024, rMid + w*.024]){
-          g.beginPath(); g.arc(cx2, cy2, rr2, 0, TAU); g.stroke(); }
-        /* greek-key beats around the band */
-        g.strokeStyle = gold + '.85)'; g.lineWidth = 4;
+        /* inner & outer burnished gold framing rings */
+        g.strokeStyle = gold + '.95)'; g.lineWidth = 6;
+        for (const rr2 of [rMid - w*.025, rMid + w*.025, rIn, rOut]){
+          g.beginPath(); g.arc(cx2, cy2, rr2, 0, TAU); g.stroke();
+        }
+        /* delicate secondary marble band inside the elder-seat perimeter */
+        g.strokeStyle = warm + '.42)'; g.lineWidth = w*.012;
+        g.beginPath(); g.arc(cx2, cy2, rIn + w*.012, 0, TAU); g.stroke();
+        /* 24 geometric star-lozenge medallions & radial golden hairlines */
         for (let k = 0; k < 24; k++){
-          const a = k/24*TAU;
+          const a = k / 24 * TAU;
+          g.strokeStyle = gold + '.78)'; g.lineWidth = 4;
+          g.beginPath();
+          g.moveTo(cx2 + Math.cos(a)*rIn, cy2 + Math.sin(a)*rIn);
+          g.lineTo(cx2 + Math.cos(a)*(rMid - w*.026), cy2 + Math.sin(a)*(rMid - w*.026));
+          g.stroke();
+          g.beginPath();
+          g.moveTo(cx2 + Math.cos(a)*(rMid + w*.026), cy2 + Math.sin(a)*(rMid + w*.026));
+          g.lineTo(cx2 + Math.cos(a)*rOut, cy2 + Math.sin(a)*rOut);
+          g.stroke();
+          /* twin rotated squares (8-point star) on the main ring */
           g.save(); g.translate(cx2 + Math.cos(a)*rMid, cy2 + Math.sin(a)*rMid);
           g.rotate(a + PI/2);
+          g.strokeStyle = gold + '.94)'; g.lineWidth = 5;
           g.strokeRect(-w*.010, -w*.010, w*.020, w*.020);
+          g.rotate(PI/4);
+          g.strokeRect(-w*.009, -w*.009, w*.018, w*.018);
           g.restore();
         }
-      }, 1024);
-      ringTex.anisotropy = 8;
+      }, 2048);
+      ringTex.anisotropy = 16;
       const ringMat = new THREE.MeshStandardMaterial({
-        map: ringTex, transparent: true, roughness: .34, metalness: .05,
+        map: ringTex, transparent: true, roughness: .26, metalness: .16, envMapIntensity: .68,
         polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       const ring = new THREE.Mesh(new THREE.PlaneGeometry(25.4, 25.4).rotateX(-PI/2), ringMat);
       ring.position.set(CX, .062, CZ);
