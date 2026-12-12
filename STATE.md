@@ -1461,3 +1461,9 @@ Compared 33ebe4e, Leon’s 67e7b4f and the integrated design at eight matched Ga
 M4 Chrome Metal minimum sampled medians 59.9 fps desktop and 59.9 touch emulation, 16 standard views each. No physical iPad measurement. Both passed the Scroll 144 hash, 12 lit fruits, zero Tree red pixels and zero console or page errors. All 3,780 door probes and the rampart and gate checks passed. 180 district views, 340,287 highest interior sample. No production changes.
 
 All eleven highway centerlines passed, with 647,821 triangles at the busiest gate. Five additional Gate 7 touch approach samples measured 57.1–60 fps. Witness b34dad945ceebcc5c96874327fbe92787c1a28ad29df711aa271ec327e591fa5.
+
+## 2026-12-12 · Phase XIII · Celestial Voyages · local review
+
+Based on e87260c. Five new routes (waters, kingdoms, walking, hidden, ascent) in the existing menu, with 16 paired position and gaze tracks, chapter fades, pause, resume, restart, speed, replay and return. Preserved seven prior entries. Free sea walking uses the existing stick or WASD and drag controls, with six fading rings and a separate camera position. Five fish palettes with articulated fins and tails, projected through the opaque sea surface. Up to 42 nearby fish at high quality. Added gold ribs, lancet windows and galleries to two outer crossings. No new canon or data.
+
+M4 Metal, desktop and simulated touch. Standard 16-view tests returned minimum medians of 60 fps, 12 fruit, no red in the Tree scan, no shadow casting or console errors, and the original Scroll 144 digest. All 3,780 doorway probes and the wall, landing and reader checks passed. Final desktop sweep sampled 511 route positions, peak 641,026 triangles, chapter FPS samples about 54–60. Replay, walking transfer, return and Scout pause/resume checked. No physical iPad test. Outer cities remain scenic. No deployment. Witness f0ad07bfd1003a1b5c0b50fbee1211bdc811935054144c41f59f66871ec64fc2.

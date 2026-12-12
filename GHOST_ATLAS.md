@@ -285,3 +285,7 @@ Supersedes the cloud sea and ring of twelve island models for this branch. The o
 ### 2026-12-12 · Phase XII · Celestial bridges (local)
 
 Eleven highway routes, k=1..11. Paired spire piers at r175, lateral ±3, retain the 0.8 m collision circles. Refined bases and crowns use the existing KOLOB batches. Three solid marble vaults per route span r132–175 on four supports, replacing the thin central ribs. Consider this volume occupied from the deck to the sea. The existing octagonal pad at r180 has reinforced edges. KOLOB.inlays covers the walking strip from r130.45 to 174.25. No change to deck elevation, gate 0 causeway, walking limits, sea level, destinations or canon.
+
+### 2026-12-12 · Phase XIII · Celestial Voyages (local)
+
+Five additional camera routes in voyages. Water-level crossings use the middle vault at r153.5 of spokes 7 and 8, eye above y=−12. Walking Upon the Waters and free exploration use the open sea outside the pads. Free movement is camera-only at y=−10.32, r190–440. Return restores the city position. No new physical platforms. Marine schools use a single depth-tested instanced draw with refraction approximated at the water line. The two scenic crossings at bearings 3.02 and 0.72 have gilded lantern galleries. Their domes and towers are 3D scenery and the mountainous cities at r900 remain panoramic. No visitor access to the outer buildings. The flight path does not reach the panorama cylinder.
