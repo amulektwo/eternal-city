@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'35244f552024dece15e07684889b64e387e83abd8f0b44f17b49f1a1654e1915';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c4245a1372ff1cc8cff6f4f33e579c4eafa19d24971b9af9bd5b0ecb25e0e2e8';
 
 try {
 
@@ -8068,12 +8068,16 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     sacGlowMesh.userData.extOnly = true;
     scene.add(sacGlowMesh);
 
-    /* Phase 8B: Sculpted gilded base collars & corner plinth trims on Sanctuary nave columns
-       (bay-split into tight bounding spheres at x>=50 so reverse west-doorway view culls them to 0 tris) */
-    for (const [bName, xMin, xMax] of [['SANC_COLBASE_W', 49, 60], ['SANC_COLBASE_E', 60, 82]]){
+    /* Phase 8B + 8H: Sculpted gilded base collars & corner plinth trims on Sanctuary nave columns
+       (quadrant-split at x>=50 & z<CZ/z>CZ so every bounding sphere stays strictly behind west-doorway reverse view) */
+    for (const [bName, xMin, xMax, zSign] of [
+      ['SANC_COLBASE_NW', 49, 60, -1], ['SANC_COLBASE_SW', 49, 60, 1],
+      ['SANC_COLBASE_NE', 60, 82, -1], ['SANC_COLBASE_SE', 60, 82, 1]
+    ]){
       const parts = [];
       for (const [cx, cz] of colPos){
         if (cx < xMin || cx >= xMax) continue;
+        if ((cz - CZ) * zSign <= 0) continue;
         const t1 = new THREE.TorusGeometry(1.18, .075, 5, 12); t1.rotateX(PI/2);
         parts.push(xf(t1, cx, .82, cz));
         const t2 = new THREE.TorusGeometry(1.26, .065, 5, 12); t2.rotateX(PI/2);
@@ -8460,11 +8464,11 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     domeM.name = 'HALL.dome';   /* F-4 Atlas */
     domeM.castShadow = SHADOWS;
     scene.add(domeM);
-    /* Phase 8C: North-hemisphere gilded dome springer corbels & wall pilasters (z < -79.8;
-       frustum-culled to 0 tris when standing on the dais looking south) */
-    {
+    /* Phase 8C + 8H: North-hemisphere gilded dome springer corbels & wall pilasters
+       split into NW & NE tight-bounding-sphere meshes so dais south-view culls them cleanly */
+    for (const [vName, degs] of [['HALL_CRAFT_NORTH.vaultPilastersNW', [125, 145, 165]], ['HALL_CRAFT_NORTH.vaultPilastersNE', [195, 215, 235]]]){
       const nv = [];
-      for (const deg of [125, 145, 165, 195, 215, 235]){
+      for (const deg of degs){
         const a = deg * D2R;
         const px = CX + Math.sin(a) * (R - .42), pz = CZ + Math.cos(a) * (R - .42);
         nv.push(xf(new THREE.BoxGeometry(.34, 13.4, .26), px, 6.9, pz, a));
@@ -8473,7 +8477,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         nv.push(xf(new THREE.BoxGeometry(.52, .28, .38), px, 10.16, pz, a));
       }
       const northVaults = new THREE.Mesh(safeMerge(nv), INT_MAT.goldAntique);
-      northVaults.name = 'HALL_CRAFT_NORTH.vaultPilasters';
+      northVaults.name = vName;
       HALL_CRAFT.add(northVaults);
     }
     P.gold.push(xf(new THREE.TorusGeometry((R+.5)*Math.sin(.30), .4, 8, 32).rotateX(PI/2),
