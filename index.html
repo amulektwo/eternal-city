@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5f429245afea328560a812794b85251d7e6d6ac96c3b3b5d50377a78916aa37f';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ec4fc7cfd8dbf0f97b21d4583f3917177c194f70a855f46970e4998dedf5606f';
 
 try {
 
@@ -1960,6 +1960,221 @@ const INT_MAT = (() => {
     marbleColumn, marbleWall, marbleVault, domeCoffered, sancVaultCoffered, pearlStone,
     goldLeaf, goldAntique, goldAntiqueDS, goldSatin
   };
+})();
+
+/* ================================================================
+   PHASE IX — THE TWELVE DISTRICTS OF HEAVEN (9A FOUNDATION)
+   Deterministic 4-family celestial architectural language across the
+   12 gate sectors, distance-tiered exterior craft (districtNearCraft,
+   <=62m, hidden in Throne Hall => 0 skyline/interior bleed), and
+   shared procedural texture atlases (honoring canvasTex(height, fn, width)).
+   Zero global city-PRNG calls.
+================================================================ */
+function p9Rng(seed){
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const districtNearCraft = []; /* { g, x, z, maxD2 } — distance-tiered exterior craft (<=62m) */
+
+const P9_FAMILIES = [
+  { id: 0, key: 'CATHEDRAL', goldKey: 'goldLeaf',    accentHex: 0x2c5bb8, archStyle: 'pointed' },
+  { id: 1, key: 'PALACE',    goldKey: 'goldAntique', accentHex: 0xdca548, archStyle: 'round'   },
+  { id: 2, key: 'LIBRARY',   goldKey: 'goldSatin',   accentHex: 0x1f8064, archStyle: 'layered' },
+  { id: 3, key: 'LIGHT',     goldKey: 'goldLeaf',    accentHex: 0x7a56be, archStyle: 'rosette' },
+];
+function p9SectorOf(x, z){
+  const a = Math.atan2(x, z);
+  return (Math.floor(a * 12 / TAU) + 12) % 12;
+}
+function p9FamilyOf(b){
+  const sec = p9SectorOf(b.x, b.z);
+  const ring = Math.hypot(b.x, b.z) < 78 ? 0 : (Math.hypot(b.x, b.z) < 95 ? 1 : 2);
+  /* coherent per gate sector with subtle ring rhythm across the city */
+  return P9_FAMILIES[(sec + ring) % 4];
+}
+function p9UvQuad(geo, qx, qy, cols=2, rows=2){
+  const uv = geo.attributes.uv;
+  const su = 1 / cols, sv = 1 / rows;
+  for (let i = 0; i < uv.count; i++){
+    uv.setXY(i, uv.getX(i) * su + qx * su, uv.getY(i) * sv + qy * sv);
+  }
+  return geo;
+}
+
+const P9_MAT = (() => {
+  const r9 = p9Rng(20260901);
+
+  /* 1. Shared 2x2 Cosmatesque Interior Floor Atlas (1024x1024) for all 60 district rooms */
+  const floorAtlasTex = canvasTex(1024, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const Q = w / 2;
+    const drawBase = (ox, oy) => {
+      g.strokeStyle = 'rgba(178,136,52,0.88)'; g.lineWidth = 6;
+      g.strokeRect(ox + 18, oy + 18, Q - 36, Q - 36);
+      g.strokeStyle = 'rgba(84,68,50,0.68)'; g.lineWidth = 10;
+      g.strokeRect(ox + 34, oy + 34, Q - 68, Q - 68);
+      g.strokeStyle = 'rgba(204,162,64,0.82)'; g.lineWidth = 3;
+      g.strokeRect(ox + 48, oy + 48, Q - 96, Q - 96);
+    };
+    /* Q(0,0) Chapel: warm pearl & bronze radial medallion with 8-point star */
+    drawBase(0, 0);
+    {
+      const cx = Q * .5, cy = Q * .5, R = Q * .29;
+      g.strokeStyle = 'rgba(72,56,42,0.75)'; g.lineWidth = 12;
+      g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+      g.strokeStyle = 'rgba(196,152,58,0.92)'; g.lineWidth = 4;
+      g.beginPath(); g.arc(cx, cy, R - 14, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(cx, cy, R + 14, 0, TAU); g.stroke();
+      for (const rot of [0, PI/4]){
+        g.save(); g.translate(cx, cy); g.rotate(rot);
+        g.strokeStyle = rot === 0 ? 'rgba(192,148,54,0.88)' : 'rgba(72,56,42,0.72)';
+        g.lineWidth = 7; g.strokeRect(-R*.56, -R*.56, R*1.12, R*1.12); g.restore();
+      }
+    }
+    /* Q(1,0) Hall of Lamps: processional twin gold runners & diamond marble tiles */
+    drawBase(Q, 0);
+    {
+      const ox = Q, cx = ox + Q * .5;
+      g.strokeStyle = 'rgba(186,144,54,0.84)'; g.lineWidth = 5;
+      for (const dx of [-72, -56, 56, 72]){
+        g.beginPath(); g.moveTo(cx + dx, 48); g.lineTo(cx + dx, Q - 48); g.stroke();
+      }
+      for (let y = 96; y <= Q - 96; y += 64){
+        g.save(); g.translate(cx, y); g.rotate(PI/4);
+        g.strokeStyle = 'rgba(84,68,50,0.68)'; g.lineWidth = 6;
+        g.strokeRect(-18, -18, 36, 36);
+        g.strokeStyle = 'rgba(206,164,66,0.90)'; g.lineWidth = 3;
+        g.strokeRect(-10, -10, 20, 20); g.restore();
+      }
+    }
+    /* Q(0,1) Starlit Chamber: sapphire-gold 12-ray celestial compass */
+    drawBase(0, Q);
+    {
+      const cx = Q * .5, cy = Q + Q * .5, R = Q * .31;
+      g.strokeStyle = 'rgba(42,74,138,0.72)'; g.lineWidth = 14;
+      g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+      g.strokeStyle = 'rgba(204,162,64,0.92)'; g.lineWidth = 4;
+      g.beginPath(); g.arc(cx, cy, R * .62, 0, TAU); g.stroke();
+      for (let k = 0; k < 12; k++){
+        const a = k / 12 * TAU;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(a)*R*.18, cy + Math.sin(a)*R*.18);
+        g.lineTo(cx + Math.cos(a)*R*.94, cy + Math.sin(a)*R*.94); g.stroke();
+      }
+      g.fillStyle = 'rgba(216,174,74,0.86)';
+      g.beginPath(); g.arc(cx, cy, R * .16, 0, TAU); g.fill();
+    }
+    /* Q(1,1) Feast Hall / Palace: Cosmatesque geometric parquet & central rosette */
+    drawBase(Q, Q);
+    {
+      const ox = Q, oy = Q, step = 64;
+      g.strokeStyle = 'rgba(138,112,78,0.42)'; g.lineWidth = 3;
+      for (let x = 64; x < Q - 48; x += step){
+        g.beginPath(); g.moveTo(ox + x, oy + 48); g.lineTo(ox + x, oy + Q - 48); g.stroke();
+      }
+      for (let y = 64; y < Q - 48; y += step){
+        g.beginPath(); g.moveTo(ox + 48, oy + y); g.lineTo(ox + Q - 48, oy + y); g.stroke();
+      }
+      const cx = ox + Q * .5, cy = oy + Q * .5;
+      g.strokeStyle = 'rgba(196,154,58,0.92)'; g.lineWidth = 6;
+      g.beginPath(); g.arc(cx, cy, Q * .22, 0, TAU); g.stroke();
+      g.strokeStyle = 'rgba(72,56,42,0.72)'; g.lineWidth = 8;
+      g.beginPath(); g.arc(cx, cy, Q * .16, 0, TAU); g.stroke();
+    }
+  }, 1024);
+  floorAtlasTex.anisotropy = 8;
+  const floorAtlas = new THREE.MeshStandardMaterial({
+    map: floorAtlasTex, transparent: true, roughness: .28, metalness: .14, envMapIntensity: .60,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+  });
+
+  /* 2. Shared 2x2 Coffered Celestial Ceiling Atlas (1024x1024) — warm luminous soffits, never dark */
+  const ceilAtlasTex = canvasTex(1024, (g, w, h) => {
+    const Q = w / 2;
+    const drawCofferGrid = (ox, oy, bg, rec, gold, cols, rows) => {
+      g.fillStyle = bg; g.fillRect(ox, oy, Q, Q);
+      const cw = Q / cols, rh = Q / rows;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++){
+        const x = ox + c * cw, y = oy + r * rh;
+        g.strokeStyle = gold; g.lineWidth = 4; g.strokeRect(x + 8, y + 8, cw - 16, rh - 16);
+        g.fillStyle = rec; g.fillRect(x + 14, y + 14, cw - 28, rh - 28);
+        g.strokeStyle = 'rgba(222,178,76,0.84)'; g.lineWidth = 2;
+        g.strokeRect(x + 20, y + 20, cw - 40, rh - 40);
+        g.fillStyle = 'rgba(228,184,80,0.88)';
+        g.beginPath(); g.arc(x + cw*.5, y + rh*.5, Math.min(cw, rh) * .12, 0, TAU); g.fill();
+      }
+    };
+    /* Q(0,0) Cathedral ribbed coffers */
+    drawCofferGrid(0, 0, '#efe5d2', 'rgba(206,188,158,0.52)', 'rgba(192,146,54,0.88)', 3, 3);
+    /* Q(1,0) Palace rosette coffers */
+    drawCofferGrid(Q, 0, '#f1e7d6', 'rgba(212,196,168,0.48)', 'rgba(182,138,52,0.86)', 4, 4);
+    /* Q(0,1) Starlit luminous celestial vault (warm azure-ivory, never dark night) */
+    drawCofferGrid(0, Q, '#dfe6f2', 'rgba(182,198,224,0.52)', 'rgba(208,166,68,0.92)', 3, 3);
+    g.fillStyle = 'rgba(255,244,204,0.92)';
+    for (let i = 0; i < 36; i++){
+      const sx = 24 + r9() * (Q - 48), sy = Q + 24 + r9() * (Q - 48);
+      g.beginPath(); g.arc(sx, sy, 2.2 + r9() * 2.6, 0, TAU); g.fill();
+    }
+    /* Q(1,1) Library / Feast Hall geometric beam coffers */
+    drawCofferGrid(Q, Q, '#ede2ce', 'rgba(202,184,154,0.50)', 'rgba(198,154,60,0.88)', 3, 4);
+  }, 1024);
+  ceilAtlasTex.anisotropy = 8;
+  const ceilAtlas = new THREE.MeshStandardMaterial({
+    color: 0xf6eedf, map: ceilAtlasTex, roughness: .62, metalness: .06,
+    emissive: 0xeee2cc, emissiveIntensity: .46, envMapIntensity: .36
+  });
+
+  /* 3. Ornate Golden Balcony Balustrade Atlas (height=256, width=512 -> canvasTex(256, fn, 512))
+        Inspired directly by board-04-balcony-vista.png: medallion scrollwork & arched filigree */
+  const balconyRailTex = canvasTex(256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    /* top handrail & bottom sill bar */
+    g.fillStyle = '#e8b954';
+    g.fillRect(0, 0, w, 26);
+    g.fillRect(0, h - 22, w, 22);
+    g.strokeStyle = '#fff0b8'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(0, 12); g.lineTo(w, 12); g.stroke();
+    /* 4 ornate filigree medallion bays */
+    const bays = 4, bw = w / bays;
+    for (let i = 0; i < bays; i++){
+      const x0 = i * bw, cx = x0 + bw * .5, cy = h * .52;
+      /* vertical divider baluster */
+      g.fillStyle = '#d4a23c';
+      g.fillRect(x0 - 5, 22, 10, h - 42);
+      /* outer arched gothic frame */
+      g.strokeStyle = '#e6b84e'; g.lineWidth = 9;
+      g.beginPath();
+      g.moveTo(x0 + 12, h - 22); g.lineTo(x0 + 12, h * .34);
+      g.quadraticCurveTo(cx, 26, x0 + bw - 12, h * .34);
+      g.lineTo(x0 + bw - 12, h - 22); g.stroke();
+      /* central oval scrollwork medallion */
+      g.strokeStyle = '#f2c864'; g.lineWidth = 8;
+      g.beginPath(); g.ellipse(cx, cy, bw * .30, h * .28, 0, 0, TAU); g.stroke();
+      /* inner quatrefoil filigree spokes */
+      g.lineWidth = 5;
+      for (let k = 0; k < 8; k++){
+        const a = k * PI / 4;
+        g.beginPath(); g.moveTo(cx, cy);
+        g.lineTo(cx + Math.cos(a)*bw*.28, cy + Math.sin(a)*h*.26); g.stroke();
+      }
+      g.fillStyle = '#fff2c2';
+      g.beginPath(); g.arc(cx, cy, 10, 0, TAU); g.fill();
+    }
+    g.fillStyle = '#d4a23c'; g.fillRect(w - 6, 22, 6, h - 42);
+  }, 512);
+  balconyRailTex.anisotropy = 8;
+  const balconyRail = new THREE.MeshStandardMaterial({
+    map: balconyRailTex, alphaTest: .42, side: THREE.DoubleSide,
+    color: 0xffd878, emissive: 0xdca038, emissiveIntensity: .16,
+    roughness: .24, metalness: .94, envMapIntensity: 1.05
+  });
+
+  return { floorAtlasTex, ceilAtlasTex, balconyRailTex, floorAtlas, ceilAtlas, balconyRail };
 })();
 
 /* shared animated/registry lists */
@@ -14984,11 +15199,15 @@ function animate(){
   /* P-A pass 4 — the district interiors show only when the walker is near
      (≤40m horizontal); the roof hides them from every farther view, so this
      reclaims their tris from the aerial and the core. Throttled. */
-  if (frameI % 8 === 0 && districtInteriors.length){
+  if (frameI % 8 === 0 && (districtInteriors.length || districtNearCraft.length)){
     const cx = camera.position.x, cz = camera.position.z;
     for (const di of districtInteriors){
       const dx = di.x - cx, dz = di.z - cz;
       di.g.visible = dx*dx + dz*dz < 1600;
+    }
+    for (const dn of districtNearCraft){
+      const dx = dn.x - cx, dz = dn.z - cz;
+      dn.g.visible = !HALL.inside && (dx*dx + dz*dz < dn.maxD2);
     }
   }
 
