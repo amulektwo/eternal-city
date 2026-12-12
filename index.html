@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'9175a3bb60c8de883bcde5cf92ce2c1a7f8e46d205ebf23803c24e4115dc2b3a';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a546a95c7f6575637f69a61552812ed1a5dc185ae05613f4e9ef04d62dc819d4';
 
 try {
 
@@ -1482,11 +1482,36 @@ const canopyStripeTex = canvasTex(256, (g,w,h)=>{
   }
 });
 const bannerTex = canvasTex(256, (g,w,h)=>{
-  g.fillStyle = '#24427e'; g.fillRect(0,0,w,h);   /* royal blue — board-01 */
-  g.strokeStyle = '#f3d98b'; g.lineWidth = 14; g.strokeRect(10,10,w-20,h-20);
-  g.fillStyle = '#f3d98b'; g.beginPath(); g.arc(w/2,h/2,44,0,TAU); g.fill();
-  g.fillStyle = '#24427e'; g.beginPath(); g.arc(w/2,h/2,30,0,TAU); g.fill();
-  g.fillStyle = '#f3d98b'; g.beginPath(); g.arc(w/2,h/2,12,0,TAU); g.fill();
+  /* PHASE B #1 — Regal Zion heraldic tapestry: deep sapphire brocade, double
+     gilded filigree border, 12-ray solar crest & gold fringe hem (0 extra draws) */
+  const bg = g.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'#1b356b'); bg.addColorStop(.5,'#25488a'); bg.addColorStop(1,'#162c59');
+  g.fillStyle = bg; g.fillRect(0,0,w,h);
+  /* subtle woven brocade diamond lattice */
+  g.strokeStyle = 'rgba(243,217,139,.10)'; g.lineWidth = 1;
+  for (let y=-h; y<h*2; y+=18){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y+w); g.stroke();
+    g.beginPath(); g.moveTo(w,y); g.lineTo(0,y+w); g.stroke(); }
+  /* double gilded border + corner medallions */
+  g.strokeStyle = '#e8c468'; g.lineWidth = 7; g.strokeRect(7,7,w-14,h-26);
+  g.strokeStyle = '#f7e3a4'; g.lineWidth = 2; g.strokeRect(14,14,w-28,h-40);
+  for (const [cx,cy] of [[18,18],[w-18,18],[18,h-30],[w-18,h-30]]){
+    g.fillStyle = '#f3d98b'; g.beginPath(); g.arc(cx,cy,5,0,TAU); g.fill();
+  }
+  /* central 12-ray golden sunburst emblem */
+  const sx = w/2, sy = h*.46;
+  g.save(); g.translate(sx, sy);
+  for (let i=0;i<12;i++){
+    g.rotate(TAU/12);
+    g.fillStyle = i%2 ? '#e5be5c' : '#fae4a2';
+    g.beginPath(); g.moveTo(-3.5,-14); g.lineTo(0, i%2 ? -34 : -44); g.lineTo(3.5,-14); g.closePath(); g.fill();
+  }
+  g.restore();
+  g.fillStyle = '#f3d98b'; g.beginPath(); g.arc(sx,sy,17,0,TAU); g.fill();
+  g.fillStyle = '#1f3d78'; g.beginPath(); g.arc(sx,sy,11.5,0,TAU); g.fill();
+  g.fillStyle = '#fff1c2'; g.beginPath(); g.arc(sx,sy,6.5,0,TAU); g.fill();
+  /* gilded finial cross bar above & gold fringe tassels along bottom */
+  g.fillStyle = '#e8c468'; g.fillRect(0, h-16, w, 4);
+  for (let x=4; x<w; x+=8){ g.fillStyle = x%16 ? '#d9af4c' : '#f7e19c'; g.fillRect(x, h-12, 4, 12); }
 }, 128);
 
 /* LOOP 5 · PASS A — THE ROSES: jewel-toned stained glass (board 05).
@@ -3618,25 +3643,46 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     /* balusters + rails on both parapets — their OWN non-casting meshes
        (extOnly: sub-pixel through the hall door; and out of the shadow
        pass — the interior 350k law demanded it). +2 draws. */
-    const railParts = [], balGeo = new THREE.BoxGeometry(.11, .82, .11);
+    /* PHASE B #1 — Pierced Golden Filigree Balustrades & Rampart Cresting:
+       lower + upper gold rails, instanced marble balusters, and instanced
+       pierced golden circular-tracery medallions + gothic cresting finials.
+       Strictly extOnly = true (0 interior tris). */
+    const railParts = [], balGeo = new THREE.BoxGeometry(.11, .84, .11);
     const balI = new THREE.InstancedMesh(balGeo, MAT.white, keepSet.length*4);
+    const filParts = [
+      xf(new THREE.BoxGeometry(segLen*.96, .045, .045), 0, 0, 0),                      /* filigree mid-bar */
+      xf(new THREE.TorusGeometry(.30, .036, 5, 12), -segLen*.24, 0, 0),                /* left tracery ring */
+      xf(new THREE.TorusGeometry(.30, .036, 5, 12),  segLen*.24, 0, 0),                /* right tracery ring */
+      xf(new THREE.TorusGeometry(.27, .036, 5, 4),   0, 0, 0),                         /* central diamond quatrefoil */
+      xf(new THREE.ConeGeometry(.075, .36, 5), -segLen*.24, .58, 0),                   /* left gothic crest finial */
+      xf(new THREE.ConeGeometry(.095, .48, 5),  0, .64, 0),                            /* central crown finial */
+      xf(new THREE.ConeGeometry(.075, .36, 5),  segLen*.24, .58, 0),                   /* right gothic crest finial */
+    ];
+    const filGeo = mergeGeometries(filParts.map(g=> g.index ? g.toNonIndexed() : g));
+    const filigreeI = new THREE.InstancedMesh(filGeo, MAT.gold, keepSet.length*2);
     const bd = new THREE.Object3D();
-    let bi = 0;
+    let bi = 0, fi = 0;
     for (const a of keepSet){
       const sx2 = Math.sin(a), cz2 = Math.cos(a);
       for (const s2 of [-1, 1]){
         const rr2 = WALL_R + s2*1.18;
-        railParts.push(xf(new THREE.BoxGeometry(segLen, .09, .09), sx2*rr2, 9.42, cz2*rr2, a + PI/2));
+        railParts.push(xf(new THREE.BoxGeometry(segLen, .10, .11), sx2*rr2, 9.42, cz2*rr2, a + PI/2));
+        railParts.push(xf(new THREE.BoxGeometry(segLen, .07, .10), sx2*rr2, 8.56, cz2*rr2, a + PI/2));
+        bd.position.set(sx2*rr2, 8.98, cz2*rr2);
+        bd.rotation.set(0, a + PI/2, 0); bd.updateMatrix();
+        filigreeI.setMatrixAt(fi++, bd.matrix);
         for (const off of [-segLen/3.6, segLen/3.6]){
-          bd.position.set(sx2*rr2 + Math.cos(a)*off, 8.95, cz2*rr2 - Math.sin(a)*off);
+          bd.position.set(sx2*rr2 + Math.cos(a)*off, 8.98, cz2*rr2 - Math.sin(a)*off);
           bd.rotation.set(0, a, 0); bd.updateMatrix();
           balI.setMatrixAt(bi++, bd.matrix);
         }
       }
     }
-    balI.count = bi;
+    balI.count = bi; filigreeI.count = fi;
     balI.frustumCulled = false; balI.userData.extOnly = true;
-    scene.add(balI);
+    filigreeI.frustumCulled = false; filigreeI.userData.extOnly = true;
+    filigreeI.name = 'RAMPART.filigree';
+    scene.add(balI, filigreeI);
     const railMesh = new THREE.Mesh(
       mergeGeometries(railParts.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
     railMesh.frustumCulled = false; railMesh.userData.extOnly = true;
@@ -4374,6 +4420,26 @@ function addBuilding(x,z,ry,big,enter){
     arch.rotateZ(.587);                    /* center the arc's crown at +Y */
     arch.rotateY(PI/2);                    /* arc plane Y–Z: spans the walk */
     P.gold.push(xf(arch, sx, 2.48, z + 3));
+    /* PHASE B #1 — gilded arcade spandrel filigree rosettes & entablature cresting */
+    for (const dz of [1.05, 4.95])
+      P.gold.push(xf(new THREE.TorusGeometry(.30, .045, 5, 10).rotateY(PI/2), sx, 5.56, z + dz));
+    for (const dz of [0, 2.0, 4.0])
+      P.gold.push(xf(new THREE.ConeGeometry(.11, .52, 5), sx, 6.70, z + dz));
+  }
+  /* PHASE B #1 — Twin Triumphal Sunburst Archways crowning both ends of the Street of Gold (z=40 & z=82) */
+  for (const az of [40, 82]){
+    P.gold.push(xf(new THREE.TorusGeometry(6.5, .17, 7, 26, PI), 0, 6.25, az, 0, 1, .52, 1));
+    P.gold.push(xf(new THREE.TorusGeometry(5.95, .09, 6, 24, PI), 0, 6.25, az, 0, 1, .50, 1));
+    /* radiant sunburst crown at the apex (y=9.65) */
+    P.gold.push(xf(new THREE.CylinderGeometry(.62, .62, .18, 14).rotateX(PI/2), 0, 9.68, az));
+    P.gold.push(xf(new THREE.TorusGeometry(.72, .065, 6, 16), 0, 9.68, az));
+    for (let r = 0; r < 11; r++){
+      const ang = -PI*.46 + (r / 10) * PI*.92;
+      const len = r % 2 === 0 ? 1.55 : 1.05;
+      const ray = new THREE.ConeGeometry(.075, len, 4);
+      ray.translate(0, .68 + len*.5, 0);
+      P.gold.push(xf(ray, 0, 9.68, az, 0, 1, 1, 1, 0, ang));
+    }
   }
 
   /* ===== THE LAMPLIT STREET (Seer beauty loop 2) — processional lamps
@@ -6332,6 +6398,48 @@ function addBuilding(x,z,ry,big,enter){
     xf(g, gx-.5, H, CZ);
     const gm = new THREE.Mesh(g, MAT.white);   // extrude is non-indexed — keep out of the merge
     gm.castShadow = SHADOWS; scene.add(gm);
+  }
+  /* PHASE B #1 — Great Sanctuary Exterior West Pediment Sunburst Glory, Raking
+     Crocket Cresting & Portal Pilasters (Plate 8 craft; extOnly = true so 0
+     interior tris at dais, +1 draw call). */
+  {
+    const pg = [];
+    const px = X0 - 1.16, py = H + 3.4;  /* centered in the west pediment triangle (y=18..26.4) */
+    /* horizontal gilded cornice band + flanking portal pilasters */
+    pg.push(xf(new THREE.BoxGeometry(.34, .42, 32.4), px, H + .06, CZ));
+    for (const pz of [-9.4, -2.6]){
+      pg.push(xf(new THREE.BoxGeometry(.36, H - .4, .52), px, H/2, pz));
+      pg.push(xf(new THREE.BoxGeometry(.54, .38, .74), px, H - .4, pz));
+    }
+    /* radiant 16-ray golden sunburst glory in the pediment tympanum */
+    pg.push(xf(new THREE.CylinderGeometry(1.38, 1.48, .26, 18).rotateZ(PI/2), px, py, CZ));
+    pg.push(xf(new THREE.TorusGeometry(1.48, .12, 6, 20).rotateY(PI/2), px - .08, py, CZ));
+    pg.push(xf(new THREE.SphereGeometry(.62, 12, 8), px - .12, py, CZ));
+    for (let i = 0; i < 16; i++){
+      const a = i / 16 * TAU;
+      const dz = Math.sin(a), dy = Math.cos(a);
+      /* clip ray length softly so upper/side rays stay gracefully inside the pediment */
+      const baseLen = i % 2 === 0 ? 3.5 : 2.35;
+      const len = dy < -0.25 ? Math.min(baseLen, 2.05) : (dy > 0.55 ? Math.min(baseLen, 3.1) : baseLen);
+      const ray = new THREE.ConeGeometry(.14, len, 4);
+      ray.translate(0, 1.32 + len * .5, 0);
+      pg.push(xf(ray, px - .05, py, CZ, 0, 1, 1, 1, a, 0));
+    }
+    /* bold gilded raking cornices + 14 gothic crocket finials + soaring apex spire */
+    const rLen = Math.hypot(16, 8.4), rAng = Math.atan2(8.4, 16);
+    for (const s of [-1, 1]){
+      pg.push(xf(new THREE.BoxGeometry(.38, .34, rLen + .4), px, H + 4.2, CZ + s*8.0, 0, 1, 1, 1, s*rAng, 0));
+      for (let k = 1; k <= 7; k++){
+        const f = k / 8;
+        pg.push(xf(new THREE.ConeGeometry(.16, .88, 5), px, H + 8.4*f + .56, CZ + s*16*(1 - f)));
+      }
+    }
+    pg.push(xf(new THREE.CylinderGeometry(.24, .38, 1.2, 6), px, H + 8.9, CZ));
+    pg.push(xf(new THREE.ConeGeometry(.26, 2.8, 6), px, H + 10.8, CZ));
+    const pedGlory = new THREE.Mesh(mergeGeometries(pg.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+    pedGlory.name = 'SANCTUARY.pedimentGlory';
+    pedGlory.userData.extOnly = true;
+    scene.add(pedGlory);
   }
   /* flying buttresses — piers + slanted struts */
   for (const s of [-1,1]) for (let bx=50; bx<=80; bx+=7.5){
