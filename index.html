@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'0743ccdbd396e2c96734f3ed13de591ef32ac3672c09649bdf893f85fd994118';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'0abe097a5a5e06425cb93bfe197bdfb687c558e99da953d30368d96b6977a9f3';
 
 try {
 
@@ -11415,6 +11415,47 @@ laceGold.onBeforeCompile = softenPaving;
         disc.rotateZ(PI/2);
         B.pearl.push(xf(disc, wp[0], medY, wp[1], b.ry));
       }
+    });
+
+    /* --- STAGE 9C: Monumental District Portals, Threshold Inlays & Wall Lantern Sconces --- */
+    p9Passes.push((b, fam, Wb, DW, DH, B) => {
+      const hd = b.dpt * .5, face = hd + .25, gKey = fam.goldKey;
+      const isMain = Math.hypot(b.x, b.z) < 82 || b.h >= 14;
+      /* 1. Sculpted golden inner jamb moldings & concentric transom frieze strictly clear of DW x DH */
+      for (const sgn of [-1, 1]){
+        const jx = sgn * (DW * .5 + .30);
+        const jp = Wb(jx, face + .05);
+        B.stone.push(xf(new THREE.BoxGeometry(.18, DH, .16), jp[0], DH * .5, jp[1], b.ry));
+        B[gKey].push(xf(new THREE.BoxGeometry(.24, .14, .22), jp[0], DH - .06, jp[1], b.ry));
+      }
+      /* keystone & pearl rosette medallion centered cleanly above the DH lintel */
+      const kp = Wb(0, face + .14);
+      B[gKey].push(xf(new THREE.BoxGeometry(.42, .46, .20), kp[0], DH + .24, kp[1], b.ry));
+      B.pearl.push(xf(new THREE.SphereGeometry(.14, 8, 6), kp[0], DH + .24, kp[1]));
+      if (isMain){
+        /* double pearl corner insets framing the upper porch architrave */
+        for (const sgn of [-1, 1]){
+          const pp = Wb(sgn * (DW * .5 + .62), hd + .72);
+          B.pearl.push(xf(new THREE.SphereGeometry(.12, 8, 6), pp[0], DH + .50, pp[1]));
+        }
+      }
+      /* 2. Flanking Wall-Mounted Luminous Lantern Sconces seated into the front wall (clear of porch & DW) */
+      const sconceX = DW * .5 + 1.04;
+      if (sconceX + .24 < b.w * .5){
+        for (const sgn of [-1, 1]){
+          const sp = Wb(sgn * sconceX, face + .14);
+          const br = Wb(sgn * sconceX, face + .06);
+          B.goldAnt.push(xf(new THREE.BoxGeometry(.18, .44, .10), br[0], 2.55, br[1], b.ry));
+          B.goldAnt.push(xf(new THREE.BoxGeometry(.08, .08, .22), sp[0], 2.48, sp[1], b.ry));
+          B[gKey].push(xf(new THREE.ConeGeometry(.18, .18, 6), sp[0], 2.94, sp[1]));
+          B[gKey].push(xf(new THREE.ConeGeometry(.10, .14, 6), sp[0], 2.42, sp[1]));
+          B.glow.push(xf(new THREE.SphereGeometry(.13, 8, 6), sp[0], 2.70, sp[1]));
+        }
+      }
+      /* 3. Flush Ceremonial Cosmatesque Threshold Mat (y=0.016, zero lip, welcomes entry) */
+      const tp = Wb(0, hd + .35);
+      const tGeo = p9UvQuad(new THREE.PlaneGeometry(DW - .08, 1.35).rotateX(-PI/2), fam.id % 2, fam.id >> 1);
+      B.inlay.push(xf(tGeo, tp[0], .016, tp[1], b.ry));
     });
 
     /* --- STAGE_HOOK_9C_9D_9E_9F --- */
