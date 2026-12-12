@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f1d15f6d99b727c4aa93c8e041ab0585a0c9354756cf7dea0172e59ce2384dc8';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1b4cce87f211836fc81d776d32893751e87bb965322f0821d5d78bac68a06f7a';
 
 try {
 
@@ -5782,35 +5782,50 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   });
   colI.castShadow = SHADOWS; colI.frustumCulled = capI.frustumCulled = false;
   scene.add(colI,capI);
-  for (const sx of [-6.5,6.5])
+  for (const sx of [-6.5,6.5]){
     P.gold.push(xf(new THREE.BoxGeometry(.7,.5,46), sx, 6.2, 61));
+    /* Phase 10C: layered marble cornice, gilded crown molding & warm coffered soffit underside */
+    P.white.push(xf(new THREE.BoxGeometry(1.36,.22,46.8), sx, 6.54, 61));
+    P.gold.push(xf(new THREE.BoxGeometry(1.48,.10,47.0), sx, 6.68, 61));
+    P.soffit.push(xf(new THREE.BoxGeometry(1.12,.08,46.0), sx, 5.96, 61));
+  }
 
-  /* ========== ASCENT PASS 2·II — THE ARCADE (board 02) ==========
-     The naked pipes become an order: gold capital collars and base
-     rings on every colonnade column, and semicircular arches spanning
-     neighbor columns so the walks run under arcades. All merged into
-     P.gold — ZERO new draw calls. */
+  /* ========== ASCENT PASS 2·II + PHASE 10C — THE GRAND ARCADES (board 01/02) ==========
+     Every column visibly supports a sculpted capital, arch springing, layered marble
+     archivolt, keystone and gilded cornice. All merged into existing pools (+0 draws). */
   for (const [x, z] of colPos){
     P.gold.push(xf(new THREE.TorusGeometry(.56, .07, 6, 14).rotateX(PI/2), x, 5.45, z));
     P.gold.push(xf(new THREE.TorusGeometry(.60, .08, 6, 14).rotateX(PI/2), x, .18, z));
+    /* Phase 10C: grounded marble plinth + stepped capital bell & arch springer block */
+    P.white.push(xf(new THREE.BoxGeometry(1.32, .32, 1.32), x, .16, z));
+    P.ivory.push(xf(new THREE.CylinderGeometry(.66, .48, .34, 8, 1, true), x, 5.58, z));
+    P.white.push(xf(new THREE.BoxGeometry(1.10, .24, 1.10), x, 5.88, z));
   }
-  /* segmental arches (chord 6, rise 1.6) so the crowns tuck under the
-     entablature at 6.2 instead of spearing the awnings */
+  /* segmental arches (chord 6, rise 1.6) with layered marble archivolts & sculpted keystones */
   for (const sx of [-6.5, 6.5]) for (let z = 40; z < 82; z += 6){
     const arch = new THREE.TorusGeometry(3.6, .09, 6, 14, 1.968);
     arch.rotateZ(.587);                    /* center the arc's crown at +Y */
     arch.rotateY(PI/2);                    /* arc plane Y–Z: spans the walk */
     P.gold.push(xf(arch, sx, 2.48, z + 3));
+    /* Phase 10C: layered white-marble outer archivolt + sculpted golden keystone & pearl boss */
+    const mArch = new THREE.TorusGeometry(3.75, .13, 5, 12, 1.968);
+    mArch.rotateZ(.587); mArch.rotateY(PI/2);
+    P.white.push(xf(mArch, sx, 2.48, z + 3));
+    P.gold.push(xf(new THREE.BoxGeometry(.42, .44, .34), sx, 6.06, z + 3));
+    P.pearl.push(xf(new THREE.SphereGeometry(.12, 6, 5), sx + (sx < 0 ? .22 : -.22), 6.06, z + 3));
     /* PHASE B #1 — gilded arcade spandrel filigree rosettes & entablature cresting */
     for (const dz of [1.05, 4.95])
       P.gold.push(xf(new THREE.TorusGeometry(.30, .045, 5, 10).rotateY(PI/2), sx, 5.56, z + dz));
     for (const dz of [0, 2.0, 4.0])
-      P.gold.push(xf(new THREE.ConeGeometry(.11, .52, 5), sx, 6.70, z + dz));
+      P.gold.push(xf(new THREE.ConeGeometry(.11, .52, 5), sx, 6.96, z + dz));
   }
   /* PHASE B #1 — Twin Triumphal Sunburst Archways crowning both ends of the Street of Gold (z=40 & z=82) */
   for (const az of [40, 82]){
     P.gold.push(xf(new THREE.TorusGeometry(6.5, .17, 7, 26, PI), 0, 6.25, az, 0, 1, .52, 1));
     P.gold.push(xf(new THREE.TorusGeometry(5.95, .09, 6, 24, PI), 0, 6.25, az, 0, 1, .50, 1));
+    /* Phase 10C: marble triumphal archivolt & monumental keystone supporting the sunburst crown */
+    P.white.push(xf(new THREE.TorusGeometry(6.74, .22, 6, 24, PI), 0, 6.25, az, 0, 1, .52, 1));
+    P.white.push(xf(new THREE.BoxGeometry(.76, .72, .56), 0, 9.66, az));
     /* radiant sunburst crown at the apex (y=9.65) */
     P.gold.push(xf(new THREE.CylinderGeometry(.62, .62, .18, 14).rotateX(PI/2), 0, 9.68, az));
     P.gold.push(xf(new THREE.TorusGeometry(.72, .065, 6, 16), 0, 9.68, az));
