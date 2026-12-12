@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e06df0af0cfad63479c638ebc3ea1a891166440f0400ceb879a6d5806fc5b749';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f1d15f6d99b727c4aa93c8e041ab0585a0c9354756cf7dea0172e59ce2384dc8';
 
 try {
 
@@ -2282,6 +2282,95 @@ const P9_MAT = (() => {
   };
 
   return { floorAtlasTex, ceilAtlasTex, balconyRailTex, floorAtlas, ceilAtlas, balconyRail };
+})();
+
+/* ===== PHASE 10B — CELESTIAL DOME & ORNAMENTAL CLERESTORY DRUM ATLASES =====
+   Zero extra triangles on dome shells: 16-gore pale sapphire / pearl-ivory
+   mosaic panels framed by living-gold meridians, plus an arched clerestory
+   drum with fluted marble pilasters. Respects canvasTex(height, fn, width). */
+(() => {
+  const domeTex = canvasTex(512, (g, w, h) => {
+    const vg = g.createLinearGradient(0, 0, 0, h);
+    vg.addColorStop(0.00, '#fff7df');
+    vg.addColorStop(0.16, '#dce8f6');
+    vg.addColorStop(0.45, '#b8d1ec');
+    vg.addColorStop(0.78, '#d5e4f2');
+    vg.addColorStop(1.00, '#f3ebd8');
+    g.fillStyle = vg; g.fillRect(0, 0, w, h);
+
+    /* subtle diamond geometric mosaic tesserae across the sapphire-pearl gores */
+    g.strokeStyle = 'rgba(255,244,210,0.42)'; g.lineWidth = 1.6;
+    for (let y = 24; y < h - 24; y += 28){
+      for (let x = 0; x < w; x += 32){
+        g.beginPath();
+        g.moveTo(x + 16, y - 10); g.lineTo(x + 30, y);
+        g.lineTo(x + 16, y + 10); g.lineTo(x + 2, y);
+        g.closePath(); g.stroke();
+      }
+    }
+
+    /* 16 living-gold meridian ribs with highlight bevels */
+    const gores = 16, gw = w / gores;
+    for (let i = 0; i < gores; i++){
+      const x = i * gw;
+      g.fillStyle = '#c89434'; g.fillRect(x - 4, 0, 8, h);
+      g.fillStyle = '#fae09a'; g.fillRect(x - 1.5, 0, 3, h);
+      g.strokeStyle = 'rgba(224,174,78,0.62)'; g.lineWidth = 2.2;
+      for (const yy of [h*.30, h*.58, h*.82]){
+        g.beginPath();
+        g.moveTo(x + 6, yy + 14); g.lineTo(x + gw*.5, yy - 12); g.lineTo(x + gw - 6, yy + 14);
+        g.stroke();
+      }
+    }
+
+    for (const [yy, bh] of [[0, 38], [h*.22, 12], [h - 34, 34]]){
+      g.fillStyle = '#b98328'; g.fillRect(0, yy, w, bh);
+      g.fillStyle = '#ffe5a0'; g.fillRect(0, yy + 3, w, Math.max(3, bh*.32));
+    }
+  }, 1024);
+  domeTex.wrapS = THREE.RepeatWrapping; domeTex.wrapT = THREE.ClampToEdgeWrapping;
+  domeTex.anisotropy = 8;
+
+  const drumTex = canvasTex(256, (g, w, h) => {
+    g.fillStyle = '#f4ecdc'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#c69334'; g.fillRect(0, 0, w, 24);
+    g.fillStyle = '#fae19c'; g.fillRect(0, 4, w, 6);
+    g.fillStyle = '#c69334'; g.fillRect(0, h - 22, w, 22);
+    const bays = 12, bw = w / bays;
+    for (let i = 0; i < bays; i++){
+      const bx = i * bw, cx = bx + bw * .5;
+      g.fillStyle = '#fff9ee'; g.fillRect(bx - 7, 24, 14, h - 46);
+      g.strokeStyle = '#d4bc8e'; g.lineWidth = 1.5;
+      g.strokeRect(bx - 7, 24, 14, h - 46);
+      g.fillStyle = '#d8a642'; g.fillRect(bx - 9, 24, 18, 10);
+      const ww = bw * .48, wh = h * .54, wy = h * .24;
+      g.save();
+      g.beginPath();
+      g.moveTo(cx - ww*.5, wy + wh);
+      g.lineTo(cx - ww*.5, wy + ww*.5);
+      g.arc(cx, wy + ww*.5, ww*.5, PI, 0, false);
+      g.lineTo(cx + ww*.5, wy + wh);
+      g.closePath();
+      const wg = g.createLinearGradient(0, wy, 0, wy + wh);
+      wg.addColorStop(0.0, '#4c7cb6');
+      wg.addColorStop(0.55, '#86b5d8');
+      wg.addColorStop(1.0, '#f5d484');
+      g.fillStyle = wg; g.fill();
+      g.strokeStyle = '#d49d3a'; g.lineWidth = 4; g.stroke();
+      g.restore();
+    }
+  }, 1024);
+  drumTex.wrapS = THREE.RepeatWrapping; drumTex.wrapT = THREE.ClampToEdgeWrapping;
+  drumTex.anisotropy = 8;
+
+  MAT.celestialDome = new THREE.MeshStandardMaterial({
+    map: domeTex, color: 0xffffff, roughness: .26, metalness: .38,
+    emissive: 0x3b3120, emissiveIntensity: .14, envMapIntensity: 1.05
+  });
+  MAT.domeDrum = new THREE.MeshStandardMaterial({
+    map: drumTex, color: 0xffffff, roughness: .36, metalness: .16,
+    emissive: 0x3a2e1a, emissiveIntensity: .10, envMapIntensity: .85
+  });
 })();
 
 /* shared animated/registry lists */
@@ -3718,7 +3807,7 @@ function addSeg(ax,az,bx,bz,r){ colSegs.push({ax,az,bx,bz,r}); }
 /* ================================================================
    6. MERGED-GEOMETRY ACCUMULATORS
 ================================================================ */
-const P = { white:[], ivory:[], gold:[], glow:[], glowArch:[], pearl:[], pavingPearl:[], goldSt:[], crimson:[], soffit:[] };   /* soffit: THE SOFFITS OF GOLD — non-casting, one cosmetic pool mesh */
+const P = { white:[], ivory:[], gold:[], glow:[], glowArch:[], pearl:[], pavingPearl:[], goldSt:[], crimson:[], soffit:[], celestialDome:[], domeDrum:[] };   /* soffit: THE SOFFITS OF GOLD — non-casting, one cosmetic pool mesh */
 function addFloorMedallion(x, z, r, y = .075, spokes = 12, phase = 0){
   P.goldSt.push(xf(new THREE.RingGeometry(r*.72, r*.78, 48).rotateX(-PI/2), x, y, z));
   P.goldSt.push(xf(new THREE.RingGeometry(r*.30, r*.34, 36).rotateX(-PI/2), x, y+.004, z));
@@ -5294,12 +5383,16 @@ function addBuilding(x,z,ry,big,enter){
     P.pearl.push(xf(new THREE.SphereGeometry(.17, 6, 5), x, apexY+.32, z));
     P.gold.push(xf(new THREE.ConeGeometry(.11, 3.4, 6, 1, true), x, apexY+1.95, z));
     apexY += 2.9;
-  } else if (rtype === 2){          /* DOME — pearl cupola on a short drum */
-    const drumH = 1.3, domeR = Math.min(w,dpt)*.54;
-    P.ivory.push(xf(new THREE.CylinderGeometry(domeR*1.04, domeR*1.08, drumH, 14), x, h+drumH/2, z));
-    P.pearl.push(xf(new THREE.SphereGeometry(domeR, 16, 10, 0, TAU, 0, PI/2), x, h+drumH, z));
+  } else if (rtype === 2){          /* DOME — Phase 10B pearl-sapphire mosaic cupola, clerestory drum & lantern crown */
+    const drumH = 1.45, domeR = Math.min(w,dpt)*.54;
+    P.domeDrum.push(xf(new THREE.CylinderGeometry(domeR*1.03, domeR*1.07, drumH, 16, 1, true), x, h+drumH/2, z));
+    P.gold.push(xf(new THREE.TorusGeometry(domeR*1.05, .09, 5, 16).rotateX(PI/2), x, h+drumH, z));
+    P.celestialDome.push(xf(new THREE.SphereGeometry(domeR, 16, 10, 0, TAU, 0, PI/2), x, h+drumH, z));
     apexY = h + drumH + domeR;
-    P.gold.push(xf(new THREE.ConeGeometry(.14, 2.6, 8), x, apexY+1.3, z));
+    P.gold.push(xf(new THREE.CylinderGeometry(domeR*.24, domeR*.28, .72, 8, 1, true), x, apexY+.24, z));
+    P.celestialDome.push(xf(new THREE.SphereGeometry(domeR*.25, 8, 5, 0, TAU, 0, PI/2), x, apexY+.58, z));
+    P.pearl.push(xf(new THREE.SphereGeometry(.17, 6, 5), x, apexY+.62+domeR*.25, z));
+    P.gold.push(xf(new THREE.ConeGeometry(.11, 2.2, 6, 1, true), x, apexY+1.65+domeR*.25, z));
     apexY += 1.5;
   } else if (rtype === 3){          /* HIP — elongated ridge, not a square cap */
     P.ivory.push(xf(new THREE.ConeGeometry(roofBase, roofH, 4), x, h+roofH/2, z, ry+PI/4, 1, 1, 1.75));
@@ -8889,6 +8982,29 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       rib.rotateY(i*PI/4);
       xf(rib, CX, H-2.5, CZ);
       P.gold.push(rib);
+    }
+    /* Phase 10B: Sovereign Open-Oculus Gilded Lantern Corona on Grand Throne Dome (extOnly, 0 interior tris) */
+    {
+      const ocR = (R + .5) * Math.sin(.30);
+      const ocY = H - 2.5 + (R + .5) * Math.cos(.30);
+      const crGold = [], crPearl = [];
+      crGold.push(xf(new THREE.TorusGeometry(ocR * .96, .24, 6, 24).rotateX(PI/2), CX, ocY + 3.4, CZ));
+      crGold.push(xf(new THREE.TorusGeometry(ocR * .84, .14, 5, 24).rotateX(PI/2), CX, ocY + 3.85, CZ));
+      for (let i = 0; i < 8; i++){
+        const a = i * PI / 4;
+        const lx = CX + Math.sin(a) * ocR * .96, lz = CZ + Math.cos(a) * ocR * .96;
+        crGold.push(xf(new THREE.CylinderGeometry(.22, .26, 3.2, 6, 1, true), lx, ocY + 1.75, lz));
+        crGold.push(xf(new THREE.ConeGeometry(.24, 1.8, 5, 1, true), lx, ocY + 4.45, lz));
+        crPearl.push(xf(new THREE.SphereGeometry(.26, 6, 5), lx, ocY + 3.62, lz));
+      }
+      const crG = new THREE.Group();
+      crG.name = 'THRONE.lanternCorona';
+      crG.userData.extOnly = true;
+      const mG = new THREE.Mesh(safeMerge(crGold), INT_MAT.goldLeaf);
+      const mP = new THREE.Mesh(safeMerge(crPearl), INT_MAT.pearlStone);
+      mG.userData.extOnly = true; mP.userData.extOnly = true;
+      crG.add(mG, mP);
+      scene.add(crG);
     }
   }
   /* portal columns + wide gothic arch */
