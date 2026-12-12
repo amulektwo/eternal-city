@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a39ff159d3a169df383bd5e6ef6ebf20322f60db02613e5d62543dbb4a2667d7';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'d20721362bfcca38db5d9fb2d21145c3fd3ff2898a1b0976926bf687c1ca0cce';
 
 try {
 
@@ -1410,20 +1410,26 @@ const marbleTex = canvasTex(512, (g,w,h)=>{
 marbleTex.wrapS = marbleTex.wrapT = THREE.RepeatWrapping;
 
 const pavingTex = canvasTex(1024, (g,w,h)=>{
-  g.fillStyle = '#f0e7d2'; g.fillRect(0,0,w,h);
+  g.fillStyle = '#f3ece0'; g.fillRect(0,0,w,h);
   const cx=w/2, cy=h/2;
+  /* Phase 1 Sacred Materials: honed marble radial ashlar + double-bordered gold inlays (0 extra rng/rr) */
   for (let r=26; r<w*.71; r+=34){
-    g.strokeStyle = 'rgba(196,166,104,.28)'; g.lineWidth = 2.4;
+    g.strokeStyle = 'rgba(204,170,96,.34)'; g.lineWidth = 2.6;
     g.beginPath(); g.arc(cx,cy,r,0,TAU); g.stroke();
+    g.strokeStyle = 'rgba(246,232,196,.42)'; g.lineWidth = 1.1;
+    g.beginPath(); g.arc(cx,cy,r+3.5,0,TAU); g.stroke();
   }
   for (let i=0;i<48;i++){
     const a = i/48*TAU;
-    g.strokeStyle = 'rgba(205,178,120,.14)'; g.lineWidth = 1.6;
+    g.strokeStyle = i%4===0 ? 'rgba(208,174,98,.26)' : 'rgba(196,174,132,.14)';
+    g.lineWidth = i%4===0 ? 2.2 : 1.3;
     g.beginPath(); g.moveTo(cx,cy);
     g.lineTo(cx+Math.cos(a)*w, cy+Math.sin(a)*w); g.stroke();
   }
-  g.strokeStyle = 'rgba(212,175,55,.55)'; g.lineWidth = 7;
+  g.strokeStyle = 'rgba(218,178,66,.64)'; g.lineWidth = 7;
   g.beginPath(); g.arc(cx,cy,60,0,TAU); g.stroke();
+  g.strokeStyle = 'rgba(244,218,136,.48)'; g.lineWidth = 2.2;
+  g.beginPath(); g.arc(cx,cy,68,0,TAU); g.stroke();
   for (let i=0;i<900;i++){
     g.fillStyle = `rgba(190,168,120,${rng()*.05})`;
     g.fillRect(rng()*w, rng()*h, rr(3,14), rr(3,14));
@@ -1557,21 +1563,23 @@ const roseTex = canvasTex(512, (g,w,h)=>{
 const THE_PURGE = true;
 
 const MAT = {
-  white:  new THREE.MeshStandardMaterial({ color:0xf8f4ea, map:marbleTex, roughness:.52, metalness:.04, envMapIntensity:.43 }),   /* L-3 Law 37: .66→.53 when the raised fill re-crossed the 1.8 bloom line (sun proven inert; env on white/ivory is the lever that works); TUNE 1: .53→.57 — material response half-restored; .60 sat AT the tree-vantage bloom baseline and .62+ broke it (measured), .57 keeps 1.3-4.4pt margin under baseline at every vantage */
-  ivory:  new THREE.MeshStandardMaterial({ color:0xf3ecd8, roughness:.62, metalness:.03, envMapIntensity:.34 }),   /* L-3 Law 37 .40→.32; TUNE 1: .32→.34 (same measured restore as white) */
+  white:  new THREE.MeshStandardMaterial({ color:0xf8f4ea, map:marbleTex, roughness:.48, metalness:.04, envMapIntensity:.43 }),   /* L-3 Law 37 + Phase 1 Sacred Materials: honed warm marble, bloom-safe envMapIntensity */
+  ivory:  new THREE.MeshStandardMaterial({ color:0xf4ede0, map:marbleTex, roughness:.54, metalness:.04, envMapIntensity:.36 }),   /* Phase 1: textured Carrara marble veining replaces flat plastic ivory */
   soffit: new THREE.MeshStandardMaterial({ color:0xf2e9d8, roughness:.85, metalness:.02, envMapIntensity:.30,
             emissive:0xf6ecdc, emissiveIntensity:.50 }),   /* THE SOFFITS OF GOLD: down-faces get no key and almost
             no IBL — the last darkness in the city lived on porch canopies and room ceilings. The INNER FIRE idiom
             (a quiet self-luminance floor in the stone's own color, far beneath the 1.8 bloom line) keeps every
             covered ceiling warm ivory; the law: soffit luma 55-100% of the adjacent wall, NEVER above it */
-  gold:   new THREE.MeshStandardMaterial({ color:0xffc964, emissive:0xffce75, emissiveIntensity:.145, roughness:.32, metalness:1.0, envMapIntensity:.95 }),
-  goldSt: new THREE.MeshStandardMaterial({ color:0xf5c569, roughness:.43, metalness:.95, envMapIntensity:.76,
-            polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 }),
+  gold:   new THREE.MeshStandardMaterial({ color:0xffd170, emissive:0xffcf72, emissiveIntensity:.19, roughness:.26, metalness:1.0, envMapIntensity:1.08 }),   /* Phase 1: polished 24k ornamental gold */
+  goldSt: new THREE.MeshStandardMaterial({ color:0xf6c96e, roughness:.42, metalness:.94, envMapIntensity:.80,
+            polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 }),   /* Phase 1: brushed satin street gold */
   // Separate the six flush inserts from domes and architectural pearls.
-  pavingPearl: new THREE.MeshStandardMaterial({color:0xffedcb, roughness:.5,
-    metalness:.26, envMapIntensity:.45}),
-  pearl:  new THREE.MeshPhysicalMaterial({ color:0xfdfaf4, roughness:.21, metalness:.1,
-            clearcoat:.85, clearcoatRoughness:.28, envMapIntensity:1.05 }),
+  pavingPearl: new THREE.MeshStandardMaterial({color:0xfff2da, roughness:.40,
+    metalness:.22, envMapIntensity:.52}),
+  pearl:  new THREE.MeshPhysicalMaterial({ color:0xfdfaf4, roughness:.18, metalness:.08,
+            clearcoat:.92, clearcoatRoughness:.18, iridescence:.42, iridescenceIOR:1.38,
+            iridescenceThicknessRange:[180,460], sheen:.22, sheenRoughness:.35,
+            sheenColor:new THREE.Color(0xfff4e0), envMapIntensity:1.08 }),
   glow:   new THREE.MeshStandardMaterial({ color:0xfff3d2, emissive:0xffd98a, emissiveIntensity:2.1, roughness:.4 }),
   glowHot:new THREE.MeshStandardMaterial({ color:0xfff8e8, emissive:0xffe9b0, emissiveIntensity:3.4, roughness:.3 }),
   crimson:new THREE.MeshStandardMaterial({ color:0x365b94, emissive:0x365b94, emissiveIntensity:.32, roughness:.7, metalness:0,   /* royal blue since THE PURGE */
@@ -1617,6 +1625,17 @@ function softenPaving(sh){
   }
   #include <opaque_fragment>`);
 }
+/* Phase 1 Sacred Materials: subtle grazing-angle 24k gold rim sheen on sculptural gold
+   (prevents dark/black grazing spire tips & moldings while staying well below 1.8 bloom) */
+MAT.gold.onBeforeCompile = sh => {
+  sh.fragmentShader = sh.fragmentShader.replace(
+    '#include <emissivemap_fragment>',
+    `#include <emissivemap_fragment>
+    {
+      float dnG = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+      totalEmissiveRadiance += vec3(0.95, 0.72, 0.28) * (0.16 * pow(1.0 - dnG, 3.0));
+    }`);
+};
 MAT.pavingPearl.onBeforeCompile = softenPaving;
 MAT.goldSt.onBeforeCompile = sh => {
   softenPaving(sh);
@@ -3265,7 +3284,7 @@ async function initTransfiguration(){
     t.anisotropy = 8;
     return t;
   };
-  /* marble master material — Marble021, city-wide white stone */
+  /* marble master material — Marble021, city-wide white & ivory stone (Phase 1 Sacred Materials) */
   try {
     const [c,n,r] = await Promise.all([
       tex('assets/textures/marble/color.jpg', true),
@@ -3273,16 +3292,27 @@ async function initTransfiguration(){
       tex('assets/textures/marble/roughness.jpg'),
     ]);
     MAT.white.map = c;
-    if (n){ MAT.white.normalMap = n; MAT.white.normalScale.set(.55,.55); }
-    MAT.white.roughnessMap = r; MAT.white.roughness = 1.0;
-    /* Temper the pink reflected sky while preserving the marble veining. */
-    MAT.white.color.set(0xebe7db);
+    if (n){ MAT.white.normalMap = n; MAT.white.normalScale.set(.72,.72); }
+    MAT.white.roughnessMap = r; MAT.white.roughness = .94;
+    /* Warm ivory-white Carrara marble tint preserving crisp veining without clipping. */
+    MAT.white.color.set(0xf5f0e4);
     MAT.white.needsUpdate = true;
+    /* Share real marble veining, normal relief, and roughness onto MAT.ivory (eliminates flat plastic). */
+    MAT.ivory.map = c;
+    if (n){ MAT.ivory.normalMap = n; MAT.ivory.normalScale.set(.48,.48); }
+    MAT.ivory.roughnessMap = r; MAT.ivory.roughness = .92;
+    MAT.ivory.color.set(0xefe6d4);
+    MAT.ivory.needsUpdate = true;
+    /* Subtle honed-stone micro-normal on plaza ground paving. */
+    if (n && typeof groundMat !== 'undefined' && groundMat){
+      groundMat.normalMap = n; groundMat.normalScale.set(.24,.24);
+      groundMat.needsUpdate = true;
+    }
     LIGHT_STATUS.marble = 'REAL';
   } catch(err){ LIGHT_STATUS.marble = 'PROCEDURAL fallback'; }
   console.log(`STONE marble: ${LIGHT_STATUS.marble}`);
 
-  /* gold master material — Metal034, city-wide living gold */
+  /* gold master materials — Metal034: polished 24k (MAT.gold) vs brushed satin (MAT.goldSt) */
   try {
     const [c,n,r,m] = await Promise.all([
       tex('assets/textures/gold/color.jpg', true),
@@ -3290,14 +3320,19 @@ async function initTransfiguration(){
       tex('assets/textures/gold/roughness.jpg'),
       tex('assets/textures/gold/metalness.jpg'),
     ]);
-    for (const g of [MAT.gold, MAT.goldSt]){
-      g.map = c;
-      if (n){ g.normalMap = n; g.normalScale.set(.5,.5); }
-      g.roughnessMap = r; g.roughness = 1.0;
-      g.metalnessMap = m; g.metalness = 1.0;
-      g.color.set(0xffffff);
-      g.needsUpdate = true;
-    }
+    MAT.gold.map = c;
+    if (n){ MAT.gold.normalMap = n; MAT.gold.normalScale.set(.76,.76); }
+    MAT.gold.roughnessMap = r; MAT.gold.roughness = .82;
+    MAT.gold.metalnessMap = m; MAT.gold.metalness = 1.0;
+    MAT.gold.color.set(0xffe6ad);
+    MAT.gold.needsUpdate = true;
+
+    MAT.goldSt.map = c;
+    if (n){ MAT.goldSt.normalMap = n; MAT.goldSt.normalScale.set(.38,.38); }
+    MAT.goldSt.roughnessMap = r; MAT.goldSt.roughness = 1.0;
+    MAT.goldSt.metalnessMap = m; MAT.goldSt.metalness = .94;
+    MAT.goldSt.color.set(0xffe0a0);
+    MAT.goldSt.needsUpdate = true;
     LIGHT_STATUS.gold = 'REAL';
   } catch(err){ LIGHT_STATUS.gold = 'PROCEDURAL fallback'; }
   console.log(`STONE gold: ${LIGHT_STATUS.gold}`);
@@ -3306,10 +3341,12 @@ async function initTransfiguration(){
 /* ================================================================
    7. FOUNDATION · GROUND · WATERFALLS
 ================================================================ */
+let groundMat = null;
 {
+  groundMat = new THREE.MeshStandardMaterial({ color:0xf6efe0, map:pavingTex, roughness:.44, metalness:.07, envMapIntensity:.48 });
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(CITY_R, 96).rotateX(-PI/2),
-    new THREE.MeshStandardMaterial({ color:0xf4ecdb, map:pavingTex, roughness:.6, metalness:.05, envMapIntensity:.4 }));
+    groundMat);
   ground.receiveShadow = SHADOWS;
   scene.add(ground);
 
@@ -3519,20 +3556,20 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
       vec2 did;
       vec2 dr = wallVoro((fs + wPar * gemB[k].y * 0.12) * vec2(gemA[k].x, gemA[k].y) * 0.55 + sSeed + 71.3, did);
       float dh = hash21(did * 1.77 + float(k));
-      fcol *= mix(1.0, 0.80 + 0.42 * dh, gemB[k].y);
+      fcol *= mix(1.0, 0.72 + 0.56 * dh, gemB[k].y);
       /* geode tips and sparse sparkle at facet hearts (max, never sum) */
       float heart = 1.0 - smoothstep(0.0, 0.32, vr.x);
       float gOn = step(1.0 - gemB[k].z, fract(fh * 9.37));
-      float spark = max(heart * gOn, heart * gemB[k].w * 0.9) * (1.0 - detailFade);
-      /* facet junctions: shadow lines + selective bright catches */
+      float spark = max(heart * gOn, heart * gemB[k].w * 0.92) * (1.0 - detailFade);
+      /* facet junctions: shadow lines + selective bright catches (Phase 1 clarity) */
       float ej = vr.y - vr.x;
       float jShadow = 1.0 - smoothstep(0.0, 0.10, ej);
-      float jCatch = (1.0 - smoothstep(0.0, 0.045, ej)) * step(0.62, fract(fh * 7.31)) * gemC[k].x * (1.0 - detailFade);
-      fcol *= 1.0 - jShadow * 0.30;
+      float jCatch = (1.0 - smoothstep(0.0, 0.045, ej)) * step(0.60, fract(fh * 7.31)) * gemC[k].x * (1.0 - detailFade);
+      fcol *= 1.0 - jShadow * 0.34;
       fcol *= 1.0 + gemC[k].z * sin(localY * 34.0 + fh * 2.1 + fu * 3.0);   /* waxy banding */
       fcol = mix(vec3(dot(fcol, vec3(0.333))), fcol, gemC[k].w);            /* body vs the IBL wash */
-      fcol += vec3(1.0, 0.98, 0.90) * jCatch * 0.45;
-      fcol += vec3(1.0, 0.97, 0.86) * spark * 0.50;
+      fcol += vec3(1.0, 0.98, 0.90) * jCatch * 0.62;
+      fcol += vec3(1.0, 0.97, 0.86) * spark * 0.64;
       /* detail rests at range and at grazing: the causeway reads clean deep courses */
       fcol = mix(fcol, jewels[k] * 0.52 * (0.85 + rnd * 0.30), detailFade * 0.85);
       /* Keep the mineral variation legible at grazing angles. */
@@ -9501,7 +9538,7 @@ async function initLace(){
     if (man.gold){
       if (man.gold.normal && TIER > 0){
         laceGold.normalMap = await tex(man.gold.normal);
-        laceGold.normalScale.set(.75, .75);
+        laceGold.normalScale.set(.92, .92);
       }
       if (man.gold.roughness){ laceGold.roughnessMap = await tex(man.gold.roughness); laceGold.roughness = 1.0; }
       laceGold.needsUpdate = true;
