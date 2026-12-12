@@ -253,3 +253,7 @@ The 79 solid bays retain the same wall surfaces, radius and height. Two staggere
 ## 2026-12-12 · Phases I–V review branch
 
 Existing district windows, entrances and rooflines carry additional trim in 12 angular sectors. Existing gate pylons and arches carry ornamental open doors, pearls and light. Four avenue overlays and five compass junctions occupy the existing paving. No new occupied plots, changed colliders or relocated gates. Main gate details can be obscured by the existing sculpted portal from the causeway.
+
+## 2026-12-12 · Phase VI and sanctuary visibility
+
+The existing Tree remains centered at (0,0). Its braid, ten roots, branches, leaf surfaces, twelve fruit materials, pillar and pool inlay have been refined. Fruit anchors remain separate from the treeOfLife replacement slot. No new occupied ground. The sanctuary west doorway at x=42, centered on z=-6, determines the visible wedge of exterior geometry for an interior camera. Collision boundaries, reflected views, exterior views and the opening itself remain unchanged.
