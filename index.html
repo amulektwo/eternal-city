@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ec4fc7cfd8dbf0f97b21d4583f3917177c194f70a855f46970e4998dedf5606f';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'0743ccdbd396e2c96734f3ed13de591ef32ac3672c09649bdf893f85fd994118';
 
 try {
 
@@ -11334,6 +11334,127 @@ laceGold.onBeforeCompile = softenPaving;
         scene.add(mesh);
       });
     }
+  }
+
+  /* ===== PHASE IX — CELESTIAL DISTRICT EXTERIOR CRAFT (9B–9F) =====
+     Distance-tiered per-building exterior architecture (<=62m, hidden in
+     Throne Hall => 0 skyline/interior bleed). Every plinth, pilaster,
+     archivolt, balcony bracket, and parapet is structurally grounded and
+     strictly clear of every doorway (DW = min(3.4, w*.45), DH = min(4.3, h-1.5)). */
+  {
+    const p9Stats = { buildings: 0, families: { CATHEDRAL:0, PALACE:0, LIBRARY:0, LIGHT:0 }, balconies: 0, parapets: 0 };
+    const p9Passes = [];
+
+    /* --- STAGE 9B: Layered Marble Foundation Plinths, Supported Pilasters, Belt Courses & Medallions --- */
+    p9Passes.push((b, fam, Wb, DW, DH, B) => {
+      const hw = b.w * .5, hd = b.dpt * .5, face = hd + (b.enter ? .25 : 0);
+      const gKey = fam.goldKey;
+      const addBox = (arr, sx, sy, sz, lx, y, lz, rx=0, rz=0) => {
+        const g = new THREE.BoxGeometry(sx, sy, sz);
+        if (rx) g.rotateX(rx);
+        if (rz) g.rotateZ(rz);
+        const wp = Wb(lx, lz);
+        arr.push(xf(g, wp[0], y, wp[1], b.ry));
+      };
+      /* 1. Grounded Foundation Plinth + brushed-gold water-table molding (clear of DW opening!) */
+      const plH = .54, plT = .22;
+      /* back wall plinth */
+      addBox(B.stone, b.w + .26, plH, plT, 0, plH*.5, -(face + plT*.45));
+      addBox(B.goldSatin, b.w + .30, .07, plT + .05, 0, plH + .035, -(face + plT*.45));
+      /* left & right wall plinths */
+      for (const sgn of [-1, 1]){
+        addBox(B.stone, plT, plH, b.dpt + .26, sgn*(hw + plT*.45), plH*.5, 0);
+        addBox(B.goldSatin, plT + .05, .07, b.dpt + .30, sgn*(hw + plT*.45), plH + .035, 0);
+      }
+      /* front-left & front-right plinths stopping cleanly outside DW/2 + .24 */
+      const sideW = hw - (DW * .5 + .24);
+      if (sideW > .35){
+        for (const sgn of [-1, 1]){
+          const cx = sgn * (DW * .5 + .24 + sideW * .5);
+          addBox(B.stone, sideW, plH, plT, cx, plH*.5, face + plT*.45);
+          addBox(B.goldSatin, sideW + .04, .07, plT + .05, cx, plH + .035, face + plT*.45);
+        }
+      }
+      /* 2. Supported Vertical Pilasters seated on plinth (y=plH) rising to upper cornice (y=b.h-.25) */
+      const pilH = b.h - plH - .25;
+      const pilMid = plH + pilH * .5;
+      if (pilH > 3){
+        /* side-wall pilasters (2 per side) */
+        for (const sx of [-1, 1]) for (const fz of [-.28, .28]){
+          addBox(B.stone, .20, pilH, .34, sx*(hw + .10), pilMid, fz * b.dpt);
+          addBox(B[gKey], .26, .18, .42, sx*(hw + .10), b.h - .34, fz * b.dpt);
+          addBox(B.goldAnt, .26, .14, .42, sx*(hw + .10), plH + .09, fz * b.dpt);
+        }
+        /* back-wall pilasters (2) */
+        for (const fx of [-.28, .28]){
+          addBox(B.stone, .34, pilH, .20, fx * b.w, pilMid, -(face + .10));
+          addBox(B[gKey], .42, .18, .26, fx * b.w, b.h - .34, -(face + .10));
+        }
+      }
+      /* 3. Continuous Mid-Story Belt Course (wrapping cleanly around all 4 sides, above porch gablet) */
+      const beltY = Math.max(DH + 1.85, b.h * .50);
+      if (beltY < b.h - 1.6){
+        const bw = b.w + .54, bd = b.dpt + .54, bt = .18;
+        addBox(B.stone, bw, .22, bt, 0, beltY,  face + .08);
+        addBox(B.stone, bw, .22, bt, 0, beltY, -(face + .08));
+        addBox(B.stone, bt, .22, bd,  (hw + .08), beltY, 0);
+        addBox(B.stone, bt, .22, bd, -(hw + .08), beltY, 0);
+        addBox(B[gKey], bw + .08, .08, bt + .06, 0, beltY + .14,  face + .08);
+        addBox(B[gKey], bw + .08, .08, bt + .06, 0, beltY + .14, -(face + .08));
+        addBox(B[gKey], bt + .06, .08, bd + .08,  (hw + .08), beltY + .14, 0);
+        addBox(B[gKey], bt + .06, .08, bd + .08, -(hw + .08), beltY + .14, 0);
+      }
+      /* 4. Family-specific upper side-bay Pearl Medallions */
+      const medY = b.h * .74;
+      for (const sx of [-1, 1]){
+        const wp = Wb(sx * (hw + .14), 0);
+        const ring = new THREE.TorusGeometry(.42, .055, 5, 12);
+        ring.rotateY(PI/2);
+        B[gKey].push(xf(ring, wp[0], medY, wp[1], b.ry));
+        const disc = new THREE.CylinderGeometry(.36, .36, .08, 10);
+        disc.rotateZ(PI/2);
+        B.pearl.push(xf(disc, wp[0], medY, wp[1], b.ry));
+      }
+    });
+
+    /* --- STAGE_HOOK_9C_9D_9E_9F --- */
+
+    /* Assemble per-building near-range craft groups (<=62m distance-culled) */
+    for (const b of bldRecords){
+      if (!b.enter) continue;
+      const fam = p9FamilyOf(b);
+      p9Stats.buildings++;
+      p9Stats.families[fam.key]++;
+      const c = Math.cos(b.ry), s = Math.sin(b.ry);
+      const Wb = (lx, lz) => [b.x + c*lx + s*lz, b.z - s*lx + c*lz];
+      const DW = Math.min(3.4, b.w * .45), DH = Math.min(4.3, b.h - 1.5);
+      const B = { stone:[], goldLeaf:[], goldAnt:[], goldSatin:[], pearl:[], glow:[], rail:[], inlay:[] };
+      for (const pass of p9Passes) pass(b, fam, Wb, DW, DH, B);
+      const G = new THREE.Group();
+      G.name = `P9_NEAR_${fam.key}_${Math.round(b.x)}_${Math.round(b.z)}`;
+      const matMap = {
+        stone: INT_MAT.marbleColumn,
+        goldLeaf: INT_MAT.goldLeaf,
+        goldAnt: INT_MAT.goldAntique,
+        goldSatin: INT_MAT.goldSatin,
+        pearl: INT_MAT.pearlStone,
+        glow: MAT.glow,
+        rail: P9_MAT.balconyRail,
+        inlay: P9_MAT.floorAtlas,
+      };
+      for (const k in B){
+        if (!B[k].length) continue;
+        const m = new THREE.Mesh(safeMerge(B[k]), matMap[k]);
+        m.castShadow = SHADOWS; m.receiveShadow = SHADOWS;
+        G.add(m);
+      }
+      if (G.children.length){
+        G.visible = false;
+        scene.add(G);
+        districtNearCraft.push({ g: G, x: b.x, z: b.z, maxD2: 3844 }); /* 62m horizontal */
+      }
+    }
+    window.__PHASE9__ = p9Stats;
   }
 
   /* — PINNACLES + CROCKETS — the skyline forest, one draw call — */
