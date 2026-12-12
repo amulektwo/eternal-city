@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'0abe097a5a5e06425cb93bfe197bdfb687c558e99da953d30368d96b6977a9f3';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ed73de52edb0abdff5a88ce4de688ac46e6ae9414ebf6fb5ceae988ba20381c2';
 
 try {
 
@@ -1628,8 +1628,57 @@ const archGlowTex = canvasTex(512, (g,w,h)=>{
   g.quadraticCurveTo(w*.89, h*.16, w*.89, h*.36);
   g.lineTo(w*.89, h*.965); g.closePath(); g.fill();
 }, 256);
-MAT.glowArch = new THREE.MeshStandardMaterial({ color:0xfff3d2, emissive:0xffd98a,
-  emissiveIntensity:2.1, roughness:.4, alphaMap:archGlowTex, alphaTest:.5 });
+/* Phase 9D: Luminous celestial stained-glass emissiveMap for all district windows
+   (height=512, width=256 honoring canvasTex(height, fn, width); 0 extra tris/draws) */
+const archStainedTex = canvasTex(512, (g, w, h) => {
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+  g.save();
+  g.beginPath();
+  g.moveTo(w*.11, h*.965); g.lineTo(w*.11, h*.36);
+  g.quadraticCurveTo(w*.11, h*.16, w/2, h*.055);
+  g.quadraticCurveTo(w*.89, h*.16, w*.89, h*.36);
+  g.lineTo(w*.89, h*.965); g.closePath();
+  g.clip();
+  /* restrained celestial jewel vertical gradient: sapphire -> aquamarine -> champagne gold -> pearl core */
+  const vg = g.createLinearGradient(0, 0, 0, h);
+  vg.addColorStop(0.00, '#2a5ec2');
+  vg.addColorStop(0.24, '#368a96');
+  vg.addColorStop(0.52, '#f0ca6c');
+  vg.addColorStop(0.78, '#468a9e');
+  vg.addColorStop(1.00, '#2b56aa');
+  g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  /* warm sunlit pearl-gold inner core */
+  const cg = g.createRadialGradient(w*.5, h*.52, 6, w*.5, h*.52, w*.44);
+  cg.addColorStop(0.0, 'rgba(255,248,224,0.92)');
+  cg.addColorStop(0.55, 'rgba(246,210,120,0.52)');
+  cg.addColorStop(1.0, 'rgba(42,94,194,0.0)');
+  g.fillStyle = cg; g.fillRect(0, 0, w, h);
+  /* diamond-pane leadwork lattice */
+  g.strokeStyle = 'rgba(72,56,22,0.58)'; g.lineWidth = 2.5;
+  for (let y = h*.24; y < h*1.12; y += 30){
+    g.beginPath(); g.moveTo(w*.08, y); g.lineTo(w*.92, y - 96); g.stroke();
+    g.beginPath(); g.moveTo(w*.08, y - 96); g.lineTo(w*.92, y); g.stroke();
+  }
+  /* luminous golden rose medallion in pointed arch head */
+  const ry = h * .23;
+  const rg = g.createRadialGradient(w/2, ry, 2, w/2, ry, w*.17);
+  rg.addColorStop(0.0, '#fff6d4');
+  rg.addColorStop(0.65, '#f0be52');
+  rg.addColorStop(1.0, '#2c6aa8');
+  g.fillStyle = rg; g.beginPath(); g.arc(w/2, ry, w*.17, 0, TAU); g.fill();
+  g.strokeStyle = '#6c5218'; g.lineWidth = 5;
+  g.beginPath(); g.arc(w/2, ry, w*.17, 0, TAU); g.stroke();
+  /* golden central mullion & horizontal transoms */
+  g.lineWidth = 6;
+  g.beginPath(); g.moveTo(w/2, h*.33); g.lineTo(w/2, h*.97); g.stroke();
+  for (const yy of [.36, .58, .79]){
+    g.beginPath(); g.moveTo(w*.11, h*yy); g.lineTo(w*.89, h*yy); g.stroke();
+  }
+  g.restore();
+}, 256);
+archStainedTex.anisotropy = 8;
+MAT.glowArch = new THREE.MeshStandardMaterial({ color:0xfff4dc, emissive:0xffffff,
+  emissiveMap:archStainedTex, emissiveIntensity:1.85, roughness:.34, alphaMap:archGlowTex, alphaTest:.5 });
 
 /* THE GOLD FROM ABOVE (2026-08-12): from the Wings the street-gold fields
    read matte mustard — a horizontal metal mirrors the ZENITH (the one
@@ -11456,6 +11505,34 @@ laceGold.onBeforeCompile = softenPaving;
       const tp = Wb(0, hd + .35);
       const tGeo = p9UvQuad(new THREE.PlaneGeometry(DW - .08, 1.35).rotateX(-PI/2), fam.id % 2, fam.id >> 1);
       B.inlay.push(xf(tGeo, tp[0], .016, tp[1], b.ry));
+    });
+
+    /* --- STAGE 9D: Upper Facade Sculpted Rose Medallion Windows & Grounded Sill Corbels --- */
+    p9Passes.push((b, fam, Wb, DW, DH, B) => {
+      const hd = b.dpt * .5, face = hd + .25, gKey = fam.goldKey;
+      /* Small celestial rose-window medallion centered in upper facade gable where height permits */
+      if (b.h >= 12.5 && (fam.id === 0 || fam.id === 3)){
+        const ry = b.h - 1.45;
+        const rp = Wb(0, face + .10);
+        const rim = new THREE.TorusGeometry(.58, .07, 6, 16);
+        B[gKey].push(xf(rim, rp[0], ry, rp[1], b.ry));
+        const inner = new THREE.TorusGeometry(.24, .04, 5, 12);
+        B.goldLeaf.push(xf(inner, rp[0], ry, rp[1], b.ry));
+        const glass = new THREE.CircleGeometry(.52, 14);
+        B.glow.push(xf(glass, rp[0], ry, rp[1] - Math.cos(b.ry)*.02, b.ry));
+      }
+      /* Grounded marble corbel brackets supporting the lower-story front window sills */
+      const cols = Math.max(2, b.w / 2.7 | 0);
+      const sillY = b.h * .52 + .22;
+      if (sillY < b.h - 2.0){
+        for (let ci = 0; ci < cols; ci++){
+          const lx = b.w * ((ci + .5) / cols - .5);
+          for (const ox of [-.52, .52]){
+            const cp = Wb(lx + ox, face + .10);
+            B.stone.push(xf(new THREE.BoxGeometry(.14, .26, .18), cp[0], sillY, cp[1], b.ry));
+          }
+        }
+      }
     });
 
     /* --- STAGE_HOOK_9C_9D_9E_9F --- */
