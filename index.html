@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f26e78eaa9f256a37dafdc81fd6eeee920d43f03225aa0ffbc1cae7ca3bf64ef';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'eef96af6620f2037af48689369a5f41f730be96597d1e2abb235745e6c414d21';
 
 try {
 
@@ -5761,58 +5761,81 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
        walk clear at z −2..1. Bridges sit in the two collider gaps. */
     const SX = -72.5, EX = -114, SZC = 2.5, SW = 2.2;
     const LEN = SX - EX;
-    /* bed + curbs */
+    /* bed + curbs + Phase 7E refined gilded marble coping & ceremonial wall outlet */
     P.crimson.push(xf(new THREE.BoxGeometry(LEN, .06, SW + .3), (SX+EX)/2, .03, SZC));
-    for (const s of [-1, 1])
-      P.white.push(xf(new THREE.BoxGeometry(LEN, .35, .45), (SX+EX)/2, .17, SZC + s*(SW/2 + .35)));
-    /* the spill lip at the court end + the grate at the wall */
+    for (const s of [-1, 1]){
+      const cz = SZC + s*(SW/2 + .35);
+      P.white.push(xf(new THREE.BoxGeometry(LEN, .35, .45), (SX+EX)/2, .17, cz));
+      /* flush gilded coping inlay line + inner bevel edge along both marble banks (within curb footprint) */
+      P.gold.push(xf(new THREE.BoxGeometry(LEN, .025, .085), (SX+EX)/2, .355, cz));
+      P.gold.push(xf(new THREE.BoxGeometry(LEN, .04, .04), (SX+EX)/2, .33, SZC + s*(SW/2 + .13)));
+      /* rhythmic coping-stone joint bands & pearl cap studs along straight reaches (clear of bridges) */
+      for (let xk = SX - 3.5; xk >= EX + 3.0; xk -= 5.0){
+        if (Math.abs(xk - (-77)) < 2.6 || Math.abs(xk - (-110.5)) < 2.6) continue;
+        P.gold.push(xf(new THREE.BoxGeometry(.09, .05, .46), xk, .355, cz));
+        P.pearl.push(xf(new THREE.OctahedronGeometry(.055, 1), xk, .41, cz));
+      }
+    }
+    /* the spill lip at the court end + sculpted ceremonial arch frame at the wall outlet */
     P.gold.push(xf(new THREE.BoxGeometry(.5, .22, SW + .9), SX + .2, .30, SZC));
+    P.gold.push(xf(new THREE.CylinderGeometry(.07, .07, SW + .7, 8).rotateX(PI/2), SX - .06, .34, SZC));
     P.white.push(xf(new THREE.BoxGeometry(1.0, 2.6, SW + 1.4), EX - .3, 1.3, SZC));
+    P.gold.push(xf(new THREE.BoxGeometry(1.08, .12, SW + 1.52), EX - .3, 2.62, SZC));
+    P.gold.push(xf(new THREE.TorusGeometry(SW * 0.48, .075, 6, 18, PI).rotateY(PI/2), EX + .20, .82, SZC));
+    P.gold.push(xf(new THREE.BoxGeometry(.18, .28, .22), EX + .22, 1.92, SZC));
     P.crimson.push(xf(new THREE.BoxGeometry(.2, 1.0, SW - .2), EX + .22, .5, SZC));
-    /* the living water — one shader ribbon flowing toward the wall */
+    /* Phase 7E: unified crystalline living-water canal matching riverMat (westward flow -x + confluence shimmer) */
     const strMat = new THREE.ShaderMaterial({
-      transparent:true, depthWrite:false,
-      uniforms:{ uTime:{value:0},
-                 uMirror: RIVER.mirTex, uMirMat: RIVER.mirMat, uWAmp: RIVER.mirAmp },
-      vertexShader:`varying vec2 vUv; varying vec3 vW; varying vec4 vM;
+      transparent: true, depthWrite: false,
+      uniforms: { uTime: RIVER.time, uWTint: RIVER.tint, uQual: RIVER.qual,
+                  uMirror: RIVER.mirTex, uMirMat: RIVER.mirMat, uWAmp: RIVER.mirAmp },
+      vertexShader: `varying vec2 vUv; varying vec3 vW; varying vec4 vM;
         uniform mat4 uMirMat;
         void main(){ vUv = uv;
-          vW = (modelMatrix*vec4(position,1.0)).xyz;
+          vW = (modelMatrix * vec4(position, 1.0)).xyz;
           vM = uMirMat * vec4(vW, 1.0);
-          gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-      fragmentShader:`uniform float uTime, uWAmp; uniform vec3 uWTint;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uTime, uWAmp, uQual; uniform vec3 uWTint;
         uniform sampler2D uMirror;
         varying vec2 vUv; varying vec3 vW; varying vec4 vM;
-        float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-        float n2(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
-          return mix(mix(h2(i),h2(i+vec2(1,0)),u.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),u.x), u.y); }
+        ${WATER_GLSL}
         void main(){
-          float x = vUv.x*18.0 + uTime*.50;      /* flow toward the wall */
-          float a = n2(vec2(x, vUv.y*3.0));
-          float b = n2(vec2(x*1.9 + 7.0, vUv.y*5.0 - uTime*.22));
-          float glint = smoothstep(.55, .95, a*.55 + b*.55);
-          float edge = smoothstep(0.0,.18,vUv.y)*smoothstep(1.0,.82,vUv.y);
-          vec3 col = mix(vec3(.42,.62,.86), vec3(.95,.99,1.0), glint) * uWTint;
-          float aOut = (0.52 + glint*.4) * edge;
-          /* LAW 31 — the canal holds the wall and the bridges (shared
-             mirror; see riverMat for the construction) */
-          vec4 mp = vM; mp.xy += (vec2(a, b) - .5) * .05 * mp.w;
-          vec3 refl = texture2DProj(uMirror, mp).rgb;
+          float h;
+          vec3 N = waterSample(vW.xz, vec2(-0.62, 0.0), uTime, uQual, h);
           vec3 V = normalize(cameraPosition - vW);
-          float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.2);
+          vec3 L = normalize(vec3(-0.63, 0.56, -0.49));
+          vec3 H = normalize(L + V);
+          float ndv = clamp(dot(N, V), 0.0, 1.0);
+          float fres = pow(1.0 - ndv, 2.9);
+          float spec = pow(max(dot(N, H), 0.0), 46.0) * 0.65;
+          float edge = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
+          float bankRipple = (1.0 - smoothstep(0.04, 0.22, min(vUv.y, 1.0 - vUv.y))) * smoothstep(0.45, 0.88, h) * 0.24;
+          /* confluence white-water shimmer where the court rill spills into the canal head */
+          float confFoam = smoothstep(0.92, 1.0, vUv.x) * (0.45 + 0.55 * smoothstep(0.35, 0.85, h)) * 0.42;
+          vec3 shallowCol = vec3(0.76, 0.90, 0.96);
+          vec3 deepCol    = vec3(0.38, 0.62, 0.84);
+          vec3 skyGold    = vec3(1.00, 0.96, 0.86);
+          vec3 col = mix(shallowCol, deepCol, edge * 0.72);
+          col = mix(col, skyGold, clamp(fres * 0.56 + smoothstep(0.52, 0.90, h) * 0.28 + confFoam + bankRipple, 0.0, 0.88));
+          col += vec3(1.0, 0.96, 0.82) * spec;
+          col *= uWTint;
+          float aOut = clamp((0.36 + edge * 0.18 + fres * 0.36 + spec * 0.42 + confFoam * 0.45 + bankRipple * 0.30) * edge, 0.0, 0.88);
+          /* LAW 31 — shared planar mirror rippled by analytic water normal */
+          vec4 mp = vM; mp.xy += N.xz * 0.055 * mp.w;
+          vec3 refl = texture2DProj(uMirror, mp).rgb;
           vec2 uvp = mp.xy / max(mp.w, 1e-5);
-          float mw = uWAmp * (0.24 + 0.55*fres) * edge
-            * smoothstep(0.0,.05,uvp.x) * smoothstep(1.0,.95,uvp.x)
-            * smoothstep(0.0,.05,uvp.y) * smoothstep(1.0,.95,uvp.y);
+          float mw = uWAmp * (0.20 + 0.56 * fres) * edge
+            * smoothstep(0.0, .05, uvp.x) * smoothstep(1.0, .95, uvp.x)
+            * smoothstep(0.0, .05, uvp.y) * smoothstep(1.0, .95, uvp.y);
           if (mp.w <= 0.0) mw = 0.0;
-          col = mix(col, refl, mw);
-          aOut = mix(aOut, max(aOut, 0.88) * edge, mw);
+          col = mix(col, refl * vec3(1.0, 0.99, 0.96), mw);
+          aOut = mix(aOut, max(aOut, 0.84) * edge, mw);
           gl_FragColor = vec4(col, aOut);
         }`
     });
-    strMat.uniforms.uWTint = RIVER.tint;
     const stream = new THREE.Mesh(new THREE.PlaneGeometry(LEN, SW).rotateX(-PI/2), strMat);
     stream.position.set((SX+EX)/2, .14, SZC);
+    stream.userData.extOnly = true;
     scene.add(stream);
     tickers.push(t=>{ strMat.uniforms.uTime.value = t; });
     /* the two bridges — marble slab, steps both banks, gold rails */
@@ -5875,11 +5898,14 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       for (const s2 of [-1, 1]){
         const px2 = (x0+x1)/2 + Math.cos(ang)*s2*(w/2 + .09), pz2 = (z0+z1)/2 - Math.sin(ang)*s2*(w/2 + .09);
         P.white.push(xf(new THREE.BoxGeometry(.1, .11, len), px2, .055, pz2, ang));
+        /* Phase 7E: flush golden inlay strip atop marble river curbs (within existing curb width) */
+        P.gold.push(xf(new THREE.BoxGeometry(.035, .016, len), px2, .114, pz2, ang));
       }
     }
     const course = new THREE.Mesh(
       mergeGeometries(parts.map(g=> g.index ? g.toNonIndexed() : g)), riverMat(0, 0, .34, true));
     course.frustumCulled = false;
+    course.userData.extOnly = true;
     scene.add(course);
     /* two weirs on the approach — marble lips with white-water breaks */
     const wr10 = mulberry32(2210);
@@ -5923,8 +5949,11 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     tickers.push(t=>{ weirMat.uniforms.uTime.value = t; });
     /* crossing stones — one ford per leg where the walkers pass */
     for (const [fx2, fz2, fa2] of [[2.12, -45, 0], [-16, -34, PI/2], [-34, -12, 0], [-52, 2.2, PI/2]]){
-      P.white.push(xf(new THREE.BoxGeometry(.84, .07, .56), fx2, .1, fz2, fa2));
-      P.white.push(xf(new THREE.BoxGeometry(.84, .07, .56), fx2 + (fa2 ? .95 : 0), .1, fz2 + (fa2 ? 0 : .95), fa2));
+      for (const step of [0, 1]){
+        const sx2 = fx2 + (step && fa2 ? .95 : 0), sz2 = fz2 + (step && !fa2 ? .95 : 0);
+        P.white.push(xf(new THREE.BoxGeometry(.84, .07, .56), sx2, .1, sz2, fa2));
+        P.gold.push(xf(new THREE.BoxGeometry(.86, .018, .05), sx2, .136, sz2, fa2));
+      }
     }
   }
 
