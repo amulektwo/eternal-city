@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ffa94cf36541bad2a319bc578ddaabc8a351043c769ad3358246e6cd030dbd1c';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'6cee9649639bcf6b8937e0e39d726a5dd6c218e8c4bd04735614995952d8e4c9';
 
 try {
 
@@ -6279,6 +6279,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   tickers.push(t=>{ breathU.value = t; });
   const addBreath = (mat, amp)=>{
     const prev = mat.onBeforeCompile;
+    mat.customProgramCacheKey=()=>`canopy-breath-${amp}`;
     mat.onBeforeCompile = (sh)=>{
       if (prev) prev(sh);
       sh.uniforms.uBreath = breathU;
@@ -6298,11 +6299,45 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         gl_Position = projectionMatrix * mvPosition;`);
     };
   };
+  // 6C · One painted, veined blade serves the existing canopy cards,
+  // falling leaves, and the perforated surfaces of the older clusters.
+  const leafTex=canvasTex(128,(g,w,h)=>{
+    const blade=g.createLinearGradient(20,0,108,0);
+    for(const [p,c] of [[0,'#ffed9b'],[.32,'#dca738'],[.49,'#fff7c7'],[.54,'#f1c75a'],[1,'#fffada']])
+      blade.addColorStop(p,c);
+    g.fillStyle=blade;
+    g.beginPath();g.moveTo(64,2);
+    g.bezierCurveTo(87,27,125,85,64,124);
+    g.bezierCurveTo(5,83,43,38,64,2);
+    g.closePath();g.fill();
+    g.save();g.clip();
+    g.lineWidth=1.5;g.strokeStyle='#fff1ab';
+    for(let i=0;i<9;i++)for(const side of [-1,1]){
+      const y=36+i*10;
+      g.beginPath();g.moveTo(64,y);
+      g.quadraticCurveTo(64+18*side,y-7,64+35*side,y-32);
+      g.stroke();
+    }
+    g.lineWidth=2.4;g.strokeStyle='#fff9dc';
+    g.beginPath();g.moveTo(64,5);g.quadraticCurveTo(62,70,64,126);g.stroke();
+    g.restore();
+  });
+  const clusterTex=canvasTex(256,(g,w,h)=>{
+    const rand=mulberry32(61550);
+    for(let i=0;i<40;i++){
+      g.save();g.translate(rand()*w,rand()*h);g.rotate(rand()*TAU);
+      const l=38+rand()*42;
+      g.drawImage(leafTex.image,-l*.5,-l*.5,l,l);g.restore();
+    }
+  });
+  clusterTex.wrapS=clusterTex.wrapT=THREE.RepeatWrapping;
+  const clusterSurface=()=>new THREE.MeshStandardMaterial({
+    map:clusterTex, alphaTest:.33, color:0xffe9af, emissive:0xf2b641,
+    emissiveIntensity:.34, roughness:.43, metalness:.24, envMapIntensity:.88 });
   /* luminous canopy — instanced emissive-gold leaf clusters forming a dome */
   {
     const leafN = 620;   /* full buffer — the tier trims via InstancedMesh.count */
-    const leafMat = new THREE.MeshStandardMaterial({ color:0xf0c96a, emissive:0xcf8f1e,
-      emissiveIntensity:.55, roughness:.42, metalness:.35, envMapIntensity:1.0 });
+    const leafMat = clusterSurface();
     addBreath(leafMat, .14);
     const leafI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0), leafMat, leafN);
     const ld = new THREE.Object3D();
@@ -6333,8 +6368,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
      beneath the lifted skirt — the lanterns hang free. */
   {
     const cr = mulberry32(303);
-    const crownMat = new THREE.MeshStandardMaterial({ color:0xf0c96a, emissive:0xcf8f1e,
-      emissiveIntensity:.55, roughness:.42, metalness:.35, envMapIntensity:1.0 });
+    const crownMat = clusterSurface();
     addBreath(crownMat, .16);   /* S-3 — the spreading crown breathes with the dome */
     const spots = [];
     /* the skirt: ten clumps with air between them */
@@ -6404,28 +6438,18 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   {
     const lr = mulberry32(707);
     const lrr = (a,b)=> a + lr()*(b-a);
-    const leafTex = canvasTex(64, (g,w,h)=>{
-      g.clearRect(0,0,w,h);
-      g.fillStyle = '#f6d98d';
-      g.beginPath();
-      g.moveTo(w/2, 2);
-      g.quadraticCurveTo(w*.92, h*.38, w/2, h-2);
-      g.quadraticCurveTo(w*.08, h*.38, w/2, 2);
-      g.fill();
-      g.strokeStyle = '#caa14e'; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(w/2, 4); g.lineTo(w/2, h-4); g.stroke();
-    }, 64);
     const cardMat = new THREE.MeshStandardMaterial({
       map:leafTex, alphaTest:.45, side:THREE.DoubleSide,
-      color:0xf3d27a, emissive:0xcf8f1e, emissiveIntensity:.7,
+      color:0xffefbf, emissive:0xffce61, emissiveIntensity:.39,
       roughness:.5, metalness:.3, envMapIntensity:.9 });
+    addBreath(cardMat,.095);
     /* THE CROWN DOUBLED (TRANSFIGURED): ~9,800 cards, two golds by
        instanceColor (amber undersides, white-gold crowns), wider span,
        drooping skirt, and low-hanging tips per board-03. One draw. */
     const CARDS = 9800;
     const cardI = new THREE.InstancedMesh(new THREE.PlaneGeometry(.6,.95), cardMat, CARDS);
     const cd = new THREE.Object3D();
-    const AMBER = new THREE.Color('#caa14e'), BRIGHT = new THREE.Color('#ffeec2');
+    const AMBER = new THREE.Color('#d8a532'), BRIGHT = new THREE.Color('#fff5cd');
     for (let i = 0; i < CARDS; i++){
       let x, y, z;
       if (i < 5400){            /* the dome */
@@ -6448,7 +6472,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       cd.scale.setScalar(lrr(.7,1.45));
       cd.updateMatrix();
       cardI.setMatrixAt(i, cd.matrix);
-      cardI.setColorAt(i, lr() < .42 ? AMBER : BRIGHT);
+      cardI.setColorAt(i, lr() < .49-(y-25)*.018 ? AMBER : BRIGHT);
     }
     cardI.computeBoundingSphere(); cardI.boundingSphere.radius += .5;  /* full tier plus shader sway */
     cardI.userData.fullCount = CARDS; TR.instanced.push(cardI);
