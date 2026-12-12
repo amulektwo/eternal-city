@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e72faca4471ab5f6cb0999c3ae6a683449b3b0211fae1df244119a086ad1b2fd';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'3f107e837c2d793c14040f4413991f64f730ed80cfb0de62f1d0514cee03b613';
 
 try {
 
@@ -12027,7 +12027,7 @@ laceGold.onBeforeCompile = softenPaving;
       if (G.children.length){
         G.visible = false;
         scene.add(G);
-        districtNearCraft.push({ g: G, x: b.x, z: b.z, maxD2: 3844 }); /* 62m horizontal */
+        districtNearCraft.push({ g: G, x: b.x, z: b.z, maxD2: 3364 }); /* Phase 10H: 58m LOD headroom under 700k */
       }
     }
     p9Stats.audit = { stage: '9J', roseLocalFixed: true, balconyBeltClearance: true, sillBalconyDedupe: true };
@@ -12125,6 +12125,12 @@ laceGold.onBeforeCompile = softenPaving;
       { k:11, name:'Asher (SSE Skyline Wing)',    pos:[-72, 34.0, 126],   look:[0, 16, 0],     focus:'High aerial skyline panorama — all 4 families, domes & spires' }
     ];
     window.__PHASE10_VISTAS__ = gates12;
+    window.__PHASE10__ = {
+      stages: ['10A','10B','10C','10D','10E','10F','10G','10H'],
+      atlases: { celestialDome:'512x1024', domeDrum:'256x1024', balconyRailWrap:'RepeatWrapping' },
+      nearCraftRadiusM: 58,
+      vistasCount: gates12.length
+    };
   }
 }
 
