@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1960de2cd9e32eea00ac2f0b2bc6453443b0788e0141ad93c4b2e1696ab48976';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'47b332a36bfccc84200240a5df87d294d47fe15f586e2f26d734f600c1732d1b';
 
 try {
 
@@ -1697,6 +1697,186 @@ MAT.goldSt.onBeforeCompile = sh => {
       totalEmissiveRadiance += vec3(0.912, 0.563, 0.142) * (.19 + .27 * pow(dn, 1.6));
     }`);
 };
+
+/* ================================================================
+   PHASE VIII — SACRED INTERIOR FOUNDATION (8A)
+   Room-local visibility groups, safe geometry normalization, and
+   interior-only marble, pearl stone, and differentiated gold finishes.
+   Global MAT.* and exterior pools remain strictly untouched.
+================================================================ */
+function safeMerge(parts){
+  if (!parts || !parts.length) throw new Error('safeMerge: empty parts');
+  const norm = parts.map(raw => {
+    const g = raw.index ? raw.toNonIndexed() : raw.clone();
+    if (!g.attributes.normal) g.computeVertexNormals();
+    if (!g.attributes.uv){
+      const n = g.attributes.position.count;
+      g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+    }
+    for (const k of Object.keys(g.attributes)){
+      if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    }
+    return g;
+  });
+  const merged = mergeGeometries(norm, false);
+  if (!merged) throw new Error('safeMerge: mergeGeometries returned null');
+  merged.computeBoundingSphere();
+  return merged;
+}
+function p8Rng(seed){
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const HALL_CRAFT = new THREE.Group(); HALL_CRAFT.name = 'PHASE8.HALL_CRAFT'; scene.add(HALL_CRAFT);
+const SANC_CRAFT = new THREE.Group(); SANC_CRAFT.name = 'PHASE8.SANC_CRAFT'; scene.add(SANC_CRAFT);
+
+const INT_MAT = (() => {
+  const r8 = p8Rng(20260801);
+  /* 1. Honed Calacatta cathedral column marble — crisp warm ivory with graceful gold & dove-grey veining */
+  const colMarbleTex = canvasTex(1024, (g, w, h) => {
+    g.fillStyle = '#f6f1e6';
+    g.fillRect(0, 0, w, h);
+    /* subtle stone warmth clouds */
+    for (let i = 0; i < 42; i++){
+      const x = r8()*w, y = r8()*h, rad = 70 + r8()*180;
+      const gr = g.createRadialGradient(x, y, 4, x, y, rad);
+      gr.addColorStop(0, i % 2 === 0 ? 'rgba(232,221,200,0.22)' : 'rgba(255,252,245,0.26)');
+      gr.addColorStop(1, 'rgba(246,241,230,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
+    }
+    /* primary & secondary diagonal marble veins (dove-grey + warm champagne gold) */
+    for (let v = 0; v < 26; v++){
+      const goldVein = (v % 3 === 0);
+      g.strokeStyle = goldVein ? `rgba(196,164,108,${0.14 + r8()*0.14})` : `rgba(154,146,136,${0.12 + r8()*0.14})`;
+      g.lineWidth = goldVein ? (1.2 + r8()*2.4) : (1.6 + r8()*3.4);
+      let x = r8()*w, y = 0;
+      g.beginPath(); g.moveTo(x, y);
+      for (let s = 1; s <= 14; s++){
+        x += (r8() - 0.36) * 85;
+        y = (s / 14) * h;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    /* fine vertical fluting shadow cues for classical shafts */
+    for (let f = 0; f < 24; f++){
+      const fx = (f / 24) * w;
+      const fg = g.createLinearGradient(fx, 0, fx + w/24, 0);
+      fg.addColorStop(0.0, 'rgba(130,118,98,0.13)');
+      fg.addColorStop(0.22, 'rgba(255,253,247,0.10)');
+      fg.addColorStop(0.55, 'rgba(255,252,244,0.0)');
+      fg.addColorStop(0.85, 'rgba(130,118,98,0.11)');
+      fg.addColorStop(1.0, 'rgba(130,118,98,0.13)');
+      g.fillStyle = fg; g.fillRect(fx, 0, w/24 + 1, h);
+    }
+  }, 1024);
+  colMarbleTex.wrapS = colMarbleTex.wrapT = THREE.RepeatWrapping;
+  colMarbleTex.anisotropy = 8;
+
+  /* 2. Warm alabaster-champagne ashlar wall marble — creates cathedral value separation behind gold & white columns */
+  const wallMarbleTex = canvasTex(1024, (g, w, h) => {
+    g.fillStyle = '#e4d8c3';
+    g.fillRect(0, 0, w, h);
+    /* subtle horizontal ashlar stone courses */
+    const rows = 12, cols = 6, rh = h / rows, cw = w / cols;
+    for (let r = 0; r < rows; r++){
+      const off = (r % 2) * (cw * 0.5);
+      for (let c = -1; c <= cols; c++){
+        const shade = (r8() - 0.5) * 10;
+        g.fillStyle = `rgb(${228 + shade | 0},${215 + shade | 0},${193 + shade | 0})`;
+        g.fillRect(c*cw + off + 1, r*rh + 1, cw - 2, rh - 2);
+      }
+      g.strokeStyle = 'rgba(148,130,102,0.22)';
+      g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(0, r*rh); g.lineTo(w, r*rh); g.stroke();
+    }
+    /* delicate warm veining across ashlar blocks */
+    for (let v = 0; v < 22; v++){
+      g.strokeStyle = v % 2 === 0 ? 'rgba(176,148,104,0.16)' : 'rgba(140,128,112,0.14)';
+      g.lineWidth = 1.2 + r8()*2.2;
+      let x = r8()*w, y = r8()*h;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 8; k++){
+        x += (r8() - 0.45) * 110;
+        y += (r8() - 0.48) * 70;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  }, 1024);
+  wallMarbleTex.wrapS = wallMarbleTex.wrapT = THREE.RepeatWrapping;
+  wallMarbleTex.repeat.set(3, 1.5);
+  wallMarbleTex.anisotropy = 8;
+
+  const addIntRim = (mat, key, colVec, strength, power) => {
+    mat.customProgramCacheKey = () => key;
+    mat.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        {
+          vec3 nSafe = normalize(normal + vec3(0.0, 0.0, 1e-5));
+          vec3 vSafe = normalize(vViewPosition + vec3(0.0, 0.0, 1e-5));
+          float dnI = clamp(dot(nSafe, vSafe), 0.0, 1.0);
+          totalEmissiveRadiance += vec3(${colVec}) * (${strength.toFixed(3)} * pow(max(0.0, 1.0 - dnI), ${power.toFixed(2)}));
+        }`);
+    };
+    return mat;
+  };
+
+  const marbleColumn = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xfaf5eb, map: colMarbleTex, roughness: .34, metalness: .04, envMapIntensity: .52
+  }), 'intMarbleCol:0.13', '1.0, 0.96, 0.86', 0.13, 3.0);
+
+  const marbleWall = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xe6dac5, map: wallMarbleTex, roughness: .56, metalness: .03, envMapIntensity: .34,
+    side: THREE.DoubleSide
+  }), 'intMarbleWall:0.06', '0.96, 0.90, 0.78', 0.06, 3.4);
+
+  const marbleVault = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xebe0cc, map: wallMarbleTex, roughness: .58, metalness: .03, envMapIntensity: .34,
+    side: THREE.DoubleSide
+  }), 'intMarbleVault:0.07', '0.98, 0.92, 0.80', 0.07, 3.2);
+
+  const pearlStone = new THREE.MeshPhysicalMaterial({
+    color: 0xfbf6ec, roughness: .22, metalness: .06,
+    clearcoat: .85, clearcoatRoughness: .22, iridescence: .36, iridescenceIOR: 1.36,
+    iridescenceThicknessRange: [190, 440], sheen: .20, sheenRoughness: .38,
+    sheenColor: new THREE.Color(0xfff2d8), envMapIntensity: .92
+  });
+
+  /* Three differentiated sacred gold finishes (all bloom-safe < 1.8) */
+  const goldLeaf = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xffd772, emissive: 0xffc858, emissiveIntensity: .22,
+    roughness: .20, metalness: 1.0, envMapIntensity: 1.15
+  }), 'intGoldLeaf:0.20', '1.0, 0.82, 0.36', 0.20, 2.8);
+
+  const goldAntique = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xdca548, emissive: 0xb87e28, emissiveIntensity: .14,
+    roughness: .34, metalness: .95, envMapIntensity: .92
+  }), 'intGoldAnt:0.14', '0.92, 0.68, 0.26', 0.14, 3.0);
+
+  const goldAntiqueDS = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xdca548, emissive: 0xb87e28, emissiveIntensity: .14,
+    roughness: .34, metalness: .95, envMapIntensity: .92, side: THREE.DoubleSide
+  }), 'intGoldAntDS:0.14', '0.92, 0.68, 0.26', 0.14, 3.0);
+
+  const goldSatin = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xf2c566, emissive: 0xd8a23c, emissiveIntensity: .15,
+    roughness: .42, metalness: .90, envMapIntensity: .84
+  }), 'intGoldSat:0.13', '0.96, 0.74, 0.30', 0.13, 3.0);
+
+  return {
+    colMarbleTex, wallMarbleTex,
+    marbleColumn, marbleWall, marbleVault, pearlStone,
+    goldLeaf, goldAntique, goldAntiqueDS, goldSatin
+  };
+})();
 
 /* shared animated/registry lists */
 const tickers = [], nameplates = [], banners = [],
@@ -7651,8 +7831,8 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   /* interior columns + gold arches */
   const colPos = [];
   for (const cz of [CZ-7.5, CZ+7.5]) for (let cx=50; cx<=78; cx+=7) colPos.push([cx,cz]);
-  const colI = new THREE.InstancedMesh(new THREE.CylinderGeometry(.95,1.1,13.4,12), MAT.white, colPos.length);
-  const capI = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,.6,2.5), MAT.gold, colPos.length);
+  const colI = new THREE.InstancedMesh(new THREE.CylinderGeometry(.95,1.1,13.4,12), INT_MAT.marbleColumn, colPos.length);
+  const capI = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,.6,2.5), INT_MAT.goldAntique, colPos.length);
   const d = new THREE.Object3D();
   colPos.forEach(([x,z],i)=>{
     d.position.set(x,7.1,z); d.updateMatrix(); colI.setMatrixAt(i,d.matrix);
@@ -7722,7 +7902,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const heart = new THREE.CircleGeometry(.82, 20); heart.rotateY(-PI/2);
     scGlow.push(xf(heart, AX - .10, AY, AZ));
 
-    const sacGoldMesh = new THREE.Mesh(mergeGeometries(scGold.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+    const sacGoldMesh = new THREE.Mesh(safeMerge(scGold), INT_MAT.goldLeaf);
     sacGoldMesh.name = 'SANCTUARY.sacredCraft';
     sacGoldMesh.userData.extOnly = true;
     scene.add(sacGoldMesh);
@@ -7960,20 +8140,9 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   const CX=0, CZ=-72, R=17, H=14, GAP=24*D2R;
   /* circular wall with a south-facing opening (cylinder theta 0 = +Z);
      open shells must be double-sided or they vanish from inside */
-  const whiteDS = MAT.white.clone(); whiteDS.side = THREE.DoubleSide;
-  /* WO 009-A — THE INTERIOR VALUE BAND · DEPTH WITHOUT DARKNESS
-     The pale pixels behind the thrones are this wall. whiteDS is already
-     a HALL-LOCAL clone used by exactly one mesh (the rotunda arc), so
-     lowering its albedo cannot reach MAT.white or any exterior surface.
-     A deeper WARM cream — not grey, not dark — lets the carved thrones
-     and the emerald bow keep their own light and read against a field
-     that no longer matches them. Value only: roughness, metalness,
-     emissive and envMapIntensity are untouched, as is every global
-     light, exposure, bloom and grade. Zero geometry, zero new draws.
-     THE GLORY MAY BREATHE. THE LIGHT MUST NEVER LEAVE. */
-  whiteDS.color.setHex(0xe9e0cd);
-  const ivoryDS = MAT.ivory.clone(); ivoryDS.side = THREE.DoubleSide;
-  const goldDS  = MAT.gold.clone();  goldDS.side  = THREE.DoubleSide;
+  const whiteDS = INT_MAT.marbleWall;
+  const ivoryDS = INT_MAT.marbleVault;
+  const goldDS  = INT_MAT.goldAntiqueDS;
   {
     const arc = new THREE.CylinderGeometry(R, R, H, 64, 1, true, GAP, TAU-2*GAP);
     xf(arc, CX, H/2, CZ);
@@ -8096,7 +8265,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       new THREE.CylinderGeometry(.62, .62, .28, 10).translate(0, .14, 0),
       new THREE.BoxGeometry(1.15, .38, 1.15).translate(0, 8.8, 0),
     ].map(g=> g.toNonIndexed()));
-    const colInst = new THREE.InstancedMesh(colGeo, MAT.white, 16);
+    const colInst = new THREE.InstancedMesh(colGeo, INT_MAT.marbleColumn, 16);
     const cd = new THREE.Object3D();
     let ci = 0;
     for (const s of [-1, 1]) for (const zz of [-59.5, -63.8, -68.1, -72.4]){
@@ -14225,6 +14394,9 @@ function animate(){
       HALL.lightRefs.hallShaftMat.userData.walkBoost = 1 + .32*HALL.prog;
     if (HALL.doorShaftMat)
       HALL.doorShaftMat.userData.walkBoost = 1 - .28*HALL.prog;
+    /* Phase VIII room-local craft visibility: zero exterior/cross-room triangle bleed */
+    HALL_CRAFT.visible = (camera.position.z < -36 && Math.abs(camera.position.x) < 36);
+    SANC_CRAFT.visible = (!HALL.inside && camera.position.x > 28 && camera.position.z > -30 && camera.position.z < 18);
   }
 
   /* living things */
