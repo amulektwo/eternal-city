@@ -245,3 +245,7 @@ The five north crown sites now share one bearing/radius list for shafts, collars
 ## 2026-12-12 · Waterfall terrace crossing and outer wall
 
 The terrace at 225° now has two levels. The ground passage remains open beneath a gold-edged marble vault. Its springers stand at ±(8° − 0.012 radians) from the terrace axis. The 8.5 m walk spans the five terrace bays, with continuous rails. Use the optional sixth probe argument feetY=8.5 to inspect the upper deck. The default tests the lower path. The twelve gate breaks remain. The outer rail has a low marble parapet and the 79 solid bays have exterior pointed frames. No change to the terrace bench, waterfall, or gate locations.
+
+## 2026-12-12 · Mixed foundation stones
+
+The 79 solid bays retain the same wall surfaces, radius and height. Two staggered courses of mixed gemstones occupy y 0.24–1.36 m, framed in gold. A white marble sill rises to y 1.52 m. The upper wall remains marble below the existing gold coping. Maximum sill edging reaches 1.255 m from the wall centerline, inside the existing collision band. The Foundations tour looks toward y 0.80 m from its original flight path. The terrace vault and all gate openings are unchanged.

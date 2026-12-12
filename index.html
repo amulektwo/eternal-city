@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a603063d9d836226c85491e61c27717cf8247a998767e482ef2c43b9d979e339';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a39ff159d3a169df383bd5e6ef6ebf20322f60db02613e5d62543dbb4a2667d7';
 
 try {
 
@@ -3395,12 +3395,8 @@ async function initTransfiguration(){
     for (let k=0;k<12 && !open;k++) if (angDiff(a, k*PI/6) < GATE_HALF+0.012) open = true;
     if (!open) keep.push(a);
   }
-  /* LOOP 9 · PASS B — THE FOUNDATIONS (Rev 21:19-20): six jewel courses
-     banded low on the great wall by WORLD-Y in the wall's own material
-     (albedo strata + gilt separators + groove lips) — zero geometry,
-     zero draws. Scripture's red stones stay OUT per the red-retirement
-     ruling (flagged). Dark polished stone on white marble = L38 value
-     contrast; the bands read in shade by construction. */
+  /* Two low courses support the white marble. No change to the walk. */
+  const footing=.24, blockHeight=.56, sillY=footing+2*blockHeight;
   const wallMat = MAT.white.clone();
   wallMat.onBeforeCompile = (sh)=>{
     sh.vertexShader = sh.vertexShader
@@ -3448,19 +3444,8 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
      depth · columnar emerald + aquamarine prisms · pointed amethyst geode
      tips · waxy banded jade · clean topaz), facet-junction shadows with
      selective bright catches, fresnel silhouette light, sparse facet
-     sparkle. Facet detail rests by 90m so the causeway keeps a clean deep
-     course read (no distant shimmer). Courses, bond, mortar, gilt kept —
-     a BUILT wall of living stones. Zero geometry, zero draws.
-     LOOP 15 — THE RED SEATED (the Seer's ruling, 2026-07-11): the red-family
-     stones (jasper/sardius/chalcedony) entered — jasper the first foundation
-     at the base. Red on the outer wall is lawful architecture; L29 zero-red
-     binds the Tree and fruit only.
-     LOOP 16 — THE TWELVE COMPLETE (2026-07-12): sardonyx, chrysolite and
-     jacinth enter, and the stack takes Rev 21:19-20's EXACT order, all
-     twelve foundations, jasper the first to amethyst the twelfth. Beryl is
-     seated as aquamarine (beryl's sea-blue form), chrysoprase as jade-green.
-     Twelve courses climb y .35-7.34 of the 8m wall — the foundations are
-     garnished with ALL manner of precious stones, and the count is closed. */
+     sparkle. Facet detail rests by 90m. The palette follows the tour.
+     Red is permitted on the foundation, never on the Tree. */
   vec3 jewels[12];
   jewels[0]  = vec3(0.545, 0.149, 0.118);   /* 1 jasper (RED, opaque, banded)   */
   jewels[1]  = vec3(0.118, 0.247, 0.561);   /* 2 sapphire                       */
@@ -3499,27 +3484,28 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
   vec2 wPar = -vec2(dot(wView, wTan), wView.y) / (sign(vN + 0.0001) * max(abs(vN), 0.35));
   float wDist = length(cameraPosition - vWallP);
   float farFade = smoothstep(30.0, 90.0, wDist);
-  for (int k = 0; k < 12; k++){
-    float b0 = 0.35 + float(k)*0.59;
-    float inBand = step(b0, vWallY) * step(vWallY, b0 + 0.50);
-    if (inBand > 0.5){
-      float localY = vWallY - b0;
-      float stoneH = 0.25;
-      float row = floor(localY / stoneH);
-      float rowOff = mod(row, 2.0) * 0.6;               /* running bond */
-      float u = (vWallU + rowOff) / 1.2;                /* ~1.2m stones */
+  float localY = vWallY - ${footing.toFixed(3)};
+  const float stoneH = ${blockHeight.toFixed(3)};
+  const float stoneW = ${(TAU*WALL_R/(segN*6)).toFixed(7)};
+  float row = floor(localY / stoneH);
+  float u = vWallU / stoneW + row * 0.5;
+  float arcPixel = fwidth(vWallU);
+  vec2 jointAA = clamp(fwidth(vec2(u,localY/stoneH)),vec2(.002),vec2(.24));
+  if (localY >= 0.0 && localY < 2.0*stoneH){
       float colId = floor(u);
-      float fu = fract(u);
-      float fy = fract(localY / stoneH);
-      float awU = max(0.018, fwidth(fu) * 1.4);         /* crisp joints near, AA far */
-      float awY = max(0.035, fwidth(fy) * 1.4);
-      float edgeU = min(smoothstep(0.0, awU, fu), smoothstep(1.0, 1.0 - awU, fu));
-      float edgeY = min(smoothstep(0.0, awY, fy), smoothstep(1.0, 1.0 - awY, fy));
-      float stone = edgeU * edgeY;                      /* 1 stone face, 0 mortar */
+      float fu = fract(u), fy = fract(localY / stoneH);
+      /* Six paired columns carry all twelve types. A stride of five
+         interleaves the colors and an even offset varies each bay. */
+      float bay = floor(colId/6.0);
+      float shift = 2.0*mod(5.0*bay,6.0);
+      int k = int(mod(5.0*(2.0*colId+row)+shift,12.0));
+      vec2 edge = min(vec2(fu,fy),1.0-vec2(fu,fy));
+      vec2 face = smoothstep(vec2(.009,.019),vec2(.025,.048)+jointAA,edge);
+      float stone = face.x*face.y;
       float rnd = hash21(vec2(colId, row + float(k)*8.0));
       /* THE CLUSTER — facets in the stone's own local frame: every stone a
          distinct crystal cluster, and hash coords stay small (precision) */
-      vec2 fs = vec2(fu * 1.2, fy * 0.25);
+      vec2 fs = vec2(fu * stoneW, fy * stoneH);
       vec2 sSeed = vec2(rnd * 29.7, fract(rnd * 7.77) * 23.3);
       vec2 fid;
       vec2 vr = wallVoro(fs * vec2(gemA[k].x, gemA[k].y) + sSeed, fid);
@@ -3527,7 +3513,7 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
       vec3 fcol = jewels[k] * (0.42 + gemA[k].z * (fh - 0.35));
       fcol *= 0.85 + rnd * 0.30;                        /* whole-stone identity — the bond stays a masonry */
       /* facet detail rests when cells go sub-pixel (grazing/afar) or by 90m */
-      float cellPix = fwidth(vWallU) * gemA[k].x;
+      float cellPix = arcPixel * gemA[k].x;
       float detailFade = max(farFade, smoothstep(0.30, 0.75, cellPix));
       /* the inner layer, view-shifted — light entering the stone */
       vec2 did;
@@ -3549,21 +3535,9 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
       fcol += vec3(1.0, 0.97, 0.86) * spark * 0.50;
       /* detail rests at range and at grazing: the causeway reads clean deep courses */
       fcol = mix(fcol, jewels[k] * 0.52 * (0.85 + rnd * 0.30), detailFade * 0.85);
-      /* PASS B — THE STRATA OF THE STONES (L-1 rev 3, WO-20260714-03):
-         walking ALONG the wall the courses compressed to flat candy
-         stripes — the detail rest retires facets rightly but left pure
-         banding (per-stone rnd averages out across a grazing pixel).
-         Each course now carries a LOW-FREQUENCY value flow along the
-         arc — two octaves (~9.2m and ~2.7m wavelengths), per-course
-         phase and scale drift so neighbours never align — plus a soft
-         vertical gradient within the course (heavier foot, lighter
-         crown). Applied AFTER the rest mix, so grazing reads as banded
-         stone strata; wavelengths sit far above any pixel footprint
-         (the short octave is footprint-gated besides), so the flow can
-         never alias where the facets rest. The INNER FIRE inherits it
-         (gWallFire reads fcol below) — the strata live in shadow too. */
+      /* Keep the mineral variation legible at grazing angles. */
       float ck2 = float(k);
-      float flowPix = fwidth(vWallU);
+      float flowPix = arcPixel;
       /* meso STRATA BLOCKS — long segments (~3-4.5m, per-course length and
          offset) with a per-block hash value, edges AA'd by the pixel
          footprint; when a block falls under a pixel the value converges
@@ -3582,7 +3556,7 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
       float flowB = sin(vWallU * (2.30 + 0.40*fract(ck2*0.381)) + ck2*5.71);
       float flowBFade = 1.0 - smoothstep(0.4, 1.1, flowPix * 2.3);
       float strataFlow = 1.0 + 0.26*(mh - 0.5)*2.0 + 0.08*flowA;
-      strataFlow *= 0.94 + 0.12*smoothstep(0.0, 0.50, localY);
+      strataFlow *= 0.94 + 0.12*smoothstep(0.0, 1.0, fy);
       fcol *= strataFlow;
       gWallRest = stone;
       gWallFadeG = detailFade;
@@ -3592,7 +3566,11 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
       float bevel = (smoothstep(0.0,0.30,fy)-0.5)*0.5 + (0.5-smoothstep(0.70,1.0,fu))*0.5;
       fcol *= 1.0 + bevel*0.20;                         /* the cut-block read stays */
       fcol = min(fcol, vec3(1.35));                     /* bloom-safe ceiling */
-      vec3 mortarCol = vec3(0.13,0.11,0.09);
+      // Blend distant, subpixel facets toward their own luminance.
+      // The low footing recedes into haze beyond the central plaza.
+      float haze = .44*smoothstep(62.0,100.0,wDist);
+      fcol = mix(fcol,vec3(dot(fcol,vec3(.2126,.7152,.0722))),haze);
+      vec3 mortarCol = vec3(0.38,0.28,0.15);
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(mortarCol, fcol, stone), 0.96);
       /* hand the facet to the lighting stage: per-facet tilt + crystal gloss */
       gWallStone = stone * (1.0 - detailFade);
@@ -3607,10 +3585,10 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
          shadow. A quiet self-luminance floor in the stone's own color
          keeps the shadowed faces alive (far beneath the 1.8 bloom line). */
       gWallFire = fcol * stone * 0.26;
-    }
-    /* gilt separator above each course */
-    float gilt = step(b0 + 0.50, vWallY) * step(vWallY, b0 + 0.56);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.64, 0.24), gilt*0.95);
+  } else if (localY > 2.0*stoneH){
+    // Cool the sunlit marble locally without increasing the scene exposure.
+    diffuseColor.rgb = mix(diffuseColor.rgb,vec3(0.97,0.99,1.0),0.24);
+    gWallFire = vec3(0.23,0.34,0.48);
   }
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -3719,9 +3697,14 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
   mould(goldFrame,0,7.48,.37,.37,1.36,.13,PI/4);
   mould(stoneFrame,0,7.81,segLen+.06,.38,1.15,.24);
   mould(goldFrame,0,7.65,segLen+.06,.075,1.29,.08);
+  // Projecting marble sill and gold lips inside the collision band.
+  const sill = rampartBay(WALL_R,.16,2.46).translate(0,sillY+.08,0);
+  const edging = [rampartBay(WALL_R,.055,2.51).translate(0,sillY,0),
+                  rampartBay(WALL_R,.045,2.40).translate(0,footing,0)];
   const parapet=rampartBay(WALL_R+parapetOffset,.49,.16).translate(0,8.745,parapetOffset);
   const lip=rampartBay(WALL_R+parapetOffset,.065,.21).translate(0,9.0,parapetOffset);
   for(const [parts,mat,sites,label] of [[stoneFrame,MAT.white,keep,'arcade'],[goldFrame,MAT.gold,keep,'tracery'],
+      [[sill],MAT.white,keep,'sill'],[edging,MAT.gold,keep,'foundationTrim'],
       [[parapet],MAT.white,deck,'parapet'],[[lip],MAT.gold,deck,'coping']]){
     const mesh=new THREE.InstancedMesh(mergeGeometries(parts),mat,sites.length);
     sites.forEach((a,i)=>{
@@ -10435,7 +10418,7 @@ const GRAND_TOURS = [
     line:'the full ring of pearls, each gate named',
     pts:[], gaze:[], caps:[] },   /* generated from TRIBES below — ONE list rules */
   { key:'stones', name:'THE FOUNDATIONS', dur:130, closed:true, tension:.5,
-    line:'a low sweep along the twelve jewel courses of the wall',
+    line:'a low sweep along the twelve foundation stones',
     pts:[], gaze:[], caps:[] },   /* generated below, Rev 21:19-20 order */
 ];
 {
@@ -10470,8 +10453,7 @@ const GRAND_TOURS = [
     TR2.pts.push([Math.sin(a)*127.5, 14, Math.cos(a)*127.5]);
     TR2.pts.push([Math.sin(m)*121.5, 12.6, Math.cos(m)*121.5]);
   }
-  /* THE FOUNDATIONS — outside the wall, low in the jewel band (courses
-     climb y .35–7.34); swings out a little at the gates to clear the
+  /* THE FOUNDATIONS — outside the wall, looking down to the mixed stones; swings out a little at the gates to clear the
      portals, breathes in between. Stones named in the scripture's order
      as the sweep proceeds. */
   const TS = GRAND_TOURS.find(t=> t.key === 'stones');
@@ -10495,7 +10477,7 @@ const GRAND_TOURS = [
     ['AMETHYST','the twelfth, crowning'],
   ];
   /* OPEN GATES v2 · 3B — THE STRATIGRAPHY (approved, sheet 1E): the
-     corpus carries exactly twelve gates; each foundation course wears
+     corpus carries exactly twelve gates; each foundation stone wears
      its gate in the tour's own caption line. Text only (L1: the gate
      names verbatim from the corpus index). */
   const GATES12 = ['Gate 00 — Core Law & Genesis','Gate 1 — First Story & Eternal Identity',
@@ -10700,6 +10682,11 @@ function applyFlight(t, dt){
       if (T.gaze) for (const g of T.gaze) if (u >= g.a && u < g.b){ gz = g; break; }
       if (gz) _fv1.set(gz.x, gz.y, gz.z);
       else cv.getPointAt(T.closed ? (u + T.ahead) % 1 : Math.min(1, u + T.ahead), _fv1);
+      // Follow the low masonry from the existing flight path.
+      if (T.key === 'stones'){
+        const scale=(WALL_R+1.1)/Math.hypot(_fv1.x,_fv1.z);
+        _fv1.set(_fv1.x*scale, .80, _fv1.z*scale);
+      }
       /* smooth the gaze; a discontinuity (harness jump, mode hand-off) snaps */
       if (FLIGHT.lookSm.distanceTo(_fv1) > 30) FLIGHT.lookSm.copy(_fv1);
       else FLIGHT.lookSm.lerp(_fv1, 1 - Math.exp(-dt*2.4));
