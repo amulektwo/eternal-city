@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'be7a90e500d5f9cb0fd6aa716911c12e4088701bf9cd2f8ecab39fe6c2075d3d';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'d3bf58ff35c40edce766bfefae127d385b934151fc9b558a42fa41371c405a4b';
 
 try {
 
@@ -7009,24 +7009,32 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
    (Full creative authority — the Seer, 2026-07-20.)
 ================================================================ */
 {
-  const PB = 40, PTOP = 322, PH = PTOP - PB;
+  const PB = 32, PTOP = 322, PH = PTOP - PB;
   const gloryUni = { uTime:{ value:0 }, uAmp:{ value:1 } };
   const gloryMat = new THREE.ShaderMaterial({
     uniforms: gloryUni, transparent:true, depthWrite:false,
     side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     vertexShader:`varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){ vUv = uv; vN = normalize(normalMatrix*normal);
-        vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz);
+        vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz;
         gl_Position = projectionMatrix*mv; }`,
     fragmentShader:`uniform float uTime, uAmp; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){
-        float rise = fract(vUv.y*2.2 - uTime*0.12);            /* glory ascending */
-        float band = 0.55 + 0.45*sin(rise*6.28318);
-        float fres = pow(1.0 - abs(dot(vN, vV)), 1.6);         /* volumetric rim */
-        float vfade = smoothstep(1.0, 0.05, vUv.y);            /* dense at the Tree, dissolves into heaven */
-        float a = uAmp * vfade * (0.15 + 0.22*band) * (0.5 + 0.9*(0.35 + 0.65*fres));
-        vec3 col = mix(vec3(1.0,0.90,0.66), vec3(1.0,0.98,0.90), fres);   /* white-gold, whiter at the rim */
-        gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
+        // 6E · Normalized view chords darken neither the city nor the
+        // canopy. Density falls to zero at the tangent and both ends.
+        float h=vUv.y;
+        float chord=abs(dot(normalize(vN),normalize(vV)));
+        float feather=smoothstep(.06,.84,chord);
+        float heart=pow(chord,13.);
+        float fade=smoothstep(0.,.043,h)*(1.-smoothstep(.06,.97,h));
+        float az=vUv.x*6.2831853;
+        float phase=az+.075*sin(15.*h-.33*uTime)+.04*sin(7.*az-23.*h+.24*uTime);
+        float threads=pow(.5+.5*cos(phase*19.+14.*h),10.);
+        float silk=pow(.5+.5*sin(phase*11.-8.*h),5.);
+        float rising=.72+.28*cos(42.*h-uTime*.54+2.*sin(az*5.));
+        float a=uAmp*fade*feather*(.082+.23*heart+(.095*silk+.13*threads)*rising);
+        vec3 col=mix(vec3(1.,.86,.51),vec3(1.,.986,.898),min(1.,heart+.12*threads));
+        gl_FragColor=vec4(col,min(.48,a));
       }`
   });
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 9.0, PH, 32, 1, true), gloryMat);
@@ -7060,9 +7068,11 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       vertexShader:`attribute float aPh,aSp; uniform float uTime,uBase,uH; varying float vA;
         void main(){ float t = fract(aPh + uTime*0.018*aSp);
           vec3 p = position; p.y = uBase + t*uH;
+          float drift=.48*t+.16*sin(9.*t+6.28318*aPh);
+          p.xz=mat2(cos(drift),sin(drift),-sin(drift),cos(drift))*p.xz*(1.-.57*t);
           vec4 mv = modelViewMatrix*vec4(p,1.0);
-          gl_PointSize = (16.0*aSp) * (60.0/max(-mv.z,1.0));
-          vA = smoothstep(0.0,.10,t)*smoothstep(1.0,.45,t);
+          gl_PointSize = clamp(350.*aSp/max(-mv.z,1.),1.,14.);
+          vA = smoothstep(.0,.034,t)*(1.-smoothstep(.45,1.,t));
           gl_Position = projectionMatrix*mv; }`,
       fragmentShader:`uniform sampler2D uTex; uniform float uAmp; varying float vA;
         void main(){ float m = texture2D(uTex, gl_PointCoord).r;
