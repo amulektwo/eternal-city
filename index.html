@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1d06a88e6990ccde1f150afb97c1c31115767350b0c6850d4e9d59703ea5bb86';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'fd9ed3f0c22ca576a0a21e72795961f7e18a4291f6572e17a1b6e726c3c51306';
 
 try {
 
@@ -3371,7 +3371,22 @@ async function initTransfiguration(){
    8. OUTER WALL · TWELVE GATES · NAMEPLATES
 ================================================================ */
 {
-  const segN = 108, segLen = TAU*WALL_R/segN + .35;
+  // Local X follows the tangent (cos a, 0, -sin a), local Z points outward.
+  // Miter the ends on radial planes shared by adjacent bays. The outer
+  // parapet needs a longer span than the inner one at the same angle.
+  const segN = 108, halfSpan = Math.tan(PI / segN);
+  const segLen = 2 * WALL_R * halfSpan;
+  const parapetOffset = 1.18;
+  const postOffset = radius => 2 * radius * halfSpan / 3.6;
+  function rampartBay(radius, height, depth){
+    const geo = new THREE.BoxGeometry(1, height, depth);
+    const p = geo.attributes.position;
+    for (let i=0; i<p.count; i++){
+      p.setX(i, Math.sign(p.getX(i)) * (radius + p.getZ(i)) * halfSpan);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
   const keep = [];
   for (let i=0;i<segN;i++){
     const a = (i+.5)/segN*TAU;
@@ -3610,12 +3625,12 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     normal = normalize(normal + wtV * gWallTilt.x + wuV * gWallTilt.y);
   }`);
   };
-  const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(segLen, 8, 2.2), wallMat, keep.length);
-  const trim = new THREE.InstancedMesh(new THREE.BoxGeometry(segLen, .5, 2.7), MAT.gold, keep.length);
+  const wall = new THREE.InstancedMesh(rampartBay(WALL_R, 8, 2.2), wallMat, keep.length);
+  const trim = new THREE.InstancedMesh(rampartBay(WALL_R, .5, 2.7), MAT.gold, keep.length);
   const d = new THREE.Object3D();
   keep.forEach((a,i)=>{
     d.position.set(Math.sin(a)*WALL_R, 4, Math.cos(a)*WALL_R);
-    d.rotation.set(0, a + PI/2, 0);
+    d.rotation.set(0, a, 0);
     d.updateMatrix();
     wall.setMatrixAt(i, d.matrix);
     d.position.y = 8.25; d.updateMatrix();
@@ -3650,7 +3665,7 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     const railParts = [], balGeo = new THREE.BoxGeometry(.11, .84, .11);
     const balI = new THREE.InstancedMesh(balGeo, MAT.white, keepSet.length*4);
     const filParts = [
-      xf(new THREE.BoxGeometry(segLen*.96, .045, .045), 0, 0, 0),                      /* filigree mid-bar */
+      xf(new THREE.BoxGeometry(segLen, .045, .045), 0, 0, 0),                      /* filigree mid-bar */
       xf(new THREE.TorusGeometry(.30, .036, 5, 12), -segLen*.24, 0, 0),                /* left tracery ring */
       xf(new THREE.TorusGeometry(.30, .036, 5, 12),  segLen*.24, 0, 0),                /* right tracery ring */
       xf(new THREE.TorusGeometry(.27, .036, 5, 4),   0, 0, 0),                         /* central diamond quatrefoil */
@@ -3665,13 +3680,16 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     for (const a of keepSet){
       const sx2 = Math.sin(a), cz2 = Math.cos(a);
       for (const s2 of [-1, 1]){
-        const rr2 = WALL_R + s2*1.18;
-        railParts.push(xf(new THREE.BoxGeometry(segLen, .10, .11), sx2*rr2, 9.42, cz2*rr2, a + PI/2));
-        railParts.push(xf(new THREE.BoxGeometry(segLen, .07, .10), sx2*rr2, 8.56, cz2*rr2, a + PI/2));
+        const rr2 = WALL_R + s2*parapetOffset;
+        railParts.push(xf(rampartBay(rr2, .10, .11), sx2*rr2, 9.42, cz2*rr2, a));
+        railParts.push(xf(rampartBay(rr2, .07, .10), sx2*rr2, 8.56, cz2*rr2, a));
         bd.position.set(sx2*rr2, 8.98, cz2*rr2);
-        bd.rotation.set(0, a + PI/2, 0); bd.updateMatrix();
+        bd.rotation.set(0, a, 0);
+        bd.scale.set(rr2/WALL_R, 1, 1); bd.updateMatrix();
         filigreeI.setMatrixAt(fi++, bd.matrix);
-        for (const off of [-segLen/3.6, segLen/3.6]){
+        bd.scale.set(1, 1, 1);
+        const offset = postOffset(rr2);
+        for (const off of [-offset, offset]){
           bd.position.set(sx2*rr2 + Math.cos(a)*off, 8.98, cz2*rr2 - Math.sin(a)*off);
           bd.rotation.set(0, a, 0); bd.updateMatrix();
           balI.setMatrixAt(bi++, bd.matrix);
@@ -3741,11 +3759,13 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     /* doorway: the south wall opens at the entry flight's foot (x -13.. -11) */
   }
 
-  /* gold finials crowning every third wall segment */
+  /* Crown one outer post every third bay, clear of the walking lane
+     and the lamps mounted at the middle of the rails. */
   const finA = keep.filter((_,i)=> i%3===0);
-  const fin = new THREE.InstancedMesh(new THREE.ConeGeometry(.34,1.6,6), MAT.gold, finA.length);
+  const fin = new THREE.InstancedMesh(new THREE.ConeGeometry(.12,.72,6), MAT.gold, finA.length);
   finA.forEach((a,i)=>{
-    d.position.set(Math.sin(a)*WALL_R, 9.25, Math.cos(a)*WALL_R);
+    const r = WALL_R + parapetOffset, dx = postOffset(r);
+    d.position.set(Math.sin(a)*r + Math.cos(a)*dx, 9.82, Math.cos(a)*r - Math.sin(a)*dx);
     d.rotation.set(0, a, 0); d.updateMatrix();
     fin.setMatrixAt(i, d.matrix);
   });

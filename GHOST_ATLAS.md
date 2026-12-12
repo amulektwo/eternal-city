@@ -233,3 +233,7 @@ Global lighting correction only. All occupied ground, the Tree, throne hall, gat
 ## Local architecture branch · 2026-12-12
 
 Existing ground remains occupied. The Tree plaza has 12 ornamental bollards at radius 11.4 m and eight urns at radius 20.2 m with circle colliders. The throne remains in its hall. Other details include fountain water, street arches, balustrade filigree, gate trim, sanctuary and skyline ornament. Carry forward a visual check of the rampart alignment. The gap in its rail also appears in the older daylight reference. No new gate names or scripture.
+
+## 2026-12-12 · Ramparts aligned on the existing wall
+
+The earlier rail gap is resolved. The walk at radius 118.5 m and elevation 8.5 m has continuous mitered bays between openings. The gold rails sit 1.18 m either side of the centerline. The large finials now crown outer posts. The 12 gate openings and waterfall terrace opening remain clear. The existing stair tower and collision boundaries are unchanged. This is a repair within the established wall footprint. No additional ground is occupied.
