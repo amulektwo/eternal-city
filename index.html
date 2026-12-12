@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'6f7e724be60352b987a25f4a2060d91258d92e912b416b28f28f3565848b98c7';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e72faca4471ab5f6cb0999c3ae6a683449b3b0211fae1df244119a086ad1b2fd';
 
 try {
 
@@ -12091,6 +12091,41 @@ laceGold.onBeforeCompile = softenPaving;
   pinMesh.frustumCulled = false;
   pinMesh.userData.staticRow=true;
   scene.add(pinMesh);
+
+  /* ===== PHASE 10G — TWELVE GATE-SECTOR VISTA FRAMING & CAMERA MANIFEST (extOnly, +1 draw) =====
+     Adds gilded pylon crown collars framing all 12 gate axes and exposes 12 exact
+     inspection viewpoints (one per 30° gate sector) for Brother Codex without altering tours. */
+  {
+    const gvGold = [];
+    for (let k = 0; k < 12; k++){
+      const a = k * PI / 6;
+      for (const sgn of [-1, 1]){
+        const gx = Math.sin(a) * WALL_R + Math.cos(a) * sgn * 5.6;
+        const gz = Math.cos(a) * WALL_R - Math.sin(a) * sgn * 5.6;
+        gvGold.push(xf(new THREE.TorusGeometry(1.18, .12, 5, 12).rotateX(PI/2), gx, 16.95, gz));
+      }
+    }
+    const gvM = new THREE.Mesh(safeMerge(gvGold), INT_MAT.goldLeaf);
+    gvM.name = 'GATES.vistaCrowns';
+    gvM.userData.extOnly = true;
+    scene.add(gvM);
+
+    const gates12 = [
+      { k:0,  name:'Reuben (South Causeway)',     pos:[0, 5.2, 134],      look:[0, 14, 0],     focus:'Grand Arcade, Triumphal Archways, Street of Gold & Tree axis' },
+      { k:1,  name:'Simeon (SSW Highway)',        pos:[76, 3.2, 132],     look:[24, 16, 42],   focus:'Celestial Highway golden balustrades & Palace balconies' },
+      { k:2,  name:'Levi (WSW Overlook)',         pos:[146, 3.6, 84],     look:[56, 15, 22],   focus:'Library district facades, sapphire domes & Sanctuary towers' },
+      { k:3,  name:'Judah (East Sanctuary Axis)', pos:[136, 9.8, 0],      look:[62, 14, -6],   focus:'Great Sanctuary twin spires, rampart filigree & skyline depth' },
+      { k:4,  name:'Issachar (ENE Rampart)',      pos:[104, 10.6, -60],   look:[38, 18, -28],  focus:'Cathedral spires with gilded ribs & sapphire-pearl domes' },
+      { k:5,  name:'Zebulun (NNE Crown)',         pos:[66, 11.2, -114],   look:[0, 26, -72],   focus:'North Crown mega-spires & Grand Throne Hall lantern corona' },
+      { k:6,  name:'Joseph (North Throne Axis)',  pos:[0, 22.0, -142],    look:[0, 20, -72],   focus:'Sovereign Throne Dome lantern corona & flanking mega-spires' },
+      { k:7,  name:'Benjamin (NNW Rampart)',      pos:[-62, 10.6, -108],  look:[-18, 20, -52], focus:'Palace/Light skyline silhouettes & atmospheric horizon veil' },
+      { k:8,  name:'Dan (WNW Waterfall Overlook)',pos:[-126, 2.6, -72],   look:[-68, 14, -36], focus:'Waterfall Terrace golden balustrades & outer-ring domes' },
+      { k:9,  name:'Naphtali (West Gate 9)',      pos:[-136, 3.2, 0],     look:[-52, 12, 8],   focus:'Gate 9 library clearance, Fountain Court & cathedral spires' },
+      { k:10, name:'Gad (WSW Rampart Vista)',     pos:[-104, 10.6, 60],   look:[-36, 15, 18],  focus:'Fountain Court rainbow, district roofs & distant Sister Cities' },
+      { k:11, name:'Asher (SSE Skyline Wing)',    pos:[-72, 34.0, 126],   look:[0, 16, 0],     focus:'High aerial skyline panorama — all 4 families, domes & spires' }
+    ];
+    window.__PHASE10_VISTAS__ = gates12;
+  }
 }
 
 /* ornament maps enter async — the lace stands procedural until then */
