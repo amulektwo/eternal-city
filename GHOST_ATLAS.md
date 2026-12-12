@@ -289,3 +289,7 @@ Eleven highway routes, k=1..11. Paired spire piers at r175, lateral ±3, retain 
 ### 2026-12-12 · Phase XIII · Celestial Voyages (local)
 
 Five additional camera routes in voyages. Water-level crossings use the middle vault at r153.5 of spokes 7 and 8, eye above y=−12. Walking Upon the Waters and free exploration use the open sea outside the pads. Free movement is camera-only at y=−10.32, r190–440. Return restores the city position. No new physical platforms. Marine schools use a single depth-tested instanced draw with refraction approximated at the water line. The two scenic crossings at bearings 3.02 and 0.72 have gilded lantern galleries. Their domes and towers are 3D scenery and the mountainous cities at r900 remain panoramic. No visitor access to the outer buildings. The flight path does not reach the panorama cylinder.
+
+## 2026-12-12 · Local Tree refinement
+
+The center remains occupied and sacred. The existing Tree has twelve root flares and a wider tiered crown above the pool, 169 non-interactive white ornaments and twelve unchanged reader targets. Keep airspace around the upper boughs clear. No new walkable ground, collision changes or relocated pillars. The next review concerns banner sightlines on the approach.

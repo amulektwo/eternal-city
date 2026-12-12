@@ -1067,7 +1067,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f0ad07bfd1003a1b5c0b50fbee1211bdc811935054144c41f59f66871ec64fc2';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'3f117338a810d2e1facba7b29d9dfc3522167b8f4adb130387a7531c10574a17';
 
 try {
 
@@ -1167,6 +1167,16 @@ camera.position.set(0, 1.7, 108);
    both hemispheres. No cast shadows, including in low-power mode. */
 const hemi = new THREE.HemisphereLight(0xfff6e6, 0xffebce, 1.22);
 scene.add(hemi);
+// A faint opposing fill catches the unlit faces of the marble arcades.
+const skyFill=new THREE.DirectionalLight(0xfff4df,.145);
+skyFill.position.set(170,115,160);scene.add(skyFill);
+window.__ETERNAL_LIGHT_AUDIT__=()=>{
+  let casters=0;
+  scene.traverse(o=>{if(o.castShadow)casters++;});
+  return {casters,shadowMap:renderer.shadowMap.enabled,exposure:renderer.toneMappingExposure,
+    fill:skyFill.intensity,pass:!SHADOWS&&!renderer.shadowMap.enabled&&!casters&&
+      renderer.toneMappingExposure===.95&&hemi.intensity>=1.2&&skyFill.intensity>0};
+};
 const sun = new THREE.DirectionalLight(0xffd9a0, 1.42);
 sun.color.setHSL(.075, .30, .78);
 sun.position.set(-180, 155, -140);
@@ -1251,6 +1261,8 @@ const gradePass = new ShaderPass({
                                   * (1.0-smoothstep(.62,.97,lum));
       /* Preserve detail through the toe instead of clipping dim metals. */
       lc = max(lc, lum * (.94 - .23*smoothstep(.0,.62,lum)));
+      // Eternal light · retain dark-metal detail without lifting bright paving.
+      lc += .043*smoothstep(.008,.18,lum)*(1.-smoothstep(.44,.82,lum));
       c *= lc / max(lum, 1e-4);
       /* chroma guard — warm the LIGHT, never the pigments: saturated
          gold inlay and the lawful royal reds keep their own hue
@@ -6931,59 +6943,81 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   P.gold.push(xf(new THREE.TorusGeometry(12,.14,6,64).rotateX(PI/2), 0,.06,0));
   P.gold.push(xf(new THREE.TorusGeometry(20,.18,6,72).rotateX(PI/2), 0,.06,0));
 
-  /* ---- HERO: the Tree of Life  (slot: treeOfLife) ----
-     braided trunk — 8 marble strands woven with 6 gold veins, all riding
-     twisted CatmullRom curves; the braid term makes strands cross over */
-  const heroTree = new THREE.Group(); scene.add(heroTree);
-  const trunkParts = [], goldParts = [];
-  const TRUNK_H = 22, TWIST = 4.4;
-  for (let s=0;s<10;s++){
-    const phi = s/10*TAU, pts = [];
-    for (let i=0;i<=34;i++){
-      const t = i/34;
-      const braid = .42*Math.sin(t*TAU*2.6 + phi*4.0);
-      const r = (3.15 + braid)*(1-t*.55);
-      const a = phi + t*TWIST;
-      pts.push(new THREE.Vector3(Math.sin(a)*r, t*TRUNK_H, Math.cos(a)*r));
+  // The twelve lower limbs end at the existing scroll suspension points.
+  // All other growth is derived from a separate, deterministic stream.
+  const heroTree=new THREE.Group();scene.add(heroTree);
+  const trunkParts=[],goldParts=[],tips=[],drops=[],lower=[];
+  const garden=mulberry32(821743), V=THREE.Vector3;
+  const radial=(a,r,y)=>new V(Math.sin(a)*r,y,Math.cos(a)*r);
+  function limb(parts,path,widths,steps,sides,flute=.06){
+    const c=new THREE.CatmullRomCurve3(path);
+    const g=new THREE.TubeGeometry(c,steps,1,sides,false);
+    const {position:p,normal:n,uv}=g.attributes;
+    for(let j=0;j<=steps;j++){
+      const u=j/steps, k=c.getUtoTmapping(u)* (widths.length-1);
+      const m=Math.min(widths.length-2,Math.floor(k));
+      const radius=THREE.MathUtils.lerp(widths[m],widths[m+1],k-m);
+      for(let l=0;l<=sides;l++){
+        const i=j*(sides+1)+l, angle=TAU*l/sides;
+        const delta=radius*(1+flute*Math.sin(3*angle+9*u)+.03*Math.sin(5*angle-7*u))-1;
+        p.setXYZ(i,p.getX(i)+delta*n.getX(i),p.getY(i)+delta*n.getY(i),p.getZ(i)+delta*n.getZ(i));
+      }
     }
-    trunkParts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .52, 9));
-  }
-  for (let s=0;s<6;s++){
-    const phi = s/6*TAU + TAU/16, pts = [];
-    for (let i=0;i<=34;i++){
-      const t = i/34;
-      const braid = .42*Math.sin(t*TAU*2.6 + phi*4.0 + PI);
-      const r = (3.45 + braid)*(1-t*.55);
-      const a = phi + t*TWIST;
-      pts.push(new THREE.Vector3(Math.sin(a)*r, t*(TRUNK_H+.5), Math.cos(a)*r));
+    g.computeVertexNormals();
+    for(let j=0;j<=steps;j++){
+      const i=j*(sides+1),end=i+sides;
+      const smooth=new V().fromBufferAttribute(n,i).add(new V().fromBufferAttribute(n,end)).normalize();
+      n.setXYZ(i,smooth.x,smooth.y,smooth.z);n.setXYZ(end,smooth.x,smooth.y,smooth.z);
     }
-    goldParts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 72, .17, 7));
+    parts.push(g);return c;
   }
-  /* root flare */
-  for (let b=0;b<8;b++){
-    const a = b/8*TAU;
-    const pts = [
-      new THREE.Vector3(Math.sin(a)*3.6, 0, Math.cos(a)*3.6),
-      new THREE.Vector3(Math.sin(a)*2.4, 1.4, Math.cos(a)*2.4),
-    ];
-    trunkParts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 6, .34, 6));
+  // An unbroken fluted heart and sinuous buttress roots. Each ridge
+  // travels from the water through the trunk into a living fork.
+  limb(trunkParts,[new V(0,-.4,0),new V(.15,3,.06),new V(-.32,8,.24),
+    new V(.2,14,-.25),new V(0,19,0),new V(.33,25,.2),new V(0,35,0)],
+    [3.3,2.62,2.14,2.05,2.34,1.44,.05],46,22,.09);
+  for(let j=0;j<12;j++){
+    const a=j*PI/6, s=Math.sin(j*7.3);
+    const root=[radial(a-1.62,7.12,-.2),radial(a-1.61,5.1,.31),
+      radial(a-1.67,3.27,1.63+s*.41),radial(a-1.45,2.2,4.6),
+      radial(a-1.07,1.86,9+s),radial(a-.69,1.91,14+s),
+      radial(a-.37,2.04,17.4+s),radial(a-.12,4.1,20+s),
+      radial(a+.045,7.5,22.2+s),radial(a,10.4,25.7+Math.sin(j*2.4)*1.1)];
+    const c=limb(trunkParts,root,[.05,.42,.87,.82,.66,.69,.94,.76,.54,.38],39,9,.09);
+    const vein=root.map((q,i)=>q.clone().add(radial(a-1.9+i*.2,[0,.35,.79,.74,.62,.64,.85,.67,.48,.3][i],0)));
+    limb(goldParts,vein,[.02,.06,.105,.14,.07,.12,.095,.08,.04,.018],30,5);
+    const fork=c.getPoint(.18);
+    limb(trunkParts,[fork,radial(a-1.5,3.8,.84),radial(a-1.32,5.4,.19),radial(a-1.24,6.6,-.12)],[.46,.34,.18,.025],9,6);
+    lower.push(limb(trunkParts,[root[9],radial(a-.03,13.4,26+s),radial(a-.07,17.8,27.3+s),radial(a-.10,20+garden()*2,26.8+s)],[.395,.29,.135,.018],11,6));
   }
-  /* boughs reaching into the canopy */
-  for (let b=0;b<8;b++){
-    const a = b/8*TAU + .3;
-    const pts = [
-      new THREE.Vector3(Math.sin(a)*0.9, TRUNK_H-1.6, Math.cos(a)*0.9),
-      new THREE.Vector3(Math.sin(a)*5.6, TRUNK_H+3.4, Math.cos(a)*5.6),
-      new THREE.Vector3(Math.sin(a+.18)*10.4, TRUNK_H+7.6, Math.cos(a+.18)*10.4),
-    ];
-    trunkParts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .44, 6));
-  }
-  /* the great knot where trunk becomes crown */
-  {
-    const knot = new THREE.SphereGeometry(3.0, 12, 9);
-    knot.scale(1.35, .72, 1.35);
-    knot.translate(0, TRUNK_H - .4, 0);
-    trunkParts.push(knot);
+  // Fan each tier into smaller tapered forks. Save real branch tips for
+  // the leaf sprays and short pendant stems so fruit never hangs in air.
+  for(let j=0;j<32;j++){
+    const low=j<12,mid=j<24,a=low?j*PI/6:j*2.39996;
+    const base=low?radial(a,10.4,25.7+Math.sin(j*2.4)*1.1):radial(a-.25,1,mid?18+garden()*4:24+garden()*3);
+    const reach=low?19+garden()*3:mid?15+garden()*4:7+garden()*6;
+    const h=low?26+Math.sin(j*7.3):mid?33+garden()*3:39+garden()*4;
+    const path=low?[base,radial(a-.03,13.4,h),radial(a-.07,17.8,h+1.3),radial(a-.1,reach,h+.8)]:
+      [base,radial(a+.12,reach*.27,h-8),radial(a+.09,reach*.57,h-3),radial(a,reach*.81,h-.5),radial(a-.07,reach,h)];
+    const stem=low?lower[j]:limb(trunkParts,path,[.95,.65,.4,.2,.018],17,7);
+    for(let k=0;k<9;k++){
+      const origin=stem.getPoint(.23+k*.085),side=k%2?1:-1;
+      const yaw=a+side*(.61+garden()*.97),length=2.7+garden()*3;
+      const elbow=origin.clone().add(radial(yaw,length*.54,.45+garden()*1.6));
+      const tip=origin.clone().add(radial(yaw+.23*side,length,1+garden()*3.3));
+      limb(trunkParts,[origin,elbow,tip],[.175,.098,.012],5,4);
+      tips.push(tip,elbow);
+      const twig=elbow.clone().add(radial(yaw-side*1.16,2+garden()*1.9,.32+garden()*2));
+      limb(trunkParts,[elbow,twig],[.084,.015],2,4);
+      tips.push(twig);
+      if((k%2===0 || low && k===3) && Math.hypot(twig.x,twig.z)>5){
+        const fruit=twig.clone();fruit.y-=1.28+garden()*1.56;
+        if(Math.abs(Math.hypot(fruit.x,fruit.z)-10.4)<2 && fruit.y<28)continue;
+        const size=.21+.145*garden();
+        drops.push([fruit,size]);
+        limb(goldParts,[twig,fruit],[.031,.021],1,3,0);
+      }
+    }
   }
   // 6B · Bark follows the tube's length and wraps seamlessly around its
   // circumference. Bake the fine grain once, separate from city marble.
@@ -7013,7 +7047,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   },1024);
   barkGrain.wrapT=THREE.RepeatWrapping;
   const barkMat = new THREE.MeshStandardMaterial({
-    map:barkGrain, bumpMap:barkGrain, bumpScale:.016, color:0xfffbef,
+    map:barkGrain, bumpMap:barkGrain, bumpScale:.024, color:0xfff4dc,
     roughness:.47, metalness:.10, envMapIntensity:.49
   });
   const sapTime={value:0};
@@ -7029,27 +7063,6 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       totalEmissiveRadiance += vec3(1.,.89,.60)*(.055+.23*vein*flow);
     `);
   };
-  // Use the existing strand cross sections to flare the base and narrow
-  // the tips. The centerlines, hit radius and mesh counts stay fixed.
-  function profileWood(tube,foot,tip){
-    const {position,normal,uv}=tube.attributes;
-    const v=new THREE.Vector3(), n=new THREE.Vector3();
-    for(let i=0;i<position.count;i++){
-      const u=uv.getX(i), phi=uv.getY(i)*TAU;
-      const radius=tip+(foot-tip)*Math.pow(1-u,1.45);
-      const fluting=.065*Math.sin(3*phi+7*u)+.035*Math.cos(4*phi-12*u);
-      v.fromBufferAttribute(position,i).addScaledVector(n.fromBufferAttribute(normal,i),
-        tube.parameters.radius*(radius*(1+fluting)-1));
-      position.setXYZ(i,v.x,v.y,v.z);
-    }
-    return tube;
-  }
-  trunkParts.forEach((g,i)=>{
-    if (g.isTubeGeometry || g.type==='TubeGeometry'){
-      if(i<10) profileWood(g,1.39,.87);
-      else if(i>=18) profileWood(g,1.3,.25);
-    }
-  });
   const trunkM = new THREE.Mesh(mergeGeometries(trunkParts), barkMat);
   trunkM.castShadow = SHADOWS;
   const goldM = new THREE.Mesh(mergeGeometries(goldParts), MAT.gold);
@@ -7106,162 +7119,62 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     g.beginPath();g.moveTo(64,5);g.quadraticCurveTo(62,70,64,126);g.stroke();
     g.restore();
   });
-  const clusterTex=canvasTex(256,(g,w,h)=>{
-    const rand=mulberry32(61550);
-    for(let i=0;i<40;i++){
-      g.save();g.translate(rand()*w,rand()*h);g.rotate(rand()*TAU);
-      const l=38+rand()*42;
-      g.drawImage(leafTex.image,-l*.5,-l*.5,l,l);g.restore();
+  // Preserve the 620 original clusters' seven layout draws each.
+  for(let i=0;i<620*7;i++)rng();
+  // Foliage is carried on paired leaflets along a fine gold rachis.
+  const spray=canvasTex(512,(g,w,h)=>{
+    const seed=mulberry32(40031);
+    g.lineCap='round';
+    g.strokeStyle='#b88b33';g.lineWidth=5;
+    g.beginPath();g.moveTo(251,512);g.quadraticCurveTo(291,260,245,54);g.stroke();
+    for(let j=0;j<8;j++){
+      for(const side of [-1,1]){
+        const y=466-j*54,x=259+12*Math.sin(j*.56);
+        const len=(.6+.4*Math.sin(PI*(j+1)/9))*(176+seed()*40);
+        g.save();g.translate(x,y);g.rotate(side*(1.48-.094*j+seed()*.22));
+        g.drawImage(leafTex.image,-len*.46,-len,len*.92,len);g.restore();
+      }
     }
+    g.drawImage(leafTex.image,201,0,86,105);
   });
-  clusterTex.wrapS=clusterTex.wrapT=THREE.RepeatWrapping;
-  const clusterSurface=()=>new THREE.MeshStandardMaterial({
-    map:clusterTex, alphaTest:.33, color:0xffe9af, emissive:0xf2b641,
-    emissiveIntensity:.34, roughness:.43, metalness:.24, envMapIntensity:.88 });
-  /* luminous canopy — instanced emissive-gold leaf clusters forming a dome */
-  {
-    const leafN = 620;   /* full buffer — the tier trims via InstancedMesh.count */
-    const leafMat = clusterSurface();
-    addBreath(leafMat, .14);
-    const leafI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0), leafMat, leafN);
-    const ld = new THREE.Object3D();
-    for (let i=0;i<leafN;i++){
-      const a = rng()*TAU;
-      const b = Math.acos(rr(.05,1));            /* upper-dome bias */
-      const r = rr(8.6,14.6);
-      ld.position.set(Math.sin(b)*Math.sin(a)*r, 28.8 + Math.cos(b)*r*.82, Math.sin(b)*Math.cos(a)*r);
-      ld.rotation.set(rng()*TAU, rng()*TAU, rng()*TAU);
-      ld.scale.setScalar(rr(.55,1.6)*.6);   /* THE TREE pass: blobs recede behind the leaves */
-      ld.updateMatrix();
-      leafI.setMatrixAt(i, ld.matrix);
-    }
-    leafI.castShadow = SHADOWS;
-    leafI.computeBoundingSphere(); leafI.boundingSphere.radius += .5;  /* full tier plus shader sway */
-    leafI.name = 'TREE.canopy';   /* F-4 Atlas */
-    leafI.userData.fullCount = leafN; TR.instanced.push(leafI);
-    heroTree.add(leafI);
+  const leaves=new THREE.MeshStandardMaterial({map:spray,alphaTest:.32,side:THREE.DoubleSide,
+    roughness:.49,metalness:.32,emissive:0xffd557,emissiveIntensity:.29,envMapIntensity:.57});
+  addBreath(leaves,.073);
+  const leafCount=tips.length*10;
+  const leafI=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),leaves,leafCount);
+  const leafDummy=new THREE.Object3D(),col=new THREE.Color();
+  for(let i=0;i<leafCount;i++){
+    const tip=tips[i%tips.length],a=garden()*TAU;
+    const reach=.28+garden()*1.29;
+    leafDummy.position.copy(tip).add(radial(a,reach,garden()*2-1));
+    leafDummy.rotation.set(garden()*PI,TAU*garden(),TAU*garden());
+    leafDummy.scale.setScalar(1.36+garden()*1.28);
+    leafDummy.updateMatrix();
+    leafI.setMatrixAt(i,leafDummy.matrix);
+    col.setHex([0xffec92,0xffc544,0xfffbed,0xffdf71,0xfff5b6][i%5]);
+    leafI.setColorAt(i,col);
   }
-
-  /* ========== ASCENT PASS 1·II — THE SPREADING CROWN (board 03) ==========
-     The dome becomes a crown: an outer SKIRT of leaf-masses clumped
-     around ten bough azimuths (air between the masses), long boughs
-     reaching out to carry them, and small mid-trunk growth so the braid
-     is not bald. LOCAL seeded rng — the global layout stream is
-     untouched (layout law). One InstancedMesh + one merged tube mesh:
-     +2 draw calls, ~7k tris. The fruit ring (r10.4) gains open air
-     beneath the lifted skirt — the lanterns hang free. */
+  leafI.computeBoundingSphere();leafI.boundingSphere.radius+=.25;
+  leafI.name='TREE.canopy';leafI.userData.fullCount=leafCount;
+  TR.instanced.push(leafI);heroTree.add(leafI);
+  // Ornament is separate from the twelve named fruit, and never registered
+  // with the harvest, picker, reader or scroll-id map.
+  const pearls=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),
+    new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfffdf6,
+      emissiveIntensity:2.6,roughness:.22,metalness:.07}),drops.length);
+  const pearlGlow=new THREE.BufferGeometry().setFromPoints(drops.map(d=>d[0]));
+  drops.forEach(([v,size],i)=>{
+    leafDummy.position.copy(v);leafDummy.scale.set(size,size*1.09,size);
+    leafDummy.updateMatrix();pearls.setMatrixAt(i,leafDummy.matrix);
+  });
+  pearls.name='TREE.pearlOrnaments';heroTree.add(pearls);
+  const halos=new THREE.Points(pearlGlow,new THREE.PointsMaterial({
+    map:glowTex,color:0xfff7d8,size:3.1,transparent:true,opacity:.58,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+  halos.name='TREE.pearlHalos';heroTree.add(halos);
   {
-    const cr = mulberry32(303);
-    const crownMat = clusterSurface();
-    addBreath(crownMat, .16);   /* S-3 — the spreading crown breathes with the dome */
-    const spots = [];
-    /* the skirt: ten clumps with air between them */
-    for (let cl = 0; cl < 10; cl++){
-      const ca = cl/10*TAU + .17;
-      const n = 14 + (cl % 3) * 4;
-      for (let i = 0; i < n; i++){
-        const a = ca + (cr() - .5) * .62;
-        const r = 14.2 + cr() * 5.6;
-        const y = 26.2 + cr() * 3.6 - (r - 14.2) * .28;   /* droop with reach */
-        spots.push([Math.sin(a)*r, y, Math.cos(a)*r, .5 + cr() * .75]);
-      }
-    }
-    /* mid-trunk growth: small masses at the ends of low boughs */
-    const lowBoughs = [];
-    for (let b = 0; b < 5; b++){
-      const a = b/5*TAU + .55;
-      const y0 = 9.5 + b * 1.7;
-      const reach = 3.4 + cr() * 1.8;
-      lowBoughs.push([a, y0, reach]);
-      for (let k = 0; k < 3; k++)
-        spots.push([Math.sin(a + (cr()-.5)*.2)*(reach + cr()*.9),
-                    y0 + 1.1 + cr()*.9,
-                    Math.cos(a + (cr()-.5)*.2)*(reach + cr()*.9), .34 + cr()*.4]);
-    }
-    const crownI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0), crownMat, spots.length);
-    const cd2 = new THREE.Object3D();
-    spots.forEach(([x, y, z, s], i)=>{
-      cd2.position.set(x, y, z);
-      cd2.rotation.set(cr()*TAU, cr()*TAU, cr()*TAU);
-      cd2.scale.setScalar(s*.6);   /* THE TREE pass: skirt masses recede */
-      cd2.updateMatrix();
-      crownI.setMatrixAt(i, cd2.matrix);
-    });
-    crownI.castShadow = SHADOWS;
-    crownI.computeBoundingSphere(); crownI.boundingSphere.radius += .5;  /* full tier plus shader sway */
-    crownI.userData.fullCount = spots.length; TR.instanced.push(crownI);
-    heroTree.add(crownI);
-    /* the boughs that carry the skirt + the low growth */
-    const boughParts = [];
-    for (let b = 0; b < 10; b++){
-      const a = b/10*TAU + .17;
-      boughParts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(Math.sin(a)*1.1, TRUNK_H - 2.2, Math.cos(a)*1.1),
-        new THREE.Vector3(Math.sin(a)*7.5, TRUNK_H + 2.4, Math.cos(a)*7.5),
-        new THREE.Vector3(Math.sin(a+.12)*13.6, TRUNK_H + 4.6, Math.cos(a+.12)*13.6),
-        new THREE.Vector3(Math.sin(a+.2)*17.6, TRUNK_H + 4.2, Math.cos(a+.2)*17.6),
-      ]), 20, .24, 6));
-    }
-    for (const [a, y0, reach] of lowBoughs)
-      boughParts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(Math.sin(a)*1.6, y0, Math.cos(a)*1.6),
-        new THREE.Vector3(Math.sin(a)*(reach*.7), y0 + .8, Math.cos(a)*(reach*.7)),
-        new THREE.Vector3(Math.sin(a)*reach, y0 + 1.15, Math.cos(a)*reach),
-      ]), 10, .14, 5));
-    boughParts.forEach(g=>profileWood(g,1.35,.19));
-    const boughM = new THREE.Mesh(mergeGeometries(boughParts), barkMat);
-    boughM.castShadow = SHADOWS;
-    heroTree.add(boughM);
-  }
-
-  /* ========== THE TREE (TRUE VISION pass, board-03) ==========
-     Thousands of golden LEAF CARDS in ONE InstancedMesh clothe the dome
-     and the crown skirt; the old icosahedron masses recede to an inner
-     glow. Root flare pours into a reflecting pool at the base. Local
-     seeded rng (layout law). +3 draw calls, ~13k tris. */
-  {
-    const lr = mulberry32(707);
-    const lrr = (a,b)=> a + lr()*(b-a);
-    const cardMat = new THREE.MeshStandardMaterial({
-      map:leafTex, alphaTest:.45, side:THREE.DoubleSide,
-      color:0xffefbf, emissive:0xffce61, emissiveIntensity:.39,
-      roughness:.5, metalness:.3, envMapIntensity:.9 });
-    addBreath(cardMat,.095);
-    /* THE CROWN DOUBLED (TRANSFIGURED): ~9,800 cards, two golds by
-       instanceColor (amber undersides, white-gold crowns), wider span,
-       drooping skirt, and low-hanging tips per board-03. One draw. */
-    const CARDS = 9800;
-    const cardI = new THREE.InstancedMesh(new THREE.PlaneGeometry(.6,.95), cardMat, CARDS);
-    const cd = new THREE.Object3D();
-    const AMBER = new THREE.Color('#d8a532'), BRIGHT = new THREE.Color('#fff5cd');
-    for (let i = 0; i < CARDS; i++){
-      let x, y, z;
-      if (i < 5400){            /* the dome */
-        const a = lr()*TAU, b = Math.acos(lrr(.05,1)), r = lrr(9.0,17.5);
-        x = Math.sin(b)*Math.sin(a)*r; y = 29.4 + Math.cos(b)*r*.80; z = Math.sin(b)*Math.cos(a)*r;
-      } else if (i < 8800){     /* the drooping skirt */
-        const cl = (i - 5400) % 10;
-        const a = cl/10*TAU + .17 + (lr()-.5)*.66;
-        const r = 15.0 + lr()*7.6;
-        y = 26.4 + lr()*3.8 - (r-15.0)*.34;
-        x = Math.sin(a)*r; z = Math.cos(a)*r;
-      } else {                  /* low-hanging tips */
-        const a = lr()*TAU;
-        const r = 17.5 + lr()*4.5;
-        y = 22.2 + lr()*2.6 - (r-17.5)*.5;
-        x = Math.sin(a)*r; z = Math.cos(a)*r;
-      }
-      cd.position.set(x, y, z);
-      cd.rotation.set(lr()*TAU, lr()*TAU, lr()*TAU);
-      cd.scale.setScalar(lrr(.7,1.45));
-      cd.updateMatrix();
-      cardI.setMatrixAt(i, cd.matrix);
-      cardI.setColorAt(i, lr() < .49-(y-25)*.018 ? AMBER : BRIGHT);
-    }
-    cardI.computeBoundingSphere(); cardI.boundingSphere.radius += .5;  /* full tier plus shader sway */
-    cardI.userData.fullCount = CARDS; TR.instanced.push(cardI);
-    heroTree.add(cardI);
-
+    const lr=mulberry32(707);
+    const lrr=(a,b)=>a+(b-a)*lr();
     /* THE FALLING GRACE — golden leaves forever descending */
     {
       const FN = 200;
@@ -7327,7 +7240,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
             float x = smoothstep(0.0,.4,vUv.x)*smoothstep(1.0,.6,vUv.x);
             float y = smoothstep(0.0,.15,vUv.y)*smoothstep(1.0,.5,vUv.y);
             float br = .8 + .2*sin(uTime*.5 + vUv.x*6.0);
-            gl_FragColor = vec4(vec3(1.0,.93,.72), x*y*.10*br);
+            gl_FragColor = vec4(vec3(1.0,.93,.72), x*y*.064*br);
           }`
       });
       const rays = new THREE.Mesh(mergeGeometries(rayGeos), rayMat);
@@ -7355,32 +7268,6 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       tickers.push(t=>{ lanternPoolMat.opacity = .12 + .06*Math.sin(t*1.1); });
     }
 
-    /* root flare into the reflecting pool */
-    // 6A · Reprofile the ten existing roots. Anchor each shoulder
-    // inside its own braid and close the tip beneath the reflecting pool.
-    const rootParts = [];
-    for (let b=0;b<10;b++){
-      const phi=b*TAU/10, a=phi+.31, t=2.6/TRUNK_H;
-      const start=(3.15+.42*Math.sin(t*TAU*2.6+phi*4))*(1-t*.55);
-      const polar=(angle,r,y)=>new THREE.Vector3(Math.sin(angle)*r,y,Math.cos(angle)*r);
-      const path=new THREE.CatmullRomCurve3([
-        polar(phi+t*TWIST,start,2.6), polar(a+.11,3.54,1.34),
-        polar(a+.06,4.42,.72), polar(a+.13,6.05,.29), polar(a+.14,7,-.11)
-      ]);
-      const root=new THREE.TubeGeometry(path,12,.34,6);
-      const pos=root.attributes.position, normal=root.attributes.normal;
-      for(let i=0;i<pos.count;i++){
-        const u=root.attributes.uv.getX(i);
-        const width=.10+.40*(1-u)+.10*Math.sin(u*Math.PI);
-        const pt=new THREE.Vector3().fromBufferAttribute(pos,i);
-        pt.addScaledVector(new THREE.Vector3().fromBufferAttribute(normal,i),width-.34);
-        pos.setXYZ(i,pt.x,pt.y,pt.z);
-      }
-      rootParts.push(root);
-    }
-    const rootM = new THREE.Mesh(mergeGeometries(rootParts), barkMat);
-    rootM.castShadow = SHADOWS;
-    heroTree.add(rootM);
     /* the bed gives the water its depth; the crystal reads against it */
     const bedM = new THREE.Mesh(new THREE.CircleGeometry(8.7, 40).rotateX(-PI/2),
       new THREE.MeshStandardMaterial({ color:0x16283a, roughness:.35, metalness:.2 }));
@@ -7389,7 +7276,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     heroTree.add(bedM);
     /* THE MIRROR BENEATH — the pool holds the tree's light: crystal
        depths, golden dapples of canopy-light dancing, ripple rings
-       spreading from the ten root touches. One draw (replaces the flat
+       spreading from the twelve root touches. One draw (replaces the flat
        disc); Law 31 honored — no envmap cheat, no unpriced SSR. */
     const poolMat = new THREE.ShaderMaterial({
       transparent:true, depthWrite:false,
@@ -7411,7 +7298,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
           float R = length(c)*2.0;
           if (R > 1.0) discard;
           /* crystal base deepening toward center */
-          vec3 col = mix(vec3(.55,.72,.86), vec3(.30,.46,.66), 1.0-R);
+          vec3 col = mix(vec3(.16,.60,.77), vec3(.06,.32,.49), 1.0-R);
           /* LAW 31 — THE LIVING MIRROR: the pool holds the Tree and the
              colonnade in the SAME planar render the wet floors drink
              from; the reflection lies UNDER the living surface — the
@@ -7434,10 +7321,10 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
           float dap = n2(c*22.0 + vec2(uTime*.14, -uTime*.11));
           dap = smoothstep(.62,.95,dap);
           col += vec3(1.0,.85,.5)*dap*.5;
-          /* ripple rings from the ten root touches (r≈.82 of pool) */
+          /* ripple rings from the twelve root touches (r≈.82 of pool) */
           float ring = 0.0;
-          for (int k=0;k<10;k++){
-            float a = float(k)/10.0*6.2832 + .31 + .14;
+          for (int k=0;k<12;k++){
+            float a = float(k)/12.0*6.2832 - 1.62;
             vec2 rp = vec2(sin(a),cos(a))*.41;
             float d = length(c - rp);
             ring += smoothstep(.03,.0,abs(fract(d*7.0 - uTime*.5) - .5)*2.0 - .82) * smoothstep(.30,.05,d);
@@ -7450,7 +7337,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
           col += vec3(.85,.95,1.0)*well*.34;
           col += vec3(1.0,.97,.88)*smoothstep(.12,.0,R)*(.46 + .14*sin(uTime*1.7));
           float edge = smoothstep(1.0,.86,R);
-          float aOut = (.62 + dap*.18) * edge;
+          float aOut = (.74 + dap*.14) * edge;
           aOut = mix(aOut, max(aOut, 0.92) * edge, mw);   /* the mirror gives the water body */
           gl_FragColor = vec4(col, aOut);
         }`
@@ -7461,41 +7348,13 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     tickers.push(t=>{ poolMat.uniforms.uTime.value = t; });
   }
 
-  /* luminous canopy — glow shells + golden core */
-  const shellMat = (op)=> new THREE.ShaderMaterial({
-    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-    uniforms:{ uOp:{value:op}, uTime:{value:0} },
-    vertexShader:`varying vec3 vN; varying vec3 vV;
-      void main(){
-        vN = normalMatrix*normal;
-        vec4 mv = modelViewMatrix*vec4(position,1.0);
-        vV = -mv.xyz;
-        gl_Position = projectionMatrix*mv;
-      }`,
-    fragmentShader:`uniform float uOp; uniform float uTime;
-      varying vec3 vN; varying vec3 vV;
-      void main(){
-        float f = 1.0-abs(dot(normalize(vN),normalize(vV)));
-        float a = (0.25 + pow(f,1.6))*uOp*(0.9+0.1*sin(uTime*0.8));
-        gl_FragColor = vec4(1.0,0.85,0.5, a);
-      }`
-  });
-  canopyShells = [];
-  for (const [r,op] of [[9.5,.20],[12.6,.10]]){
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 22), shellMat(op));
-    sh.position.y = 30; heroTree.add(sh); canopyShells.push(sh);
-  }
-  const core = new THREE.Mesh(new THREE.SphereGeometry(4.4, 20, 14),
-    new THREE.MeshBasicMaterial({ color:0xffdf92, toneMapped:false, transparent:true, opacity:.72 }));
-  core.position.y = 30; heroTree.add(core);
-
   /* canopy star-particles */
   const N = 520;   /* full buffer — the tier trims via drawRange */
   const pos = new Float32Array(N*3), seed = new Float32Array(N);
   for (let i=0;i<N;i++){
-    const a = rng()*TAU, b = Math.acos(rr(-1,1)), r = rr(5.5,14);
+    const a = rng()*TAU, b = Math.acos(rr(-1,1)), r = rr(5.5,20);
     pos[i*3] = Math.sin(b)*Math.sin(a)*r;
-    pos[i*3+1] = 30 + Math.cos(b)*r*.78;
+    pos[i*3+1] = 31 + Math.cos(b)*r*.74;
     pos[i*3+2] = Math.sin(b)*Math.cos(a)*r;
     seed[i] = rng()*100;
   }
@@ -7508,9 +7367,9 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     vertexShader:`attribute float aSeed; uniform float uTime; varying float vA;
       void main(){
         vec3 p = position;
-        p.x += sin(uTime*0.4+aSeed)*0.5; p.y += sin(uTime*0.3+aSeed*2.0)*0.4;
+        p.x += sin(uTime*0.4+aSeed)*0.5; p.y += (mod(uTime*.43+aSeed,6.)-3.);
         vec4 mv = modelViewMatrix*vec4(p,1.0);
-        gl_PointSize = 60.0/max(-mv.z,1.0)*(1.6+sin(aSeed*5.0));
+        gl_PointSize = 136.0/max(-mv.z,1.0)*(1.6+sin(aSeed*5.0));
         vA = 0.5+0.5*sin(uTime*1.3+aSeed*4.0);
         gl_Position = projectionMatrix*mv;
       }`,
@@ -7634,7 +7493,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
        and read as glowing lanterns again — the marble no longer competes.
        Hue is unchanged (warm white-gold 0xffe2a6); scaling intensity preserves
        the r:g:b ratio and clips toward WHITE, never red (Law 3 scan-verified). */
-    color:0xfff3d6, emissive:0xffe2a6, emissiveIntensity:2.9, roughness:.32, metalness:.15 });
+    color:0xfffdf6, emissive:0xfffaf0, emissiveIntensity:2.9, roughness:.32, metalness:.15 });
   // 6D · Filigree lives on the existing sphere. Instance brightness
   // remains the single source for pulse, hover, selection and availability.
   fruitMat.onBeforeCompile = sh=>{
@@ -7659,7 +7518,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       #ifdef USE_INSTANCING_COLOR
         glow=vColor.r;
       #endif
-      vec3 shell=vec3(1.,.90,.66)*(.46+.31*sheen+1.65*pow(gaze,5.))
+      vec3 shell=vec3(1.,.978,.93)*(.46+.31*sheen+1.65*pow(gaze,5.))
          + vec3(.91,.97,1.)*(rim*1.4+.24*sheen);
       vec3 gilt=vec3(.56,.35,.085)*(.82+.45*cos(lon)) + vec3(.74,.59,.23)*rim;
       vec3 pearl=mix(shell,gilt,filigree)*glow;

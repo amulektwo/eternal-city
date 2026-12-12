@@ -1,0 +1,852 @@
+{
+  "date": "2026-12-12",
+  "base": "6bb1075",
+  "branch": "codex/eternal-refinement",
+  "witness": "3f117338a810d2e1facba7b29d9dfc3522167b8f4adb130387a7531c10574a17",
+  "cycles": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "shared_candidate": true,
+  "device": "Apple M4 Metal, Chrome desktop and touch emulation",
+  "daylight": {
+    "review": [],
+    "views": {
+      "rampart": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 67,
+          "median": 179,
+          "p95": 208,
+          "bright_pct": 0.0
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 79,
+          "median": 181,
+          "p95": 209,
+          "bright_pct": 0.0
+        }
+      },
+      "court": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 146,
+          "median": 195,
+          "p95": 224,
+          "bright_pct": 0.048
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 147,
+          "median": 194,
+          "p95": 225,
+          "bright_pct": 0.049
+        }
+      },
+      "deck": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 115,
+          "median": 199,
+          "p95": 222,
+          "bright_pct": 0.017
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 124,
+          "median": 200,
+          "p95": 223,
+          "bright_pct": 0.017
+        }
+      },
+      "altar": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 150,
+          "median": 190,
+          "p95": 209,
+          "bright_pct": 0.0
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 156,
+          "median": 192,
+          "p95": 211,
+          "bright_pct": 0.0
+        }
+      },
+      "gold": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 119,
+          "median": 178,
+          "p95": 211,
+          "bright_pct": 0.0
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 127,
+          "median": 179,
+          "p95": 212,
+          "bright_pct": 0.0
+        }
+      },
+      "hall": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 101,
+          "median": 168,
+          "p95": 199,
+          "bright_pct": 0.0
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 111,
+          "median": 171,
+          "p95": 200,
+          "bright_pct": 0.0
+        }
+      },
+      "street": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 129,
+          "median": 188,
+          "p95": 223,
+          "bright_pct": 0.03
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 135,
+          "median": 188,
+          "p95": 224,
+          "bright_pct": 0.027
+        }
+      },
+      "sea": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 94,
+          "median": 133,
+          "p95": 199,
+          "bright_pct": 0.0
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 104,
+          "median": 138,
+          "p95": 200,
+          "bright_pct": 0.0
+        }
+      },
+      "bridge": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 106,
+          "median": 188,
+          "p95": 220,
+          "bright_pct": 0.0
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 115,
+          "median": 189,
+          "p95": 220,
+          "bright_pct": 0.0
+        }
+      },
+      "gateway": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 115,
+          "median": 199,
+          "p95": 215,
+          "bright_pct": 0.0
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 124,
+          "median": 199,
+          "p95": 215,
+          "bright_pct": 0.0
+        }
+      },
+      "sanctuary": {
+        "before": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 145,
+          "median": 180,
+          "p95": 195,
+          "bright_pct": 0.0
+        },
+        "after": {
+          "size": [
+            1280,
+            828
+          ],
+          "p05": 150,
+          "median": 183,
+          "p95": 196,
+          "bright_pct": 0.0
+        }
+      }
+    }
+  },
+  "desktop": {
+    "plaza": {
+      "triangles": 426373,
+      "draws": 261,
+      "tier": 2,
+      "camera": [
+        -5,
+        1.7,
+        12
+      ],
+      "median_fps": 60.0
+    },
+    "tree": {
+      "triangles": 430982,
+      "draws": 265,
+      "tier": 2,
+      "camera": [
+        0,
+        1.7,
+        18
+      ],
+      "median_fps": 60.1
+    },
+    "street": {
+      "triangles": 289356,
+      "draws": 224,
+      "tier": 2,
+      "camera": [
+        0,
+        1.7,
+        60
+      ],
+      "median_fps": 60.0
+    },
+    "nave": {
+      "triangles": 126278,
+      "draws": 227,
+      "tier": 2,
+      "camera": [
+        53,
+        2.1,
+        -6
+      ],
+      "median_fps": 60.0
+    },
+    "hall": {
+      "triangles": 74609,
+      "draws": 140,
+      "tier": 2,
+      "camera": [
+        0,
+        1.7,
+        -68
+      ],
+      "median_fps": 60.0
+    },
+    "dais": {
+      "triangles": 164167,
+      "draws": 265,
+      "tier": 2,
+      "camera": [
+        0,
+        3.5,
+        -80
+      ],
+      "median_fps": 60.0
+    },
+    "approach": {
+      "triangles": 640743,
+      "draws": 408,
+      "tier": 2,
+      "camera": [
+        0,
+        1.7,
+        154
+      ],
+      "median_fps": 60.0
+    },
+    "vespers": {
+      "triangles": 426371,
+      "draws": 262,
+      "tier": 2,
+      "camera": [
+        -5,
+        1.7,
+        12
+      ],
+      "median_fps": 60.0
+    },
+    "noon": {
+      "triangles": 426371,
+      "draws": 260,
+      "tier": 2,
+      "camera": [
+        -5,
+        1.7,
+        12
+      ],
+      "median_fps": 59.9
+    },
+    "sanctuary": {
+      "triangles": 131434,
+      "draws": 222,
+      "tier": 2,
+      "camera": [
+        50,
+        2.1,
+        -6
+      ],
+      "median_fps": 60.1
+    },
+    "ring": {
+      "triangles": 471112,
+      "draws": 277,
+      "tier": 2,
+      "camera": [
+        7.51,
+        1.7,
+        14.27
+      ],
+      "median_fps": 60.0
+    },
+    "causeway": {
+      "triangles": 639302,
+      "draws": 407,
+      "tier": 2,
+      "camera": [
+        0,
+        1.7,
+        140
+      ],
+      "median_fps": 60.0
+    },
+    "court": {
+      "triangles": 353189,
+      "draws": 272,
+      "tier": 2,
+      "camera": [
+        -44.5,
+        1.7,
+        8
+      ],
+      "median_fps": 60.0
+    },
+    "gate": {
+      "triangles": 220482,
+      "draws": 149,
+      "tier": 2,
+      "camera": [
+        0,
+        1.7,
+        94
+      ],
+      "median_fps": 60.0
+    },
+    "terrace": {
+      "triangles": 627715,
+      "draws": 418,
+      "tier": 2,
+      "camera": [
+        -91,
+        1.95,
+        -91
+      ],
+      "median_fps": 60.0
+    },
+    "rampart": {
+      "triangles": 183254,
+      "draws": 118,
+      "tier": 2,
+      "camera": [
+        -40.5,
+        10.2,
+        111.3
+      ],
+      "median_fps": 60.0
+    }
+  },
+  "mobile": {
+    "plaza": {
+      "triangles": 398515,
+      "draws": 238,
+      "tier": 1,
+      "camera": [
+        -5,
+        1.7,
+        12
+      ],
+      "median_fps": 60.0
+    },
+    "tree": {
+      "triangles": 395156,
+      "draws": 235,
+      "tier": 1,
+      "camera": [
+        0,
+        1.7,
+        18
+      ],
+      "median_fps": 60.0
+    },
+    "street": {
+      "triangles": 273145,
+      "draws": 202,
+      "tier": 1,
+      "camera": [
+        0,
+        1.7,
+        60
+      ],
+      "median_fps": 60.0
+    },
+    "nave": {
+      "triangles": 110344,
+      "draws": 201,
+      "tier": 1,
+      "camera": [
+        53,
+        2.1,
+        -6
+      ],
+      "median_fps": 60.0
+    },
+    "hall": {
+      "triangles": 73168,
+      "draws": 134,
+      "tier": 1,
+      "camera": [
+        0,
+        1.7,
+        -68
+      ],
+      "median_fps": 60.0
+    },
+    "dais": {
+      "triangles": 151126,
+      "draws": 263,
+      "tier": 1,
+      "camera": [
+        0,
+        3.5,
+        -80
+      ],
+      "median_fps": 60.0
+    },
+    "approach": {
+      "triangles": 629823,
+      "draws": 406,
+      "tier": 1,
+      "camera": [
+        0,
+        1.7,
+        154
+      ],
+      "median_fps": 60.1
+    },
+    "vespers": {
+      "triangles": 398513,
+      "draws": 238,
+      "tier": 1,
+      "camera": [
+        -5,
+        1.7,
+        12
+      ],
+      "median_fps": 60.0
+    },
+    "noon": {
+      "triangles": 398511,
+      "draws": 236,
+      "tier": 1,
+      "camera": [
+        -5,
+        1.7,
+        12
+      ],
+      "median_fps": 59.9
+    },
+    "sanctuary": {
+      "triangles": 110937,
+      "draws": 198,
+      "tier": 1,
+      "camera": [
+        50,
+        2.1,
+        -6
+      ],
+      "median_fps": 60.0
+    },
+    "ring": {
+      "triangles": 408833,
+      "draws": 238,
+      "tier": 1,
+      "camera": [
+        7.51,
+        1.7,
+        14.27
+      ],
+      "median_fps": 59.9
+    },
+    "causeway": {
+      "triangles": 605404,
+      "draws": 396,
+      "tier": 1,
+      "camera": [
+        0,
+        1.7,
+        140
+      ],
+      "median_fps": 59.9
+    },
+    "court": {
+      "triangles": 330668,
+      "draws": 250,
+      "tier": 1,
+      "camera": [
+        -44.5,
+        1.7,
+        8
+      ],
+      "median_fps": 59.9
+    },
+    "gate": {
+      "triangles": 220025,
+      "draws": 149,
+      "tier": 1,
+      "camera": [
+        0,
+        1.7,
+        94
+      ],
+      "median_fps": 59.9
+    },
+    "terrace": {
+      "triangles": 616797,
+      "draws": 418,
+      "tier": 1,
+      "camera": [
+        -91,
+        1.95,
+        -91
+      ],
+      "median_fps": 60.1
+    },
+    "rampart": {
+      "triangles": 181893,
+      "draws": 116,
+      "tier": 1,
+      "camera": [
+        -40.5,
+        10.2,
+        111.3
+      ],
+      "median_fps": 60.0
+    }
+  },
+  "districts": {
+    "out0": 289694,
+    "room0": 42786,
+    "face0": 304913,
+    "out1": 288362,
+    "room1": 44036,
+    "face1": 320724,
+    "out2": 283677,
+    "room2": 41768,
+    "face2": 311432,
+    "out3": 286897,
+    "room3": 40813,
+    "face3": 312990,
+    "out4": 283452,
+    "room4": 45987,
+    "face4": 317443,
+    "out5": 292905,
+    "room5": 43270,
+    "face5": 290361,
+    "out6": 269360,
+    "room6": 40587,
+    "face6": 293636,
+    "out7": 244147,
+    "room7": 41282,
+    "face7": 289538,
+    "out8": 270239,
+    "room8": 40978,
+    "face8": 301466,
+    "out9": 261422,
+    "room9": 39803,
+    "face9": 292376,
+    "out10": 279015,
+    "room10": 54296,
+    "face10": 315039,
+    "out11": 268758,
+    "room11": 55419,
+    "face11": 321290,
+    "out12": 288472,
+    "room12": 55521,
+    "face12": 326150,
+    "out13": 290629,
+    "room13": 59353,
+    "face13": 343200,
+    "out14": 278959,
+    "room14": 60178,
+    "face14": 324765,
+    "out15": 282399,
+    "room15": 55725,
+    "face15": 319983,
+    "out16": 268019,
+    "room16": 55362,
+    "face16": 313399,
+    "out17": 280367,
+    "room17": 62081,
+    "face17": 293359,
+    "out18": 178328,
+    "room18": 41313,
+    "face18": 282396,
+    "out19": 154165,
+    "room19": 37740,
+    "face19": 273106,
+    "out20": 131462,
+    "room20": 40597,
+    "face20": 286534,
+    "out21": 139284,
+    "room21": 40943,
+    "face21": 293593,
+    "out22": 191569,
+    "room22": 41985,
+    "face22": 287545,
+    "out23": 180943,
+    "room23": 41676,
+    "face23": 282724,
+    "out24": 263366,
+    "room24": 40540,
+    "face24": 269994,
+    "out25": 84112,
+    "room25": 41185,
+    "face25": 273043,
+    "out26": 96551,
+    "room26": 39986,
+    "face26": 267878,
+    "out27": 132907,
+    "room27": 38402,
+    "face27": 272786,
+    "out28": 278769,
+    "room28": 40816,
+    "face28": 266364,
+    "out29": 99234,
+    "room29": 39449,
+    "face29": 44444,
+    "out30": 93932,
+    "room30": 37730,
+    "face30": 265314,
+    "out31": 150390,
+    "room31": 39056,
+    "face31": 253067,
+    "out32": 136880,
+    "room32": 55870,
+    "face32": 81250,
+    "out33": 166663,
+    "room33": 56526,
+    "face33": 302305,
+    "out34": 268098,
+    "room34": 56222,
+    "face34": 300420,
+    "out35": 329662,
+    "room35": 55675,
+    "face35": 307319,
+    "out36": 328138,
+    "room36": 54706,
+    "face36": 310339,
+    "out37": 300118,
+    "room37": 56022,
+    "face37": 301370,
+    "out38": 193303,
+    "room38": 55683,
+    "face38": 299743,
+    "out39": 133555,
+    "room39": 57061,
+    "face39": 298819,
+    "out40": 94837,
+    "room40": 58406,
+    "face40": 311550,
+    "out41": 130829,
+    "room41": 40421,
+    "face41": 291131,
+    "out42": 117974,
+    "room42": 56729,
+    "face42": 296036,
+    "out43": 91697,
+    "room43": 41108,
+    "face43": 37033,
+    "out44": 178928,
+    "room44": 41854,
+    "face44": 255752,
+    "out45": 72472,
+    "room45": 44845,
+    "face45": 40049,
+    "out46": 110884,
+    "room46": 40881,
+    "face46": 249359,
+    "out47": 143671,
+    "room47": 42381,
+    "face47": 241319,
+    "out48": 289416,
+    "room48": 41588,
+    "face48": 217055,
+    "out49": 125511,
+    "room49": 43290,
+    "face49": 254359,
+    "out50": 91856,
+    "room50": 40271,
+    "face50": 254868,
+    "out51": 305824,
+    "room51": 45641,
+    "face51": 246012,
+    "out52": 277629,
+    "room52": 44523,
+    "face52": 241593,
+    "out53": 155051,
+    "room53": 57262,
+    "face53": 283422,
+    "out54": 239921,
+    "room54": 56952,
+    "face54": 268271,
+    "out55": 91596,
+    "room55": 55707,
+    "face55": 53758,
+    "out56": 146897,
+    "room56": 57947,
+    "face56": 281668,
+    "out57": 102980,
+    "room57": 41388,
+    "face57": 276853,
+    "out58": 94193,
+    "room58": 40151,
+    "face58": 273123,
+    "out59": 145824,
+    "room59": 58076,
+    "face59": 270189
+  },
+  "gates": {
+    "gate0": 638116,
+    "gate1": 640692,
+    "gate2": 634861,
+    "gate3": 641517,
+    "gate4": 628889,
+    "gate5": 603848,
+    "gate6": 648121,
+    "gate7": 629488,
+    "gate8": 640161,
+    "gate9": 647113,
+    "gate10": 644544,
+    "gate11": 640159,
+    "dome": 36045,
+    "dais": 162526,
+    "arcade": 293062,
+    "highway": 154081,
+    "sky": 591688,
+    "north": 618828
+  },
+  "tap_ids": [
+    "144",
+    "300",
+    "656",
+    "672",
+    "717",
+    "786",
+    "787",
+    "999",
+    "07",
+    "6B",
+    "0001E",
+    "06"
+  ],
+  "light": {
+    "casters": 0,
+    "shadowMap": false,
+    "exposure": 0.95,
+    "fill": 0.145,
+    "pass": true
+  },
+  "leaf_sprays_touch": 4320,
+  "decorative_fruit": 169,
+  "reader144_sha256": "bc797d33ac634674b9a23256fbc78a861dc0ce568e4df63a94f3f3ce022bd48b",
+  "red_tree_pixels": 0,
+  "door_probes_unchanged": 300,
+  "console_errors": 0
+}
