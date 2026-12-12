@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'10612bcce88a56b8f0534d14b72853b197954dbaf69a9a2c854383b02692a0e6';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1d06a88e6990ccde1f150afb97c1c31115767350b0c6850d4e9d59703ea5bb86';
 
 try {
 
@@ -7067,7 +7067,11 @@ function addBuilding(x,z,ry,big,enter){
       archBar.rotateZ(-side * .56);
       P.gold.push(xf(archBar, fx + tx*(side*.43), 11.12, fz + tz*(side*.43), a+PI));
     }
-    P.gold.push(xf(new THREE.OctahedronGeometry(.14, 0), fx, 11.52, fz));
+    // OctahedronGeometry emits triangle soup. Keep its flat face normals
+    // and give it an index like the other pieces in the gold batch.
+    const finial = new THREE.OctahedronGeometry(.14, 0);
+    finial.setIndex(Array.from({length:finial.attributes.position.count}, (_,i)=>i));
+    P.gold.push(xf(finial, fx, 11.52, fz));
   }
   /* LOOP 7 · PASS C — THE BONES OF THE HALL: paired marble columns down
      both sides of the carpet (one instanced mesh, 16 columns), and a

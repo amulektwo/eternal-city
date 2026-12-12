@@ -229,3 +229,7 @@ the GHOST-BUILD-03 refusal. Update on every landed build.*
 ## 2026-12-12 · Built · permanent daylight
 
 Global lighting correction only. All occupied ground, the Tree, throne hall, gateways, and figure slots retain their coordinates. All tiers use fixed daylight and zero cast shadows. Hour overrides can vary accents but cannot move the key or darken the sky. Gold inlays retain a warm minimum, and the plaza keeps its planar reflections. Verify via window.__CITY.daylight. Carried for review on physical iPad Safari. This is separate from GHOST-BUILD-05, already recorded above.
+
+## Local architecture branch · 2026-12-12
+
+Existing ground remains occupied. The Tree plaza has 12 ornamental bollards at radius 11.4 m and eight urns at radius 20.2 m with circle colliders. The throne remains in its hall. Other details include fountain water, street arches, balustrade filigree, gate trim, sanctuary and skyline ornament. Carry forward a visual check of the rampart alignment. The gap in its rail also appears in the older daylight reference. No new gate names or scripture.
