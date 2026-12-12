@@ -241,3 +241,7 @@ The earlier rail gap is resolved. The walk at radius 118.5 m and elevation 8.5 m
 ## 2026-12-12 · District entrance clearances
 
 The five north crown sites now share one bearing/radius list for shafts, collars, lace, pinnacles and collision. Bearings 158°, 166° and 194° occupy r112, while 174° and 186° remain at r101. Four cressets now occupy (50°,95), (167°,94), (193°,93), (252°,96). The other eight retain their sector midpoints at r95. All 60 district footprints and door axes remain fixed. Approach houses 29, 45 and 55 from the side along the lane where a neighboring wall limits straight travel (zero-based bldRecords).
+
+## 2026-12-12 · Waterfall terrace crossing and outer wall
+
+The terrace at 225° now has two levels. The ground passage remains open beneath a gold-edged marble vault. Its springers stand at ±(8° − 0.012 radians) from the terrace axis. The 8.5 m walk spans the five terrace bays, with continuous rails. Use the optional sixth probe argument feetY=8.5 to inspect the upper deck. The default tests the lower path. The twelve gate breaks remain. The outer rail has a low marble parapet and the 79 solid bays have exterior pointed frames. No change to the terrace bench, waterfall, or gate locations.

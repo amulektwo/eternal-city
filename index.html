@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e7c027d7dfef8333878827c50a9ff6bd32ae1180b4627b148b75fa7a03a3fb46';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a603063d9d836226c85491e61c27717cf8247a998767e482ef2c43b9d979e339';
 
 try {
 
@@ -1038,7 +1038,8 @@ const WALL_R = 118.5;        // outer wall centreline
 const RAIL_R = 127.4;        // invisible rail before the falls
 const TERR_A = 225 * D2R;    // waterfall terrace azimuth
 const TERR_HALF = 18 * D2R;  // terrace floor half-angle
-const TERR_OPEN = 8 * D2R;   // wall opening half-angle at terrace
+const TERR_OPEN = 8 * D2R;   // terrace bay selection half-angle
+const TERR_SPRING = TERR_OPEN - .012; // arch jambs at ground level
 const TERR_RAIL = 137.3;     // terrace railing radius
 const GATE_HALF = 0.040;     // gate opening half-angle (rad) — visual wall gap
 const GATE_PASS = 0.016;     // collider half-angle (~±1.9 at the wall) — matches
@@ -3378,11 +3379,11 @@ async function initTransfiguration(){
   const segLen = 2 * WALL_R * halfSpan;
   const parapetOffset = 1.18;
   const postOffset = radius => 2 * radius * halfSpan / 3.6;
-  function rampartBay(radius, height, depth){
+  function rampartBay(radius, height, depth, overlap=0){
     const geo = new THREE.BoxGeometry(1, height, depth);
     const p = geo.attributes.position;
     for (let i=0; i<p.count; i++){
-      p.setX(i, Math.sign(p.getX(i)) * (radius + p.getZ(i)) * halfSpan);
+      p.setX(i, Math.sign(p.getX(i)) * ((radius + p.getZ(i)) * halfSpan + overlap));
     }
     geo.computeVertexNormals();
     return geo;
@@ -3625,14 +3626,117 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     normal = normalize(normal + wtV * gWallTilt.x + wuV * gWallTilt.y);
   }`);
   };
-  const wall = new THREE.InstancedMesh(rampartBay(WALL_R, 8, 2.2), wallMat, keep.length);
-  const trim = new THREE.InstancedMesh(rampartBay(WALL_R, .5, 2.7), MAT.gold, keep.length);
+  // A 1 mm lap seals float32 rounding cracks at shared radial planes.
+  const wall = new THREE.InstancedMesh(rampartBay(WALL_R, 8, 2.2, .001), wallMat, keep.length);
   const d = new THREE.Object3D();
-  keep.forEach((a,i)=>{
+  /* The five missing bays span the waterfall terrace. Each short section
+     shares its radial end planes with the next, including the springers.
+     The stone shoulders end outside the existing pedestrian opening. */
+  const bridge = [], deck = [], marble = [], gilt = [];
+  for (let i=0; i<segN; i++){
+    const a=(i+.5)*TAU/segN;
+    if (angDiff(a,TERR_A)<TERR_OPEN) bridge.push(a);
+  }
+  deck.push(...keep, ...bridge);
+  const spring = TERR_SPRING;
+  const archHeight = delta => 3.95 + 2.88*Math.sqrt(Math.max(0,1-(delta/spring)**2));
+  for (const a of bridge){
+    const cuts = [-halfSpan,halfSpan];
+    for (let j=-16;j<=16;j++){
+      const t=Math.tan(TERR_A+j*spring/16-a);
+      if (Math.abs(t)<halfSpan) cuts.push(t);
+    }
+    cuts.sort((u,v)=>u-v);
+    for(let j=1;j<cuts.length;j++){
+      const l=cuts[j-1], r=cuts[j];
+      const shoulder=Math.abs(a-TERR_A+Math.atan((l+r)/2))>spring;
+      function voussoir(parts,depth,bottom,top){
+        const g=new THREE.BoxGeometry(1,1,depth), p=g.attributes.position;
+        for(let k=0;k<p.count;k++){
+          const t=p.getX(k)<0?l:r;
+          const h=archHeight(a-TERR_A+Math.atan(t));
+          p.setX(k,(WALL_R+p.getZ(k))*t);
+          p.setY(k,p.getY(k)<0?bottom(h):top(h));
+        }
+        g.computeVertexNormals();
+        parts.push(xf(g, Math.sin(a)*WALL_R,0,Math.cos(a)*WALL_R,a));
+      }
+      voussoir(marble,2.2,h=>shoulder?0:h,()=>8);
+      if(!shoulder){
+        voussoir(gilt,2.42,h=>h-.03,h=>h+.16);
+        voussoir(gilt,2.28,h=>h+.38,h=>h+.45);
+      }
+    }
+  }
+  for(const sign of [-1,1]){
+    const a=TERR_A+sign*(spring+.004);
+    for(const [y,w,h,d,parts] of [[2,.72,4,2.46,marble],[.53,.88,.52,2.63,gilt],[3.93,.91,.26,2.61,gilt]]){
+      parts.push(xf(new THREE.BoxGeometry(w,h,d),Math.sin(a)*WALL_R,y,Math.cos(a)*WALL_R,a));
+    }
+  }
+  // A double-faced sunburst marks the keystone above the clear span.
+  for(const side of [-1,1]){
+    const a=TERR_A, R=WALL_R+side*1.29;
+    const x=Math.sin(a)*R, z=Math.cos(a)*R;
+    gilt.push(xf(new THREE.TorusGeometry(.48,.065,6,24),x,7.42,z,a));
+    gilt.push(xf(new THREE.SphereGeometry(.24,12,8),x,7.42,z));
+    for(let j=0;j<12;j++){
+      const t=j*TAU/12, dx=Math.sin(t)*.37;
+      gilt.push(xf(new THREE.ConeGeometry(.069,.37,4).rotateZ(-t),
+        x+dx*Math.cos(a),7.42+.37*Math.cos(t),z-dx*Math.sin(a),a));
+    }
+  }
+  for(const [parts,mat] of [[marble,MAT.white],[gilt,MAT.gold]]){
+    const span=new THREE.Mesh(mergeGeometries(parts),mat);
+    span.name=parts===marble?'RAMPART.vault':'RAMPART.vaultGold';
+    span.userData.extOnly=parts===gilt;
+    scene.add(span);
+  }
+
+  /* Blind pointed arches frame the gemstone courses. Each pair of
+     neighboring jambs forms a single pier at the radial seam. */
+  const stoneFrame=[],goldFrame=[];
+  function mould(parts,x,y,w,h,z,d,angle=0){
+    const profile=new THREE.BoxGeometry(w,h,d);
+    // Omit the buried rear face and the internal ends of arch ribs.
+    const indices=profile.index.array;
+    profile.setIndex(Array.from(indices.slice(angle && w>h ? 12 : 0,30)));
+    parts.push(xf(profile,x,y,z,0,1,1,1,0,angle));
+  }
+  for(const sign of [-1,1]){
+    const x=sign*((WALL_R+1.1)*halfSpan-.20);
+    mould(stoneFrame,x,3.95,.40,7.9,1.22,.32);
+    mould(goldFrame,x,2.58,.075,4.34,1.404,.06);
+    for(const y of [.4,4.74,7.74]) mould(goldFrame,x-sign*.045,y,.49,.16,1.24,.45);
+    for(let j=0;j<6;j++){
+      const point=t=>[x*(1-t*t),4.82+2.67*t];
+      const [u,v]=point(j/6),[w,h]=point((j+1)/6);
+      const angle=Math.atan2(h-v,w-u), length=Math.hypot(h-v,w-u);
+      mould(stoneFrame,(u+w)/2,(v+h)/2,length+.065,.31,1.175,.21,angle);
+      mould(goldFrame,(u+w)/2,(v+h)/2,length+.018,.084,1.307,.075,angle);
+    }
+  }
+  mould(goldFrame,0,7.48,.37,.37,1.36,.13,PI/4);
+  mould(stoneFrame,0,7.81,segLen+.06,.38,1.15,.24);
+  mould(goldFrame,0,7.65,segLen+.06,.075,1.29,.08);
+  const parapet=rampartBay(WALL_R+parapetOffset,.49,.16).translate(0,8.745,parapetOffset);
+  const lip=rampartBay(WALL_R+parapetOffset,.065,.21).translate(0,9.0,parapetOffset);
+  for(const [parts,mat,sites,label] of [[stoneFrame,MAT.white,keep,'arcade'],[goldFrame,MAT.gold,keep,'tracery'],
+      [[parapet],MAT.white,deck,'parapet'],[[lip],MAT.gold,deck,'coping']]){
+    const mesh=new THREE.InstancedMesh(mergeGeometries(parts),mat,sites.length);
+    sites.forEach((a,i)=>{
+      d.position.set(Math.sin(a)*WALL_R,0,Math.cos(a)*WALL_R);
+      d.rotation.set(0,a,0); d.updateMatrix(); mesh.setMatrixAt(i,d.matrix);
+    });
+    mesh.name='RAMPART.'+label; mesh.userData.extOnly=true; scene.add(mesh);
+  }
+
+  const trim = new THREE.InstancedMesh(rampartBay(WALL_R, .5, 2.7), MAT.gold, deck.length);
+  deck.forEach((a,i)=>{
     d.position.set(Math.sin(a)*WALL_R, 4, Math.cos(a)*WALL_R);
     d.rotation.set(0, a, 0);
     d.updateMatrix();
-    wall.setMatrixAt(i, d.matrix);
+    if(i<keep.length) wall.setMatrixAt(i, d.matrix);
     d.position.y = 8.25; d.updateMatrix();
     trim.setMatrixAt(i, d.matrix);
   });
@@ -3646,12 +3750,12 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
      — zero new draws), and one stair tower rises NW of the main portal.
      Analytic rails + gate end-stops live in resolveCollisions. */
   {
-    const keepSet = keep.map(a => a);
-    platforms.push((x, z)=>{
+
+    platforms.push((x, z, feetY)=>{
       const r = Math.hypot(x, z);
       if (r < WALL_R - 1.35 || r > WALL_R + 1.35) return -Infinity;
       const a = angOf(x, z);
-      if (angDiff(a, TERR_A) < TERR_OPEN) return -Infinity;
+      if (angDiff(a, TERR_A) < TERR_OPEN && feetY < 7.9) return -Infinity;
       for (let k = 0; k < 12; k++) if (angDiff(a, k*PI/6) < GATE_HALF + 0.012) return -Infinity;
       return 8.5;
     });
@@ -3663,7 +3767,7 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
        pierced golden circular-tracery medallions + gothic cresting finials.
        Strictly extOnly = true (0 interior tris). */
     const railParts = [], balGeo = new THREE.BoxGeometry(.11, .84, .11);
-    const balI = new THREE.InstancedMesh(balGeo, MAT.white, keepSet.length*4);
+    const balI = new THREE.InstancedMesh(balGeo, MAT.white, deck.length*4);
     const filParts = [
       xf(new THREE.BoxGeometry(segLen, .045, .045), 0, 0, 0),                      /* filigree mid-bar */
       xf(new THREE.TorusGeometry(.30, .036, 5, 12), -segLen*.24, 0, 0),                /* left tracery ring */
@@ -3674,33 +3778,41 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
       xf(new THREE.ConeGeometry(.075, .36, 5),  segLen*.24, .58, 0),                   /* right gothic crest finial */
     ];
     const filGeo = mergeGeometries(filParts.map(g=> g.index ? g.toNonIndexed() : g));
-    const filigreeI = new THREE.InstancedMesh(filGeo, MAT.gold, keepSet.length*2);
+    // Keep each inter-gate run independently cullable, especially from
+    // sanctuary windows. All twelve batches share the same geometry.
+    const railsByGate = Array.from({length:12},()=>[]);
+    for(const a of deck) railsByGate[Math.floor(a*6/PI)].push(a);
     const bd = new THREE.Object3D();
-    let bi = 0, fi = 0;
-    for (const a of keepSet){
-      const sx2 = Math.sin(a), cz2 = Math.cos(a);
-      for (const s2 of [-1, 1]){
-        const rr2 = WALL_R + s2*parapetOffset;
-        railParts.push(xf(rampartBay(rr2, .10, .11), sx2*rr2, 9.42, cz2*rr2, a));
-        railParts.push(xf(rampartBay(rr2, .07, .10), sx2*rr2, 8.56, cz2*rr2, a));
-        bd.position.set(sx2*rr2, 8.98, cz2*rr2);
-        bd.rotation.set(0, a, 0);
-        bd.scale.set(rr2/WALL_R, 1, 1); bd.updateMatrix();
-        filigreeI.setMatrixAt(fi++, bd.matrix);
-        bd.scale.set(1, 1, 1);
-        const offset = postOffset(rr2);
-        for (const off of [-offset, offset]){
-          bd.position.set(sx2*rr2 + Math.cos(a)*off, 8.98, cz2*rr2 - Math.sin(a)*off);
-          bd.rotation.set(0, a, 0); bd.updateMatrix();
-          balI.setMatrixAt(bi++, bd.matrix);
+    let bi = 0;
+    for (const run of railsByGate){
+      const filigreeI = new THREE.InstancedMesh(filGeo, MAT.gold, run.length*2);
+      filigreeI.userData.extOnly = true;
+      filigreeI.name = 'RAMPART.filigree';
+      let fi = 0;
+      for (const a of run){
+        const sx2 = Math.sin(a), cz2 = Math.cos(a);
+        for (const s2 of [-1, 1]){
+          const rr2 = WALL_R + s2*parapetOffset;
+          railParts.push(xf(rampartBay(rr2, .10, .11), sx2*rr2, 9.42, cz2*rr2, a));
+          railParts.push(xf(rampartBay(rr2, .07, .10), sx2*rr2, 8.56, cz2*rr2, a));
+          bd.position.set(sx2*rr2, 8.98, cz2*rr2);
+          bd.rotation.set(0, a, 0);
+          bd.scale.set(rr2/WALL_R, 1, 1); bd.updateMatrix();
+          filigreeI.setMatrixAt(fi++, bd.matrix);
+          bd.scale.set(1, 1, 1);
+          const offset = postOffset(rr2);
+          for (const off of [-offset, offset]){
+            bd.position.set(sx2*rr2 + Math.cos(a)*off, 8.98, cz2*rr2 - Math.sin(a)*off);
+            bd.rotation.set(0, a, 0); bd.updateMatrix();
+            balI.setMatrixAt(bi++, bd.matrix);
+          }
         }
       }
+      scene.add(filigreeI);
     }
-    balI.count = bi; filigreeI.count = fi;
+    balI.count = bi;
     balI.frustumCulled = false; balI.userData.extOnly = true;
-    filigreeI.frustumCulled = false; filigreeI.userData.extOnly = true;
-    filigreeI.name = 'RAMPART.filigree';
-    scene.add(balI, filigreeI);
+    scene.add(balI);
     const railMesh = new THREE.Mesh(
       mergeGeometries(railParts.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
     railMesh.frustumCulled = false; railMesh.userData.extOnly = true;
@@ -9799,10 +9911,10 @@ const player = {
 const keys = {};
 let started = false, paused = false;
 
-function groundAt(x,z){
+function groundAt(x,z,feetY=0){
   let h = -Infinity;
   if (Math.hypot(x,z) <= CITY_R) h = 0;
-  for (const p of platforms){ const v = p(x,z); if (v > h) h = v; }
+  for (const p of platforms){ const v = p(x,z,feetY); if (v > h) h = v; }
   return h;
 }
 
@@ -9856,7 +9968,7 @@ function resolveCollisions(px, pz, prevR, pvx = player.pos.x, pvz = player.pos.z
     if (feetY < 8.0){
       const IN = WALL_R-1.65, OUT = WALL_R+1.65;
       if (r > IN-PR && r < OUT+PR){
-        let open = angDiff(a,TERR_A) < TERR_OPEN - .012;
+        let open = angDiff(a,TERR_A) < TERR_SPRING - PR/r;
         for (let k=0;k<12 && !open;k++) if (angDiff(a,k*PI/6) < GATE_PASS) open = true;
         if (!open){
           const target = prevR < WALL_R ? IN-PR : OUT+PR;
@@ -9869,11 +9981,11 @@ function resolveCollisions(px, pz, prevR, pvx = player.pos.x, pvz = player.pos.z
       const rc = Math.max(WALL_R-1.05, Math.min(WALL_R+1.05, r));
       const sc = rc / (r||1e-6);
       px *= sc; pz *= sc;
-      /* end-stops: never walk off into a gate gap or the terrace opening */
+      /* end-stops: never walk off into a gate gap */
       for (let k = 0; k < 12; k++){
         const ga = k*PI/6;
         const d = ((a - ga + PI*3) % TAU) - PI;
-        const lim = (angDiff(a,TERR_A) < TERR_OPEN + .06) ? TERR_OPEN + .035 : GATE_HALF + .035;
+        const lim = GATE_HALF + .035;
         if (Math.abs(d) < lim){
           const aa = ga + Math.sign(d || 1)*lim;
           const rr2 = Math.hypot(px,pz);
@@ -11656,7 +11768,7 @@ function toggleCandle(){
       return;
     }
   }
-  const gH = groundAt(player.pos.x, player.pos.z);
+  const gH = groundAt(player.pos.x, player.pos.z,player.pos.y-1.7);
   const cy = (gH > -1e8) ? gH : (player.pos.y - 1.7);
   if (PILGRIM.candles.length >= 12){
     PILGRIM.candles.shift();
@@ -12438,7 +12550,7 @@ function stepPlayer(dt){
     }
   }
   [nx,nz] = resolveCollisions(nx,nz,prevR,player.pos.x,player.pos.z,player.pos.y-1.7);
-  const gH = groundAt(nx,nz);
+  const gH = groundAt(nx,nz,player.pos.y-1.7);
   const feet = player.pos.y - 1.7;
   if (player.onGround && keys['Space']){ player.velY = 8.2; player.onGround = false; }
   player.velY -= 23 * dt;
@@ -13213,9 +13325,9 @@ window.__CITY = {
   },
   /* collision probe for tests: attempt to stand at (x,z) coming from
      prevR / (prevX,prevZ) — pure in its arguments, never the live avatar */
-  probe(x, z, prevR = Math.hypot(x, z), prevX = x, prevZ = z){
-    const [rx, rz] = resolveCollisions(x, z, prevR, prevX, prevZ);
-    return { x: rx, z: rz, ground: groundAt(rx, rz), moved: Math.hypot(rx - x, rz - z) };
+  probe(x, z, prevR = Math.hypot(x, z), prevX = x, prevZ = z, feetY = 0){
+    const [rx, rz] = resolveCollisions(x, z, prevR, prevX, prevZ, feetY);
+    return { x: rx, z: rz, ground: groundAt(rx, rz, feetY), moved: Math.hypot(rx - x, rz - z) };
   },
   areaAt(x, z){ for (const a of AREAS) if (a.t(x, z)) return a.n; return ''; },
   begin,
