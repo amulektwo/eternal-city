@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'4865008786590d9a5cd6e2715c7dca61a3177e4ea1ca9a39bad354b9b9d96fee';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ac3e3b6e75639ba319b0dda7191d8e25de3bee2239b7b47038fd3b156cbcc9b7';
 
 try {
 
@@ -1249,7 +1249,32 @@ const NACRE = { t: { value: 0 }, amp: { value: .12 } };
    0↔1 with the mirror's own 55m gate. At mirAmp 0 every water shader
    is bit-identical to its pre-mirror output. */
 const RIVER = { time: { value: 0 }, tint: { value: new THREE.Color(1, 1, 1) }, mats: [],
-                mirTex: { value: null }, mirMat: { value: new THREE.Matrix4() }, mirAmp: { value: 0 } };
+                mirTex: { value: null }, mirMat: { value: new THREE.Matrix4() }, mirAmp: { value: 0 },
+                qual: { value: 2.0 } };
+/* Phase 7A: shared crystalline living-water GLSL core (world-anchored multi-scale waves,
+   analytic perturbed normals, dielectric Fresnel, depth-tinted clarity & sunlit glints) */
+const WATER_GLSL = `
+  float wHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+  float wNoise(vec2 p){
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), u.x),
+               mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  vec3 waterSample(vec2 xz, vec2 flow, float t, float qual, out float hOut){
+    vec2 p1 = xz * 1.45 - flow * t * 1.05;
+    vec2 p2 = xz * 3.60 - flow * t * 1.55 + vec2(5.3, 2.1);
+    float n1 = wNoise(p1);
+    float n2 = wNoise(p2);
+    float n3 = (qual > 0.5) ? wNoise(xz * 8.20 - flow * t * 2.15 + vec2(11.7, 7.4)) : n2;
+    float h = n1 * 0.48 + n2 * 0.34 + n3 * 0.18;
+    hOut = h;
+    float e = 0.09;
+    float hx = (wNoise(p1 + vec2(e, 0.0)) * 0.48 + wNoise(p2 + vec2(e * 1.6, 0.0)) * 0.52) - (n1 * 0.48 + n2 * 0.52);
+    float hz = (wNoise(p1 + vec2(0.0, e)) * 0.48 + wNoise(p2 + vec2(0.0, e * 1.6)) * 0.52) - (n1 * 0.48 + n2 * 0.52);
+    return normalize(vec3(-hx * 1.65, 1.0, -hz * 1.65));
+  }
+`;
 /* LOOP 11 · PASS A — THE PILGRIM'S COMPASS: gaze-driven name-glyphs
    (one atlas, one instanced billboard mesh) + the DOM compass petal */
 const WAYFARE = { glyphs: [], mesh: null, alphaAttr: null, compassOn: false };
@@ -1257,16 +1282,16 @@ function riverMat(flowX, flowZ, alpha, perVertexFlow){
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
     defines: perVertexFlow ? { AFLOW: 1 } : {},
-    uniforms: { uTime: RIVER.time, uTint: RIVER.tint,
+    uniforms: { uTime: RIVER.time, uTint: RIVER.tint, uQual: RIVER.qual,
                 uFlow: { value: new THREE.Vector2(flowX, flowZ) },
                 uAlpha: { value: alpha },
                 uMirror: RIVER.mirTex, uMirMat: RIVER.mirMat, uWAmp: RIVER.mirAmp },
-    vertexShader: `varying vec3 vW; varying vec2 vF; varying vec4 vM;
+    vertexShader: `varying vec3 vW; varying vec2 vF; varying vec4 vM; varying vec2 vUv;
       #ifdef AFLOW
       attribute vec2 aFlow;
       #endif
       uniform vec2 uFlow; uniform mat4 uMirMat;
-      void main(){ vW = (modelMatrix*vec4(position,1.0)).xyz;
+      void main(){ vUv = uv; vW = (modelMatrix*vec4(position,1.0)).xyz;
         vM = uMirMat * vec4(vW, 1.0);
         #ifdef AFLOW
         vF = aFlow;
@@ -1274,34 +1299,39 @@ function riverMat(flowX, flowZ, alpha, perVertexFlow){
         vF = uFlow;
         #endif
         gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `uniform float uTime, uAlpha, uWAmp; uniform vec3 uTint;
+    fragmentShader: `uniform float uTime, uAlpha, uWAmp, uQual; uniform vec3 uTint;
       uniform sampler2D uMirror;
-      varying vec3 vW; varying vec2 vF; varying vec4 vM;
-      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-      float n2(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
-        return mix(mix(h2(i),h2(i+vec2(1,0)),u.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),u.x), u.y); }
+      varying vec3 vW; varying vec2 vF; varying vec4 vM; varying vec2 vUv;
+      ${WATER_GLSL}
       void main(){
-        vec2 p = vW.xz - vF*uTime;
-        float a = n2(p*2.6);
-        float b = n2(p*5.1 + 7.0 - vF*uTime*0.6);
-        float glint = smoothstep(.55, .95, a*.55 + b*.55);
-        vec3 col = mix(vec3(.55,.72,.90), vec3(.98,1.0,1.0), glint) * uTint;
-        float aOut = uAlpha + glint*.38;
-        /* LAW 31 — the rill holds the city: the shared mirror, its
-           projective uv rippled by the water's own noise; dielectric
-           fresnel (near-blind head-on, silver at grazing); projector
-           edge-fade so an unfed frustum edge is simply flowing water. */
-        vec4 mp = vM; mp.xy += (vec2(a, b) - .5) * .045 * mp.w;
-        vec3 refl = texture2DProj(uMirror, mp).rgb;
+        float h;
+        vec3 N = waterSample(vW.xz, vF, uTime, uQual, h);
         vec3 V = normalize(cameraPosition - vW);
-        float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.2);
+        vec3 L = normalize(vec3(-0.63, 0.56, -0.49));
+        vec3 H = normalize(L + V);
+        float ndv = clamp(dot(N, V), 0.0, 1.0);
+        float fres = pow(1.0 - ndv, 3.0);
+        float spec = pow(max(dot(N, H), 0.0), 44.0) * 0.62;
+        float edgeDepth = smoothstep(0.0, 0.24, vUv.x) * smoothstep(1.0, 0.76, vUv.x);
+        float ripple = smoothstep(0.50, 0.90, h);
+        vec3 shallowCol = vec3(0.76, 0.90, 0.96);
+        vec3 deepCol    = vec3(0.38, 0.62, 0.84);
+        vec3 skyGold    = vec3(1.00, 0.96, 0.86);
+        vec3 col = mix(shallowCol, deepCol, edgeDepth * 0.68);
+        col = mix(col, skyGold, clamp(fres * 0.55 + ripple * 0.28, 0.0, 0.82));
+        col += vec3(1.0, 0.96, 0.82) * spec;
+        col *= uTint;
+        float aOut = clamp(uAlpha * (0.68 + 0.32 * edgeDepth) + fres * 0.34 + spec * 0.45 + ripple * 0.14, 0.14, 0.88);
+        /* LAW 31 — shared planar mirror rippled by analytic water normal */
+        vec4 mp = vM; mp.xy += N.xz * 0.055 * mp.w;
+        vec3 refl = texture2DProj(uMirror, mp).rgb;
         vec2 uvp = mp.xy / max(mp.w, 1e-5);
-        float mw = uWAmp * (0.20 + 0.55*fres)
-          * smoothstep(0.0,.05,uvp.x) * smoothstep(1.0,.95,uvp.x)
-          * smoothstep(0.0,.05,uvp.y) * smoothstep(1.0,.95,uvp.y);
+        float mw = uWAmp * (0.18 + 0.58 * fres)
+          * smoothstep(0.0, .05, uvp.x) * smoothstep(1.0, .95, uvp.x)
+          * smoothstep(0.0, .05, uvp.y) * smoothstep(1.0, .95, uvp.y);
         if (mp.w <= 0.0) mw = 0.0;
-        col = mix(col, refl, mw);
-        aOut = mix(aOut, max(aOut, 0.86), mw);
+        col = mix(col, refl * vec3(1.0, 0.99, 0.96), mw);
+        aOut = mix(aOut, max(aOut, 0.82), mw);
         gl_FragColor = vec4(col, aOut);
       }`
   });
@@ -1380,6 +1410,7 @@ function applyTier(t){
   /* sky dome quality: octaves + the high veil follow the tier
      (first applyTier call is at init, well after skyUni exists) */
   skyUni.uQual.value = t;
+  RIVER.qual.value = t;
   /* particle populations: full / halved / 40% (buffers stay full-size) */
   const frac = t===2 ? 1 : (t===1 ? .5 : .4);
   for (const p of particleMeshes){
@@ -5977,10 +6008,63 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     });
   });
 
-  const wMat = new THREE.MeshStandardMaterial({ color:0x8fd0f5, transparent:true, opacity:.66,
-    roughness:.08, metalness:.22, envMapIntensity:1.25 });
+  /* Phase 7A: crystalline living-water basin shader — clear from above so submerged
+     sapphire/pearl/gold mosaic shines through; luminous Fresnel + white-gold glints at grazing */
+  const wMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTime: RIVER.time, uTint: RIVER.tint, uQual: RIVER.qual,
+                uMirror: RIVER.mirTex, uMirMat: RIVER.mirMat, uWAmp: RIVER.mirAmp,
+                uCenter: { value: new THREE.Vector2(FX, FZ) } },
+    vertexShader: `varying vec3 vW; varying vec2 vUv; varying vec4 vM;
+      uniform mat4 uMirMat;
+      void main(){ vUv = uv; vW = (modelMatrix * vec4(position, 1.0)).xyz;
+        vM = uMirMat * vec4(vW, 1.0);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uTime, uWAmp, uQual; uniform vec3 uTint; uniform vec2 uCenter;
+      uniform sampler2D uMirror;
+      varying vec3 vW; varying vec2 vUv; varying vec4 vM;
+      ${WATER_GLSL}
+      void main(){
+        vec2 rel = vW.xz - uCenter;
+        float dist = length(rel);
+        vec2 radDir = dist > 0.01 ? (rel / dist) : vec2(1.0, 0.0);
+        float h;
+        vec3 N = waterSample(vW.xz * 1.15, radDir * 0.42, uTime, uQual, h);
+        /* concentric basin ripples radiating from falling stream zones */
+        float ringWave = sin(dist * 7.5 - uTime * 3.1) * 0.5 + 0.5;
+        N = normalize(N + vec3(radDir.x, 0.0, radDir.y) * (ringWave - 0.5) * 0.14);
+        vec3 V = normalize(cameraPosition - vW);
+        vec3 L = normalize(vec3(-0.63, 0.56, -0.49));
+        vec3 H = normalize(L + V);
+        float ndv = clamp(dot(N, V), 0.0, 1.0);
+        float fres = pow(1.0 - ndv, 2.8);
+        float spec = pow(max(dot(N, H), 0.0), 52.0) * 0.72;
+        float uvR = length(vUv - vec2(0.5)) * 2.0;   /* 0 center -> 1 rim */
+        float depthF = smoothstep(1.0, 0.25, uvR);    /* shallow luminous rim, deeper center */
+        vec3 shallowCol = vec3(0.84, 0.94, 0.98);
+        vec3 deepCol    = vec3(0.42, 0.68, 0.88);
+        vec3 pearlGold  = vec3(1.00, 0.97, 0.89);
+        vec3 col = mix(shallowCol, deepCol, depthF * 0.62);
+        col = mix(col, pearlGold, clamp(fres * 0.60 + ringWave * 0.12 + h * 0.18, 0.0, 0.85));
+        col += vec3(1.0, 0.97, 0.84) * spec;
+        col *= uTint;
+        /* head-on clarity (~0.32..0.44) reveals submerged sapphire & gold mosaic; grazing deepens */
+        float aOut = clamp(0.28 + depthF * 0.16 + fres * 0.44 + spec * 0.42 + ringWave * 0.05, 0.22, 0.86);
+        /* LAW 31 — planar reflection on the lower basin water surface */
+        vec4 mp = vM; mp.xy += N.xz * 0.048 * mp.w;
+        vec3 refl = texture2DProj(uMirror, mp).rgb;
+        vec2 uvp = mp.xy / max(mp.w, 1e-5);
+        float mw = uWAmp * (0.14 + 0.52 * fres) * smoothstep(2.0, 1.2, vW.y)
+          * smoothstep(0.0, .05, uvp.x) * smoothstep(1.0, .95, uvp.x)
+          * smoothstep(0.0, .05, uvp.y) * smoothstep(1.0, .95, uvp.y);
+        if (mp.w <= 0.0) mw = 0.0;
+        col = mix(col, refl * vec3(1.0, 0.99, 0.95), mw);
+        aOut = mix(aOut, max(aOut, 0.78), mw);
+        gl_FragColor = vec4(col, aOut);
+      }`
+  });
   for (const [r,y] of [[5.10,.95],[2.50,3.9],[1.38,5.95]]){
-    const w = new THREE.Mesh(new THREE.CircleGeometry(r,28).rotateX(-PI/2), wMat);
+    const w = new THREE.Mesh(new THREE.CircleGeometry(r,32).rotateX(-PI/2), wMat);
     w.position.set(FX,y,FZ); fountainCourt.add(w); waterDiscs.push(w);
   }
 
