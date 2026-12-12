@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'45def66806f2b83e44f3abde11a63ebc2384b0153edfa82db0cf1c802a404075';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c250c7f01aa54a8a49642fb5597a65db1e11d8bbbf833f81ec78e94d5d3ee699';
 
 try {
 
@@ -4952,7 +4952,43 @@ function buildEnterable(x,z,ry,w,dpt,h){
      night. A warm soffit panel + a gold coffer grid (rooms ≥5m) turn the
      ceiling into finished architecture. Rides the II merge (+1 cullable
      mesh per near interior; culled beyond 40m with the rest). */
-  II.soffit.push(xf(new THREE.PlaneGeometry(w-T-.08, dpt-T-.08).rotateX(PI/2), x, h-.34, z, ry));   /* .04 clear of the ceiling slab — no z-fight */
+  /* Phase 9G: Coffered celestial ceiling atlas (4 room styles) replaces plain flat soffit */
+  const _p9Style = Math.abs(Math.floor(x/13)*5 + Math.floor(z/13)*11) % 4;
+  const _p9CeilGeo = p9UvQuad(new THREE.PlaneGeometry(w-T-.08, dpt-T-.08).rotateX(PI/2), _p9Style % 2, _p9Style >> 1);
+  const _p9CeilMesh = new THREE.Mesh(xf(_p9CeilGeo, x, h-.34, z, ry), P9_MAT.ceilAtlas);
+  /* Phase 9G: Cosmatesque marble & gold interior floor pavement (zero z-fight, exact floor height) */
+  const _p9FloorGeo = p9UvQuad(new THREE.PlaneGeometry(w-T-.30, dpt-T-.30).rotateX(-PI/2), _p9Style % 2, _p9Style >> 1);
+  const _p9FloorMesh = new THREE.Mesh(xf(_p9FloorGeo, x, .018, z, ry), P9_MAT.floorAtlas);
+  /* Phase 9G: Grounded interior corner marble pilasters, antique-gold dado rails & upper crown cornices */
+  {
+    const iW = w - T - .10, iD = dpt - T - .10, ihw = iW * .5, ihd = iD * .5;
+    const pilH = h - .42;
+    /* 4 grounded interior corner pilasters rising from floor (y=0) to ceiling cornice */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]){
+      const cp = W(sx * (ihw - .14), sz * (ihd - .14));
+      II.white.push(xf(new THREE.BoxGeometry(.26, pilH, .26), cp[0], pilH * .5, cp[1], ry));
+      II.gold .push(xf(new THREE.BoxGeometry(.32, .14, .32), cp[0], pilH - .07, cp[1], ry));
+      II.goldSt.push(xf(new THREE.BoxGeometry(.32, .12, .32), cp[0], .06, cp[1], ry));
+    }
+    /* continuous interior dado rail (y=1.18) & crown cornice (y=h-.42) on back, left, right walls */
+    const bkI = W(0, -(ihd - .04)), lfI = W(-(ihw - .04), 0), rtI = W(ihw - .04, 0);
+    for (const [yy, thick] of [[1.18, .08], [h - .42, .14]]){
+      II.goldSt.push(xf(new THREE.BoxGeometry(iW, thick, .08), bkI[0], yy, bkI[1], ry));
+      II.goldSt.push(xf(new THREE.BoxGeometry(.08, thick, iD), lfI[0], yy, lfI[1], ry));
+      II.goldSt.push(xf(new THREE.BoxGeometry(.08, thick, iD), rtI[0], yy, rtI[1], ry));
+    }
+    /* front-wall interior dado rails stopping strictly clear of DW/2 + .18 */
+    const fSideW = ihw - (DW * .5 + .18);
+    if (fSideW > .28){
+      for (const sgn of [-1, 1]){
+        const fp = W(sgn * (DW * .5 + .18 + fSideW * .5), ihd - .04);
+        II.goldSt.push(xf(new THREE.BoxGeometry(fSideW, .08, .08), fp[0], 1.18, fp[1], ry));
+      }
+    }
+    /* front-wall upper crown cornice above DH (y=h-.42) */
+    const frI = W(0, ihd - .04);
+    II.goldSt.push(xf(new THREE.BoxGeometry(iW, .14, .08), frI[0], h - .42, frI[1], ry));
+  }
   if (Math.min(w, dpt) >= 5){
     const cfY = h-.365;
     for (const t of [-.25, 0, .25]){ const cp = W(0, t*dpt*.8);
@@ -5143,10 +5179,20 @@ function buildEnterable(x,z,ry,w,dpt,h){
       seg(-ehw-.3,fzA-.2, -ehw-.3,fzB); seg(ehw+.3,fzA-.2, ehw+.3,fzB);
     }
   }
-  /* one cullable group per building — hidden until the walker draws near */
+  /* one cullable group per building — hidden until the walker draws near (Phase 9G: INT_MAT + safeMerge) */
   const IG = new THREE.Group();
+  const _p9IntMat = {
+    white: INT_MAT.marbleColumn,
+    ivory: INT_MAT.marbleWall,
+    gold: INT_MAT.goldLeaf,
+    goldSt: INT_MAT.goldSatin,
+    glow: MAT.glow,
+    crimson: MAT.crimson,
+    soffit: MAT.soffit,
+  };
   for (const key in II){ if (!II[key].length) continue;
-    IG.add(new THREE.Mesh(mergeGeometries(II[key].map(g=> g.index ? g.toNonIndexed() : g)), MAT[key])); }
+    IG.add(new THREE.Mesh(safeMerge(II[key]), _p9IntMat[key] || MAT[key])); }
+  IG.add(_p9CeilMesh, _p9FloorMesh);
   IG.visible = false;
   scene.add(IG);
   districtInteriors.push({ g: IG, x, z });
