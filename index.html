@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'bccc6d8e29b2e3e33254cb1a22c9541903c9da2646bb57e57bb499647983be78';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2d8d29bfed8442c735ae462e660c9aae8b6cb127c52657f916fcb6f1138084c0';
 
 try {
 
@@ -3794,6 +3794,43 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     sp.userData.baseY = 25.4;
     scene.add(sp);
     nameplates.push(sp);
+  }
+  /* ========== PASS 2A — TWELVE GATES PYLON ARCHITECTURAL CRAFT (extOnly, +1 draw) ==========
+     Fluted gilded corner pilasters, double mid-height stringcourse bands, outward/inward
+     sunburst crown medallions & spire finials on all 24 gate pylons (Law 16/38 contrast). */
+  {
+    const gp = [];
+    for (let k = 0; k < 12; k++){
+      const a = k * PI / 6, sx = Math.sin(a), cz = Math.cos(a);
+      const gx = sx * WALL_R, gz = cz * WALL_R;
+      const rx = Math.cos(a), rz = -Math.sin(a);
+      for (const side of [-1, 1]){
+        const px = gx + rx * side * 5.6, pz = gz + rz * side * 5.6;
+        /* 4 gilded corner pilasters */
+        for (const cx of [-1.46, 1.46]) for (const dz of [-1.46, 1.46]){
+          const wx = px + rx * cx + sx * dz;
+          const wz = pz + rz * cx + cz * dz;
+          gp.push(xf(new THREE.BoxGeometry(.22, 14.6, .22), wx, 7.5, wz, a));
+        }
+        /* double mid-height stringcourse bands */
+        for (const by of [5.4, 10.6]){
+          gp.push(xf(new THREE.BoxGeometry(3.28, .24, 3.28), px, by, pz, a));
+        }
+        /* outward & inward sunburst medallions at y=12.6 */
+        for (const face of [-1.56, 1.56]){
+          const mx = px + sx * face, mz = pz + cz * face;
+          gp.push(xf(new THREE.TorusGeometry(.78, .08, 6, 14), mx, 12.6, mz, a));
+          gp.push(xf(new THREE.OctahedronGeometry(.26, 0), mx, 12.6, mz, a));
+        }
+        /* crowning finial orb & gothic needle spire */
+        gp.push(xf(new THREE.OctahedronGeometry(.28, 0), px, 18.6, pz, a));
+        gp.push(xf(new THREE.ConeGeometry(.15, 1.35, 5), px, 19.4, pz, a));
+      }
+    }
+    const gateCraft = new THREE.Mesh(mergeGeometries(gp.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+    gateCraft.name = 'GATES.pylonCraft';
+    gateCraft.userData.extOnly = true;
+    scene.add(gateCraft);
   }
 
   /* ---- HERO: the twelve gate arches  (slot: gateArch) ----
@@ -9304,6 +9341,38 @@ const APPROACH = { active:true, crossed:false, done:false, crossT:-1, veilMat:nu
     const lace = new THREE.Mesh(mergeGeometries(laceParts), laceMat);
     lace.frustumCulled = false;
     scene.add(lace);
+    /* ========== PASS 2B — CAUSEWAY TRIUMPHAL APPROACH CRAFT (extOnly, +1 draw) ==========
+       Processional gilded obelisk-finial columns at the entry & midpoint stations plus
+       eye-level gilded parapet medallions framing the pilgrim's arrival toward Reuben Gate. */
+    {
+      const cw = [];
+      for (const zCol of [139.5, 158.5]){
+        for (const sx of [-1, 1]){
+          const cx = sx * CW;
+          cw.push(xf(new THREE.BoxGeometry(1.16, .24, 1.16), cx, 1.44, zCol));
+          cw.push(xf(new THREE.CylinderGeometry(.17, .24, 2.75, 8), cx, 2.94, zCol));
+          const midR = new THREE.TorusGeometry(.26, .055, 5, 10); midR.rotateX(PI/2);
+          cw.push(xf(midR, cx, 2.94, zCol));
+          cw.push(xf(new THREE.CylinderGeometry(.34, .19, .36, 8), cx, 4.46, zCol));
+          cw.push(xf(new THREE.OctahedronGeometry(.24, 0), cx, 4.84, zCol));
+          cw.push(xf(new THREE.ConeGeometry(.20, 1.15, 6), cx, 5.56, zCol));
+        }
+      }
+      for (let zm = 130; zm <= 154; zm += 6){
+        for (const sx of [-1, 1]){
+          for (const face of [-.34, .34]){
+            const mx = sx * CW + face;
+            const ring = new THREE.TorusGeometry(.36, .045, 5, 12); ring.rotateY(PI/2);
+            cw.push(xf(ring, mx, .62, zm));
+            cw.push(xf(new THREE.OctahedronGeometry(.13, 0), mx, .62, zm));
+          }
+        }
+      }
+      const cwMesh = new THREE.Mesh(mergeGeometries(cw.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+      cwMesh.name = 'CAUSEWAY.triumphCraft';
+      cwMesh.userData.extOnly = true;
+      scene.add(cwMesh);
+    }
     /* THE PLINTHS OF THE HOST — five carved pairs, gold-banded, EMPTY */
     for (let k = 0; k < 5; k++){
       const z = 130 + k*7;
@@ -9315,6 +9384,12 @@ const APPROACH = { active:true, crossed:false, done:false, crossT:-1, veilMat:nu
         P.white.push(xf(new THREE.BoxGeometry(1.14, .12, 1.14), px, 1.12, z));    /* cap */
         P.gold.push(xf(new THREE.BoxGeometry(.72, .05, .05), px + (sx>0?-1:1)*.0, .92, z + .53));  /* carved front strip */
         addCircle(px, z, .75);
+      }
+      /* gilded base trim & crown bevel on each host plinth */
+      for (const sx of [-1, 1]){
+        const px = sx * 4.85;
+        P.gold.push(xf(new THREE.BoxGeometry(1.26, .07, 1.26), px, .29, z));
+        P.gold.push(xf(new THREE.BoxGeometry(1.18, .06, 1.18), px, 1.20, z));
       }
       /* THE LAMPS OF THE WAY — a gold lamp rising from the parapet rail
          at the midpoint between plinth stations, flame-orb + glow */
