@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'efb8c018ae2dcb6e873d80be71db189622c3ca50c4051fa8abd17ae11fb0b925';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'43a97e824c87aa5b0c9a09064c7bdb751507e253feec5ce8b8862a1cc910be7c';
 
 try {
 
@@ -8722,14 +8722,17 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       fragmentShader:`uniform float uTime; uniform sampler2D uTex;
         varying vec2 vUv; varying vec3 vW;
         void main(){
-          float n1 = texture2D(uTex, vW.xz*.16 + vec2(uTime*.006,0.)).a;
-          float n2 = texture2D(uTex, vW.xz*.31 - vec2(0.,uTime*.008)).a;
-          float shard = smoothstep(.46,.54,abs(n1-n2));          /* crystal seams */
-          float rad = length(vUv-.5)*2.0;
-          float edge = smoothstep(1.0,.78,rad)*smoothstep(.0,.22,rad);
-          vec3 col = mix(vec3(.78,.90,.97), vec3(1.0,.98,.92), n1*.5);
-          col += vec3(.9,.97,1.0)*shard*.35;
-          gl_FragColor = vec4(col, (.16 + shard*.14) * edge);
+          float n1 = texture2D(uTex, vW.xz*.18 + vec2(uTime*.007, uTime*.003)).a;
+          float n2 = texture2D(uTex, vW.xz*.34 - vec2(uTime*.004, uTime*.009)).a;
+          float n3 = texture2D(uTex, vW.xz*.58 + vec2(-uTime*.005, uTime*.006)).a;
+          float shard = smoothstep(.40, .54, abs(n1 - n2));          /* crisp crystal facets */
+          float glint = pow(clamp(1.0 - abs(n2 - n3) * 3.2, 0.0, 1.0), 4.0);
+          float rad = length(vUv - .5) * 2.0;
+          float edge = smoothstep(1.0, .80, rad) * smoothstep(.0, .20, rad);
+          float innerGlow = smoothstep(.62, .18, rad);               /* golden throne-light reflection near dais */
+          vec3 col = mix(vec3(.74, .89, .98), vec3(1.0, .96, .84), n1*.45 + innerGlow*.38);
+          col += vec3(.88, .97, 1.0) * shard * .42 + vec3(1.0, .93, .72) * glint * .32;
+          gl_FragColor = vec4(col, (.18 + shard*.16 + glint*.10) * edge);
         }`});
     const sea = new THREE.Mesh(seaG, seaM);
     sea.position.set(DX, .06, DZ);
@@ -8740,7 +8743,6 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const bowG = new THREE.TorusGeometry(5.7, .62, 8, 48, PI);
     const bowM = new THREE.ShaderMaterial({
       transparent:true, depthWrite:false, side:THREE.DoubleSide,
-      blending:THREE.AdditiveBlending,
       uniforms:{ uTime:{value:0} },
       vertexShader:`varying vec3 vP;
         void main(){ vP=position;
@@ -8748,13 +8750,15 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       fragmentShader:`uniform float uTime; varying vec3 vP;
         void main(){
           float r = length(vP.xy);                    /* across the bow's width */
-          float t = clamp((r-5.08)/1.24, 0., 1.);
-          vec3 col = mix(vec3(.16,.52,.30), vec3(.10,.44,.62), smoothstep(.0,.34,t));   /* emerald heart -> sea-blue */
-          col = mix(col, vec3(.72,.58,.20), smoothstep(.42,.72,t));                     /* -> old gold */
-          col = mix(col, vec3(.62,.30,.30), smoothstep(.78,1.,t));                      /* -> quiet rose rim */
-          float breathe = .82 + .18*sin(uTime*.7);
-          float ends = smoothstep(.02,.14,abs(atan(vP.y,vP.x))) ;
-          gl_FragColor = vec4(col, .30 * breathe * ends);
+          float t = clamp((r - 5.08) / 1.24, 0.0, 1.0);
+          /* Phase 8D: rich luminous emerald heart -> sapphire-teal -> warm 24k gold outer veil */
+          vec3 col = mix(vec3(.04, .66, .34), vec3(.08, .58, .66), smoothstep(.18, .48, t));
+          col = mix(col, vec3(.90, .74, .28), smoothstep(.52, .80, t));
+          col = mix(col, vec3(.62, .88, .72), smoothstep(.82, 1.0, t));
+          float bandSoft = smoothstep(0.0, .18, t) * smoothstep(1.0, .82, t);
+          float shimmer = 0.88 + 0.12 * sin(uTime * .8 + t * 5.0);
+          float ends = smoothstep(.02, .16, abs(atan(vP.y, vP.x)));
+          gl_FragColor = vec4(col * 1.15, .52 * bandSoft * shimmer * ends);
         }`});
     const bow = new THREE.Mesh(bowG, bowM);
     bow.position.set(DX, 3.1, DZ - 4.6);
@@ -8773,9 +8777,48 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       P.gold.push(xf(new THREE.CylinderGeometry(.26,.11,.28,10), lx,1.66,lz));
       const rim = new THREE.TorusGeometry(.25,.035,5,10); rim.rotateX(PI/2);
       P.gold.push(xf(rim, lx,1.80,lz));
-      P.glow.push(xf(new THREE.SphereGeometry(.14,8,6), lx,1.94,lz));
-      P.glow.push(xf(new THREE.ConeGeometry(.14,.46,8), lx,2.16,lz));
       addCircle(lx,lz,.3);
+    }
+    /* Phase 8D: Sculpted living-fire shader for the Seven Lamps of Fire (replaces flat white blobs) */
+    {
+      const flamePts = [
+        new THREE.Vector2(0.01, 0.00), new THREE.Vector2(0.13, 0.06),
+        new THREE.Vector2(0.16, 0.18), new THREE.Vector2(0.11, 0.38),
+        new THREE.Vector2(0.04, 0.56), new THREE.Vector2(0.001, 0.66),
+      ];
+      const fParts = [];
+      for (let i = 0; i < 7; i++){
+        const la = (i - 3) * 18 * D2R;
+        const lx = DX + Math.sin(la) * 7.1, lz = DZ + Math.cos(la) * 7.1;
+        fParts.push(xf(new THREE.LatheGeometry(flamePts, 10), lx, 1.84, lz));
+      }
+      const lampFlameMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: `uniform float uTime; varying vec2 vUv; varying float vH;
+          void main(){
+            vUv = uv; vH = clamp((position.y - 1.84) / 0.66, 0.0, 1.0);
+            vec3 p = position;
+            float sway = sin(uTime * 3.4 + position.x * 2.1 + vH * 4.0) * 0.035 * vH;
+            p.x += sway; p.z += cos(uTime * 2.9 + position.x * 1.7) * 0.025 * vH;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }`,
+        fragmentShader: `uniform float uTime; varying vec2 vUv; varying float vH;
+          void main(){
+            vec3 core = vec3(1.0, 0.98, 0.86);
+            vec3 mid  = vec3(1.0, 0.78, 0.30);
+            vec3 tip  = vec3(0.96, 0.56, 0.14);
+            vec3 col = mix(core, mid, smoothstep(0.08, 0.55, vH));
+            col = mix(col, tip, smoothstep(0.55, 0.96, vH));
+            float pulse = 0.90 + 0.10 * sin(uTime * 4.2 + vH * 5.0);
+            float alpha = smoothstep(1.0, 0.72, vH) * 0.92;
+            gl_FragColor = vec4(col * 1.35 * pulse, alpha);
+          }`
+      });
+      const lampFlames = new THREE.Mesh(safeMerge(fParts), lampFlameMat);
+      lampFlames.name = 'HALL_CRAFT.sevenLampFlames';
+      HALL_CRAFT.add(lampFlames);
+      tickers.push(t => { lampFlameMat.uniforms.uTime.value = t; });
     }
     /* LOOP V-3 — THE INLAID RING (board 3, the hall's floor): a dark
        fret-and-gold band circling the hall between the sea of glass and
@@ -8869,7 +8912,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     buildThrone(DX + s*1.5, 1.8, DZ - 1.2);
     addBox(DX+s*1.5-.7, DX+s*1.5+.7, DZ-1.2-.8, DZ-1.2+.6);
   }
-  const thGoldM = new THREE.Mesh(mergeGeometries(thGold.map(g=> g.index ? g.toNonIndexed() : g)), MAT.gold);
+  const thGoldM = new THREE.Mesh(safeMerge(thGold), INT_MAT.goldLeaf);
   thGoldM.castShadow = SHADOWS; thGoldM.receiveShadow = SHADOWS;
   const thRedM = new THREE.Mesh(mergeGeometries(thRed.map(g=> g.index ? g.toNonIndexed() : g)), MAT.crimson);
   thRedM.receiveShadow = SHADOWS;
@@ -8878,6 +8921,33 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     { x:DX-1.5, y:1.8, z:DZ-1.2, ry:0 },
     { x:DX+1.5, y:1.8, z:DZ-1.2, ry:0 },
   ]);
+  /* Phase 8D: Monumental Gilded Apse Triumphal Arch & Fluted Marble Piers behind Twin Thrones
+     (strictly z <= -84.2 so frustum-culled to 0 tris when standing on the dais looking south) */
+  {
+    const apseStone = [], apseGold = [];
+    const az = DZ - 6.2; /* -85.7, hugging the north rotunda wall behind the dais */
+    for (const sx of [-1, 1]){
+      const px = DX + sx * 4.65;
+      apseStone.push(xf(new THREE.BoxGeometry(1.18, .48, 1.18), px, .24, az));
+      apseStone.push(xf(new THREE.CylinderGeometry(.42, .48, 7.6, 12, 1, true), px, 4.28, az));
+      apseGold.push(xf(new THREE.BoxGeometry(1.30, .16, 1.30), px, .54, az));
+      apseGold.push(xf(new THREE.CylinderGeometry(.64, .44, .68, 10, 1, true), px, 8.38, az));
+      apseGold.push(xf(new THREE.BoxGeometry(1.26, .22, 1.26), px, 8.82, az));
+    }
+    /* triumphal gilded arch spanning the twin thrones + central glory keystone */
+    const arch = new THREE.TorusGeometry(4.65, .24, 6, 24, PI);
+    apseGold.push(xf(arch, DX, 8.82, az));
+    const innerArch = new THREE.TorusGeometry(4.22, .11, 5, 22, PI);
+    apseGold.push(xf(innerArch, DX, 8.82, az + .12));
+    apseGold.push(xf(new THREE.OctahedronGeometry(.44, 0), DX, 13.48, az + .18));
+    /* subtle gilded dado cornice behind the dais */
+    apseGold.push(xf(new THREE.BoxGeometry(8.8, .18, .22), DX, 3.85, az - .38));
+    const apseStoneM = new THREE.Mesh(safeMerge(apseStone), INT_MAT.marbleColumn);
+    apseStoneM.name = 'HALL_CRAFT_NORTH.apsePiers';
+    const apseGoldM = new THREE.Mesh(safeMerge(apseGold), INT_MAT.goldLeaf);
+    apseGoldM.name = 'HALL_CRAFT_NORTH.apseArch';
+    HALL_CRAFT.add(apseStoneM, apseGoldM);
+  }
   /* column of descending light */
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(1.6, 2.9, 12.5, 24, 6, true),
