@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1684f32788ced8305f198adce6ee22a7f6d8015002180284e69ab07dca738c3a';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'b34dad945ceebcc5c96874327fbe92787c1a28ad29df711aa271ec327e591fa5';
 
 try {
 
@@ -2789,7 +2789,7 @@ const cloudSprites = [];
   add('viaducts',safeMerge(spans),new THREE.MeshStandardMaterial({color:0xf3dfbc,roughness:.9}));
   add('cupolas',safeMerge(caps),MAT.goldSt);
   // Paired spires sit on the existing arch piers. Nothing new in the walking lane.
-  const stone=[],gold=[];
+  const stone=[],gold=[],mosaics=[];
   for(let k=0;k<12;k++){
     const a=k*PI/6;
     function put(batch,g,r,y,x=0,b=a){
@@ -2803,6 +2803,50 @@ const cloudSprites = [];
       if(j<2)put(stone,new THREE.TorusGeometry(6.33,.72,4,10,PI),130,-8.7,0,b+PI/64);
     }
     if(!k)continue;
+    // Phase XII · Three load-bearing vaults. Local X runs along the route.
+    const span=43/3, opening=span/2-1.08;
+    for(let j=0;j<3;j++){
+      const mid=132+(j+.5)*span;
+      const shape=new THREE.Shape();
+      shape.moveTo(-span/2,-7.7);
+      shape.lineTo(-span/2,-.44);
+      shape.lineTo(span/2,-.44);
+      shape.lineTo(span/2,-7.7);
+      for(let i=0;i<=16;i++)shape.lineTo(opening*Math.cos(PI*i/16),-7.7+opening*Math.sin(PI*i/16));
+      shape.closePath();
+      const vault=new THREE.ExtrudeGeometry(shape,{depth:6.7,bevelEnabled:false});
+      put(stone,vault.translate(0,0,-3.35).rotateY(-PI/2),mid,0);
+      for(const side of [-1,1]){
+        const edge=side*3.37;
+        const band=new THREE.RingGeometry(opening+.08,opening+.37,20,1,0,PI);
+        put(gold,band.rotateY(side*PI/2),mid,-7.7,edge);
+        put(stone,new THREE.BoxGeometry(.44,1.22,.76),mid,-1.04,edge);
+        put(gold,new THREE.BoxGeometry(.48,.18,.84),mid,-1.42,edge);
+      }
+    }
+    for(let j=0;j<4;j++){
+      const r=132+j*span;
+      put(stone,new THREE.BoxGeometry(7.12,5.1,2.14),r,-10.15);
+      put(stone,new THREE.BoxGeometry(7.62,1.65,2.84),r,-11.5);
+      put(gold,new THREE.BoxGeometry(7.7,.24,2.92),r,-10.67);
+      put(stone,new THREE.BoxGeometry(7.6,.56,2.68),r,-7.6);
+      put(gold,new THREE.BoxGeometry(7.72,.25,2.78),r,-7.28);
+      for(const side of [-1,1]){
+        put(stone,new THREE.BoxGeometry(.65,6.96,1.18),r,-3.92,side*3.36);
+        put(gold,new THREE.BoxGeometry(.7,.36,1.34),r,-1.07,side*3.36);
+        put(gold,new THREE.OctahedronGeometry(.58).scale(.55,1.98,.86),r,-3.56,side*3.68);
+      }
+    }
+    for(const side of [-1,1])
+      put(gold,new THREE.BoxGeometry(.24,.18,45),152.5,-.46,side*3.92);
+    for(const [y,r,h] of [[-.65,6.08,.34],[-1.26,5.93,.14],[-6.46,4.82,.34],[-10.9,4.05,.26]])
+      put(gold,new THREE.CylinderGeometry(r,r+.04,h,8).rotateY(PI/8),180,y);
+    for(let i=0;i<8;i++){
+      const b=i*PI/4;
+      const rib=new THREE.BoxGeometry(.36,5.45,.42).rotateX(.24).rotateY(b);
+      put(stone,rib,180+Math.cos(b)*4.86,-3.57,Math.sin(b)*4.86);
+    }
+    put(mosaics,new THREE.PlaneGeometry(6.64,43.8).rotateX(-PI/2),152.35,.012);
     for(const x of [-3,3]){
       /* Phase XI (Leon): carved marble base (strictly inside 0.8m pier collider below head height),
          stepped marble & gold capital, and restrained vertical pier gold rib — existing stone/gold batches (+0 draws) */
@@ -2827,12 +2871,53 @@ const cloudSprites = [];
     put(gold,new THREE.TorusGeometry(.76,.09,5,16),175,9.37);
     put(gold,new THREE.OctahedronGeometry(.45).scale(.78,1.52,.78),175,9.37);
     for(const x of [-1,1]){
-      put(gold,new THREE.TorusGeometry(1.28,.085,4,10,PI),175,7.25,x*1.63);
-      put(gold,new THREE.TorusGeometry(.30,.05,4,4),175,7.78,x*1.63);
+      put(gold,new THREE.TorusGeometry(1.21,.085,4,10,PI).scale(1,.75,1),175,8.22,x*1.66);
+      put(gold,new THREE.TorusGeometry(.44,.065,4,4).scale(1,1.32,1),175,8.40,x*1.92);
     }
   }
   for(const y of [-10.42,-1.2])
     gold.push(new THREE.TorusGeometry(130.45,.25,5,128).rotateX(PI/2).translate(0,y,0));
+  // Satin stone inlay. Transparent spaces retain the road's original marble.
+  const inlay=canvasTex(2048,(c,w,h)=>{
+    const brass='#bd873d', enamel='#477177', honey='#f2d493';
+    c.scale(w/640,h/4224);
+    const line=(x,y,r,b,color)=>{c.fillStyle=color;c.fillRect(x,y,r,b);};
+    const diamond=(x,y,r,d,color)=>{
+      c.beginPath();c.moveTo(x-r,y);c.lineTo(x,y-d);c.lineTo(x+r,y);c.lineTo(x,y+d);
+      c.closePath();c.fillStyle=color;c.fill();
+    };
+    for(const x of [42,598]){
+      line(x-41,0,82,4224,brass);line(x-36,0,72,4224,honey);
+      line(x-31,0,62,4224,enamel);
+      for(let j=0;j<44;j++){
+        diamond(x,j*96+48,30,48,honey);diamond(x,j*96+48,24,39,brass);
+        diamond(x,j*96+48,15,24,enamel);diamond(x,j*96+48,7,10,honey);
+      }
+    }
+    for(let i=0;i<16;i++){
+      const y=132+264*i;
+      diamond(320,y,32,52,brass);diamond(320,y,24,41,honey);diamond(320,y,12,24,enamel);
+    }
+    for(const y of [528,2112,3696]){
+      c.save();c.translate(320,y);
+      for(const [r,col] of [[192,brass],[186,honey],[180,enamel],[163,brass],[158,'#f9edd3']]){
+        c.beginPath();c.arc(0,0,r,0,TAU);c.fillStyle=col;c.fill();
+      }
+      for(let j=0;j<16;j++){
+        diamond(0,-89,5,8,brass);
+        c.beginPath();c.moveTo(-30,-28);c.lineTo(0,j%2?-108:-157);c.lineTo(30,-28);
+        c.fillStyle=j%2?brass:enamel;c.fill();
+        c.beginPath();c.moveTo(0,-28);c.lineTo(0,j%2?-108:-157);c.lineTo(30,-28);
+        c.fillStyle=j%2?honey:brass;c.fill();
+        diamond(0,-171,6,6,honey);c.rotate(PI/8);
+      }
+      for(const [r,col] of [[44,brass],[37,honey],[28,enamel],[17,honey]])diamond(0,0,r,r,col);
+      c.restore();
+    }
+  },512);
+  add('inlays',safeMerge(mosaics),new THREE.MeshStandardMaterial({
+    map:inlay,alphaTest:.45,roughness:.68,metalness:.13,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1
+  }));
   add('arcades',safeMerge(stone),MAT.white);
   add('trimmings',safeMerge(gold),MAT.goldSt);
 }
@@ -11739,42 +11824,13 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
     P.white.push(xf(new THREE.TorusGeometry(3.0, .22, 6, 14, PI), ac[0], 5.3, ac[1], ga)); /* the arch */
     P.gold.push(xf(new THREE.BoxGeometry(.5, .5, .6), ac[0], 8.5, ac[1], ga));             /* gold keystone */
 
-    /* ===== GHOST-BUILD-05 — HIGHWAY TERRACES & UNDERSIDE PIERS =====
-       Beneath the deck (all y<0) a central aqueduct arcade rises out of
-       the cloud sea: tapered hexagonal marble piers diving into the mist,
-       round marble arch-ribs springing between them just under the deck.
-       Beneath the overlook pad, a terraced inverted-octagonal marble
-       buttress with gold step-trim tapers to a tip in the cloud. NO
-       colliders, NO platform closures — topside decks, groundAt, and
-       resolveCollisions are 100% untouched. All geometry folds into the
-       baked P.white / P.goldSt merges: +0 new draw calls by construction.
-       The cloud-sea plane sits at y-24; pier feet and the footing tip dip
-       into it and dissolve in mist. Axis: piers ride the true spoke ga,
-       arch-rib planes are turned along the spoke by ry = ga - PI/2. */
+    /* The vaults and footings are batched in KOLOB.arcades above. */
     {
-      /* THE UNDERSIDE ARCADE — 4 piers r132..175, 3 arch-ribs between.
-         One central line reads as a marching arcade in silhouette against
-         the cloud (Law 38: silhouette against sky is a proven reader). */
-      const P_R0 = 132, P_R1 = 175, NP = 4;
-      const pTop = -0.3, pBot = -22, pYC = (pTop + pBot)/2, pH = pTop - pBot;
-      const stn = [];
-      for (let i = 0; i < NP; i++){
-        const rr = P_R0 + (P_R1 - P_R0)*i/(NP - 1); stn.push(rr);
-        const wc = W(rr, 0);
-        P.white.push(xf(new THREE.CylinderGeometry(1.5, 0.5, pH, 6), wc[0], pYC, wc[1], ga)); /* tapered pier */
-      }
-      for (let i = 0; i < stn.length - 1; i++){
-        const mid = (stn[i] + stn[i+1])/2, R = (stn[i+1] - stn[i])/2;
-        const wc = W(mid, 0), crown = -0.55, yc = crown - R;   /* apex = yc+R = crown, just under the deck */
-        P.white.push(xf(new THREE.TorusGeometry(R, 0.34, 6, 16, PI), wc[0], yc, wc[1], ga - PI/2)); /* arch-rib */
-      }
-      /* THE OVERLOOK FOOTING — terraced inverted-octagonal buttress under
-         the pad (pc0 @ r180), gold trim at each step, tip in the cloud. */
       const oct = ga + PI/8;                                   /* match the pad octagon (line ~6781) */
       const tiers = [[6.0, 4.4,  -0.5,  -6.5],
                      [4.7, 3.1,  -6.5, -13.5],                 /* rTop>prev rBot => a stepped lip */
                      [3.4, 1.8, -13.5, -20.5],
-                     [2.1, 0.2, -20.5, -25.5]];                /* tip dissolves in the -24 cloud */
+                     [2.1, 0.2, -20.5, -25.5]];                /* submerged tip below the living sea */
       for (const [rt, rb, yt, yb] of tiers){
         const h = yt - yb, yc = (yt + yb)/2;
         P.white.push(xf(new THREE.CylinderGeometry(rt, rb, h, 8), pc0[0], yc, pc0[1], oct));

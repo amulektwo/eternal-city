@@ -281,3 +281,7 @@ Existing district roofs, five northern spires, arcade, highway and overlook para
 ### 2026-12-12 · Phase XI · Outer waters (local branch)
 
 Supersedes the cloud sea and ring of twelve island models for this branch. The old roster and ring query are retired. Coordinates in metres from the Tree, bearing from +Z. Sea surface y = −12 out to radius 903. Decorative foundation arcades at r130. The 11 walkable roads still lead to existing r180 pads. Their arch ornaments sit on the paired piers at r175, ±3 laterally. No navigation changes. The three scenic viaducts span chords at bearings 0.72, 3.02 and 4.82 radians, offsets 690, 580 and 766. They have no traversable decks. The background at r900 is three blended city and mountain panoramas. No new destinations, names or canon. Inspect KOLOB.* exterior meshes and the falls before adding geometry here.
+
+### 2026-12-12 · Phase XII · Celestial bridges (local)
+
+Eleven highway routes, k=1..11. Paired spire piers at r175, lateral ±3, retain the 0.8 m collision circles. Refined bases and crowns use the existing KOLOB batches. Three solid marble vaults per route span r132–175 on four supports, replacing the thin central ribs. Consider this volume occupied from the deck to the sea. The existing octagonal pad at r180 has reinforced edges. KOLOB.inlays covers the walking strip from r130.45 to 174.25. No change to deck elevation, gate 0 causeway, walking limits, sea level, destinations or canon.

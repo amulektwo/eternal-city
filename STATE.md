@@ -1453,3 +1453,11 @@ Based on 80d3c99. Replaced the cloud discs, island models, ghost spires and skyl
 M4 Chrome Metal, 16 standard poses per profile. Minimum sampled medians 60.0 desktop and 59.9 touch emulation. Both profiles retained the exact Scroll 144 SHA-256, 12 fruit, zero Tree reds, no shadow casters and zero console/page errors. 3,780 door probes and the rampart, wall, gate and Gate 9 checks passed. Across 180 district views the largest interior sample was 337,801. No physical iPad run or deployment at this checkpoint.
 
 Additional review across 12 inward gate vistas peaked at 635,643 triangles. All 11 outward highway centerlines passed. Four sea-facing views measured approximately 60 fps. Local gallery controls tested in Chrome. Witness c43604d0551c350c20f0c6dc1da9866801ac391b6e1e93564cadda7098276edb.
+
+## 2026-12-12 · Phase XII · Celestial bridges · local review
+
+Compared 33ebe4e, Leon’s 67e7b4f and the integrated design at eight matched Gate 7 views. Kept Leon’s pier work (+2,772 tris, +0 draws), lifted the hanging gold curves into the crown and resized the diamonds between the arch and the new curves. Phase XII adds 33 marble vaults, stepped footings and gold trim, plus a separate matte compass inlay batch (+1 draw). From the water at Gate 7 the side view changed from 384,029 triangles / 246 draws to 397,359 / 247. No changes to the scroll data, water shader, daylight or player physics.
+
+M4 Chrome Metal minimum sampled medians 59.9 fps desktop and 59.9 touch emulation, 16 standard views each. No physical iPad measurement. Both passed the Scroll 144 hash, 12 lit fruits, zero Tree red pixels and zero console or page errors. All 3,780 door probes and the rampart and gate checks passed. 180 district views, 340,287 highest interior sample. No production changes.
+
+All eleven highway centerlines passed, with 647,821 triangles at the busiest gate. Five additional Gate 7 touch approach samples measured 57.1–60 fps. Witness b34dad945ceebcc5c96874327fbe92787c1a28ad29df711aa271ec327e591fa5.
