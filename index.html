@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'eef96af6620f2037af48689369a5f41f730be96597d1e2abb235745e6c414d21';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'fa17f515fd652e3f3b6f88b7fe8b6a6bb22f6c645469ba05ba67e76c3e592750';
 
 try {
 
@@ -5838,16 +5838,44 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     stream.userData.extOnly = true;
     scene.add(stream);
     tickers.push(t=>{ strMat.uniforms.uTime.value = t; });
-    /* the two bridges — marble slab, steps both banks, gold rails */
+    /* Phase 7F: the two western ceremonial bridges — sculpted marble arches, bank abutments,
+       gilded Gothic parapet tracery, pearl medallions & entrance newel piers (all outside |x-bx|<=1.38
+       walking envelope; exact deck elevation 0.52 & stepped platforms preserved, 0 new draws) */
     const BR = [-77, -110.5];
     for (const bx of BR){
       P.white.push(xf(new THREE.BoxGeometry(3.0, .2, 4.6), bx, .42, SZC));           /* deck */
+      P.gold.push(xf(new THREE.BoxGeometry(3.06, .045, 4.64), bx, .32, SZC));        /* gilded fascia cornice */
       for (const s of [-1, 1]){
+        /* approach steps + flush golden nosing accents */
         P.white.push(xf(new THREE.BoxGeometry(3.0, .14, .8), bx, .07, SZC + s*2.9)); /* low step */
         P.white.push(xf(new THREE.BoxGeometry(3.0, .28, .8), bx, .14, SZC + s*2.3)); /* high step */
-        P.gold.push(xf(new THREE.BoxGeometry(.14, .1, 4.6), bx + s*1.45, .98, SZC)); /* rail */
-        for (const rz of [-1.9, 0, 1.9])
-          P.gold.push(xf(new THREE.BoxGeometry(.09, .5, .09), bx + s*1.45, .72, SZC + rz));
+        P.gold.push(xf(new THREE.BoxGeometry(2.96, .016, .04), bx, .142, SZC + s*3.26));
+        P.gold.push(xf(new THREE.BoxGeometry(2.96, .016, .04), bx, .282, SZC + s*2.66));
+        /* under-bridge seated bank abutments & segmental marble arch with gilded keystone */
+        for (const bs of [-1, 1])
+          P.white.push(xf(new THREE.BoxGeometry(.36, .42, .62), bx + s*1.32, .21, SZC + bs*1.48));
+        P.white.push(xf(new THREE.TorusGeometry(1.12, .11, 6, 16, PI).rotateY(PI/2), bx + s*1.38, -.68, SZC));
+        P.gold.push(xf(new THREE.TorusGeometry(1.14, .045, 5, 16, PI).rotateY(PI/2), bx + s*1.46, -.66, SZC));
+        P.gold.push(xf(new THREE.BoxGeometry(.16, .24, .22), bx + s*1.48, .44, SZC)); /* arch keystone */
+        /* low marble parapet plinth + golden coping + top rail */
+        P.white.push(xf(new THREE.BoxGeometry(.18, .18, 4.46), bx + s*1.46, .58, SZC));
+        P.gold.push(xf(new THREE.BoxGeometry(.21, .035, 4.52), bx + s*1.46, .68, SZC));
+        P.gold.push(xf(new THREE.BoxGeometry(.14, .09, 4.6), bx + s*1.46, 1.00, SZC)); /* rail */
+        /* vertical balusters + Gothic lancet tracery arches + outer pearl medallions */
+        for (const rz of [-1.9, -.95, 0, .95, 1.9])
+          P.gold.push(xf(new THREE.BoxGeometry(.085, .36, .085), bx + s*1.46, .84, SZC + rz));
+        for (const az of [-1.425, -.475, .475, 1.425]){
+          P.gold.push(xf(new THREE.TorusGeometry(.42, .028, 5, 10, PI).rotateY(PI/2), bx + s*1.46, .70, SZC + az));
+          P.pearl.push(xf(new THREE.OctahedronGeometry(.052, 1), bx + s*1.56, .58, SZC + az));
+        }
+        /* ceremonial entrance newel piers at all 4 bridge corners (clear of walking deck) */
+        for (const nz of [-2.26, 2.26]){
+          P.white.push(xf(new THREE.BoxGeometry(.24, .76, .24), bx + s*1.50, .70, SZC + nz));
+          P.gold.push(xf(new THREE.BoxGeometry(.28, .06, .28), bx + s*1.50, .35, SZC + nz));
+          P.gold.push(xf(new THREE.BoxGeometry(.28, .06, .28), bx + s*1.50, 1.08, SZC + nz));
+          P.pearl.push(xf(new THREE.OctahedronGeometry(.085, 1), bx + s*1.50, 1.18, SZC + nz));
+          P.gold.push(xf(new THREE.ConeGeometry(.055, .14, 6), bx + s*1.50, 1.30, SZC + nz));
+        }
       }
       platforms.push((x, z)=>{
         if (Math.abs(x - bx) > 1.5) return -Infinity;
