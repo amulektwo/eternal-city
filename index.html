@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'43a97e824c87aa5b0c9a09064c7bdb751507e253feec5ce8b8862a1cc910be7c';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1acbd7684eb59d2bfa8d77c826e3c108f21d8d3f31c245456db4ca1975303796';
 
 try {
 
@@ -7909,9 +7909,75 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       P.gold.push(xf(triF, wx, 14.62, p.z - dir*.02, p.ry));
     }
   }
-  /* east glory windows behind the altar */
-  for (const wz of [CZ-4.5, CZ, CZ+4.5])
-    P.glow.push(xf(new THREE.PlaneGeometry(2.1,9), X1-.72, 9.5, wz, -PI/2));
+  /* Phase 8E: Monumental East Glory Gothic Stained-Glass Lancets behind the Altar
+     (placed in SANC_CRAFT at x=85.25 so reverse west-doorway view culls to 0 tris;
+     jewel sapphire-emerald-gold palette replaces washed-out white rectangles) */
+  {
+    const eastGlassTex = canvasTex(256, (g, w, h) => {
+      g.clearRect(0, 0, w, h);
+      g.save();
+      g.beginPath();
+      g.moveTo(w*.09, h*.97); g.lineTo(w*.09, h*.28);
+      g.quadraticCurveTo(w*.09, h*.10, w/2, h*.03);
+      g.quadraticCurveTo(w*.91, h*.10, w*.91, h*.28);
+      g.lineTo(w*.91, h*.97); g.closePath();
+      g.clip();
+      /* jewel stained-glass vertical gradient: deep sapphire outer, emerald mid, golden celestial heart */
+      const bg = g.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0.0, '#1e4b9e');
+      bg.addColorStop(0.28, '#237872');
+      bg.addColorStop(0.55, '#d49e38');
+      bg.addColorStop(0.80, '#226688');
+      bg.addColorStop(1.0, '#1b3e82');
+      g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      /* radiant warm-gold medallions along the lancet spine */
+      for (const cy of [h*.22, h*.48, h*.74]){
+        const rg = g.createRadialGradient(w/2, cy, 4, w/2, cy, w*.28);
+        rg.addColorStop(0.0, 'rgba(255,244,200,0.95)');
+        rg.addColorStop(0.5, 'rgba(244,196,88,0.68)');
+        rg.addColorStop(1.0, 'rgba(30,90,140,0.0)');
+        g.fillStyle = rg; g.beginPath(); g.arc(w/2, cy, w*.28, 0, TAU); g.fill();
+      }
+      /* diamond quarry leadwork & golden mullions */
+      g.strokeStyle = 'rgba(72,54,18,0.72)'; g.lineWidth = 2.5;
+      for (let y = h*.22; y < h*1.15; y += 32){
+        g.beginPath(); g.moveTo(w*.08, y); g.lineTo(w*.92, y - 110); g.stroke();
+        g.beginPath(); g.moveTo(w*.08, y - 110); g.lineTo(w*.92, y); g.stroke();
+      }
+      g.strokeStyle = '#624814'; g.lineWidth = 7;
+      g.beginPath(); g.moveTo(w/2, h*.04); g.lineTo(w/2, h*.97); g.stroke();
+      for (const yy of [.30, .54, .78]){
+        g.beginPath(); g.moveTo(w*.09, h*yy); g.lineTo(w*.91, h*yy); g.stroke();
+      }
+      g.restore();
+      g.strokeStyle = '#8e6b22'; g.lineWidth = 8;
+      g.beginPath();
+      g.moveTo(w*.09, h*.97); g.lineTo(w*.09, h*.28);
+      g.quadraticCurveTo(w*.09, h*.10, w/2, h*.03);
+      g.quadraticCurveTo(w*.91, h*.10, w*.91, h*.28);
+      g.lineTo(w*.91, h*.97); g.closePath(); g.stroke();
+    }, 512);
+    const eastGlassMat = new THREE.MeshStandardMaterial({
+      color: 0x000000, emissive: 0xffffff, emissiveMap: eastGlassTex,
+      emissiveIntensity: 1.75, roughness: .25, alphaMap: eastGlassTex, alphaTest: .12
+    });
+    const egParts = [], egFrame = [];
+    for (const wz of [CZ - 4.5, CZ, CZ + 4.5]){
+      const hWin = (wz === CZ) ? 10.2 : 9.0;
+      const yWin = (wz === CZ) ? 10.1 : 9.5;
+      egParts.push(xf(new THREE.PlaneGeometry(2.35, hWin), X1 - .74, yWin, wz, -PI/2));
+      /* gilded Gothic lancet frame & sill */
+      for (const dz of [-1.18, 1.18])
+        egFrame.push(xf(new THREE.BoxGeometry(.22, hWin, .16), X1 - .72, yWin, wz + dz));
+      egFrame.push(xf(new THREE.BoxGeometry(.26, .20, 2.52), X1 - .72, yWin - hWin/2, wz));
+      egFrame.push(xf(new THREE.BoxGeometry(.26, .20, 2.52), X1 - .72, yWin + hWin/2, wz));
+    }
+    const egMesh = new THREE.Mesh(safeMerge(egParts), eastGlassMat);
+    egMesh.name = 'SANC_CRAFT.eastStainedGlass';
+    const egFrameMesh = new THREE.Mesh(safeMerge(egFrame), INT_MAT.goldLeaf);
+    egFrameMesh.name = 'SANC_CRAFT.eastGlassFrames';
+    SANC_CRAFT.add(egMesh, egFrameMesh);
+  }
   /* interior columns + gold arches */
   const colPos = [];
   for (const cz of [CZ-7.5, CZ+7.5]) for (let cx=50; cx<=78; cx+=7) colPos.push([cx,cz]);
@@ -8462,18 +8528,51 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
        into the emissive via onBeforeCompile (the fruit's own Law-10
        recipe). +3 draws (glass, pools, shafts); the LIVING HOUR reaches
        all of it through TR.shafts and the pool ticker. */
-    const lancetGlassTex = canvasTex(128, (g,w,h)=>{
-      g.clearRect(0,0,w,h);
-      g.fillStyle = '#fff';
+    /* Phase 8E: High-craft Gothic jewel stained-glass lancet with quatrefoil rose head & diamond quarries */
+    const lancetGlassTex = canvasTex(256, (g, w, h) => {
+      g.clearRect(0, 0, w, h);
+      g.save();
       g.beginPath();
-      g.moveTo(w*.14, h*.97); g.lineTo(w*.14, h*.32);
-      g.quadraticCurveTo(w*.14, h*.12, w/2, h*.045);
-      g.quadraticCurveTo(w*.86, h*.12, w*.86, h*.32);
-      g.lineTo(w*.86, h*.97); g.closePath(); g.fill();
-      g.strokeStyle = '#7a6226'; g.lineWidth = 5;
-      g.beginPath(); g.moveTo(w/2, h*.05); g.lineTo(w/2, h*.97); g.stroke();
-      for (const yy of [.35, .62, .82]){ g.beginPath(); g.moveTo(w*.14, h*yy); g.lineTo(w*.86, h*yy); g.stroke(); }
-    }, 64);
+      g.moveTo(w*.12, h*.97); g.lineTo(w*.12, h*.33);
+      g.quadraticCurveTo(w*.12, h*.12, w/2, h*.035);
+      g.quadraticCurveTo(w*.88, h*.12, w*.88, h*.33);
+      g.lineTo(w*.88, h*.97); g.closePath();
+      g.clip();
+      /* luminous vertical jewel-glass gradient (brighter celestial core, richer border) */
+      const lg = g.createRadialGradient(w*.5, h*.44, w*.06, w*.5, h*.50, h*.56);
+      lg.addColorStop(0.0, '#ffffff');
+      lg.addColorStop(0.55, '#e8e4d8');
+      lg.addColorStop(1.0, '#b6b0a2');
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+      /* faceted diamond quarry lattice */
+      g.strokeStyle = 'rgba(110,88,34,0.55)'; g.lineWidth = 2;
+      for (let y = h*.28; y < h*1.1; y += 28){
+        g.beginPath(); g.moveTo(w*.10, y); g.lineTo(w*.90, y - 96); g.stroke();
+        g.beginPath(); g.moveTo(w*.10, y - 96); g.lineTo(w*.90, y); g.stroke();
+      }
+      /* Gothic quatrefoil rose medallion in the pointed arch head */
+      const ry = h * .21;
+      g.strokeStyle = '#6c531c'; g.lineWidth = 5;
+      g.beginPath(); g.arc(w/2, ry, w*.17, 0, TAU); g.stroke();
+      for (let k = 0; k < 4; k++){
+        const qa = k * PI / 2;
+        g.beginPath(); g.arc(w/2 + Math.cos(qa)*w*.09, ry + Math.sin(qa)*w*.09, w*.075, 0, TAU); g.stroke();
+      }
+      /* central golden mullion, transoms & twin pointed sub-arches */
+      g.lineWidth = 6;
+      g.beginPath(); g.moveTo(w/2, h*.30); g.lineTo(w/2, h*.97); g.stroke();
+      for (const yy of [.34, .56, .78]){
+        g.beginPath(); g.moveTo(w*.12, h*yy); g.lineTo(w*.88, h*yy); g.stroke();
+      }
+      g.restore();
+      /* crisp outer lead border */
+      g.strokeStyle = '#5c4616'; g.lineWidth = 7;
+      g.beginPath();
+      g.moveTo(w*.12, h*.97); g.lineTo(w*.12, h*.33);
+      g.quadraticCurveTo(w*.12, h*.12, w/2, h*.035);
+      g.quadraticCurveTo(w*.88, h*.12, w*.88, h*.33);
+      g.lineTo(w*.88, h*.97); g.closePath(); g.stroke();
+    }, 512);
     const glassJewels = [0x2a55b8, 0x1f8f5c, 0xf0b040, 0x7a4fc0];
     const tintEmissive = (mat)=>{ mat.onBeforeCompile = (sh)=>{
       sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>',
