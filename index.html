@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c4245a1372ff1cc8cff6f4f33e579c4eafa19d24971b9af9bd5b0ecb25e0e2e8';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5f429245afea328560a812794b85251d7e6d6ac96c3b3b5d50377a78916aa37f';
 
 try {
 
@@ -1872,7 +1872,7 @@ const INT_MAT = (() => {
   }), 'intGoldSat:0.13', '0.96, 0.74, 0.30', 0.13, 3.0);
 
   /* 3. Phase 8C: Coffered celestial dome texture (16 radial bays x 5 tiers, gilded rosettes, 0 extra tris) */
-  const domeCofferTex = canvasTex(1024, (g, w, h) => {
+  const domeCofferTex = canvasTex(512, (g, w, h) => {
     g.fillStyle = '#e7dbc6';
     g.fillRect(0, 0, w, h);
     const cols = 16, rows = 5, cw = w / cols, rh = h / rows;
@@ -1913,7 +1913,7 @@ const INT_MAT = (() => {
     /* 16 vertical gilded meridian ribs */
     g.fillStyle = 'rgba(210,164,66,0.78)';
     for (let c = 0; c < cols; c++) g.fillRect(c * cw - 2, 0, 4, h);
-  }, 512);
+  }, 1024);
   domeCofferTex.wrapS = THREE.RepeatWrapping;
   domeCofferTex.wrapT = THREE.ClampToEdgeWrapping;
   domeCofferTex.anisotropy = 8;
@@ -1924,7 +1924,7 @@ const INT_MAT = (() => {
   }), 'intDomeCof:0.09', '1.0, 0.92, 0.76', 0.09, 3.0);
 
   /* 4. Phase 8C: Coffered cathedral vault underside for Great Sanctuary */
-  const sancVaultTex = canvasTex(1024, (g, w, h) => {
+  const sancVaultTex = canvasTex(512, (g, w, h) => {
     g.fillStyle = '#e8dcc7';
     g.fillRect(0, 0, w, h);
     const cols = 10, rows = 4, cw = w / cols, rh = h / rows;
@@ -1946,7 +1946,7 @@ const INT_MAT = (() => {
     }
     g.fillStyle = 'rgba(208,162,64,0.72)';
     for (let c = 0; c < cols; c++) g.fillRect(c * cw - 2, 0, 4, h);
-  }, 512);
+  }, 1024);
   sancVaultTex.wrapS = sancVaultTex.wrapT = THREE.RepeatWrapping;
   sancVaultTex.anisotropy = 8;
 
@@ -7913,7 +7913,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
      (placed in SANC_CRAFT at x=85.25 so reverse west-doorway view culls to 0 tris;
      jewel sapphire-emerald-gold palette replaces washed-out white rectangles) */
   {
-    const eastGlassTex = canvasTex(256, (g, w, h) => {
+    const eastGlassTex = canvasTex(512, (g, w, h) => {
       g.clearRect(0, 0, w, h);
       g.save();
       g.beginPath();
@@ -7956,7 +7956,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       g.quadraticCurveTo(w*.09, h*.10, w/2, h*.03);
       g.quadraticCurveTo(w*.91, h*.10, w*.91, h*.28);
       g.lineTo(w*.91, h*.97); g.closePath(); g.stroke();
-    }, 512);
+    }, 256);
     const eastGlassMat = new THREE.MeshStandardMaterial({
       color: 0x000000, emissive: 0xffffff, emissiveMap: eastGlassTex,
       emissiveIntensity: 1.75, roughness: .25, alphaMap: eastGlassTex, alphaTest: .12
@@ -8618,6 +8618,52 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     colCapInst.frustumCulled = false;
     scene.add(colInst);
     HALL_CRAFT.add(colCapInst);
+    // Paired piers carry longitudinal arcades. Each bay also springs
+    // outward to the drum, leaving the centre and oculus unobstructed.
+    const stoneArches=[], leafArches=[];
+    function arcade(x,z,yaw,rise,span,half){
+      // An elliptic intrados with a thicker outer stone arch and a
+      // projecting gold moulding on both faces. Local +X follows the bay.
+      const sweep=(inner,outer,depth)=>{
+        const path=new THREE.Shape(), count=half?10:16;
+        for(let side=0;side<2;side++){
+          const offset=side?outer:inner;
+          for(let j=0;j<=count;j++){
+            const t=(half?PI/2:PI)*(side?count-j:j)/count;
+            const u=span-(span+offset)*Math.cos(t), v=(rise+offset)*Math.sin(t);
+            if(!side && !j) path.moveTo(u,v); else path.lineTo(u,v);
+          }
+        }
+        path.closePath();
+        const g=new THREE.ExtrudeGeometry(path,{depth,bevelEnabled:false});
+        g.translate(0,0,-depth/2);
+        return xf(g,x,9.285,z,yaw);
+      };
+      stoneArches.push(sweep(-.26,.26,.84));
+      leafArches.push(sweep(-.29,-.17,.91),sweep(.15,.27,.94));
+    }
+    for(const side of [-1,1]){
+      const x=side*6;
+      for(let j=0;j<4;j++){
+        const z=-59.5-j*4.3;
+        if(j<3) arcade(x,z,PI/2,2.5,2.15,false);
+        // Seat the outer end inside the masonry, below the dome spring.
+        const reach=Math.sqrt(R*R-(z-CZ)**2)-6;
+        arcade(x+side*.65,z,side<0?PI:0,3.48,reach-.64,true);
+        stoneArches.push(xf(new THREE.BoxGeometry(1.9,.30,1.06),x,9.42,z));
+        leafArches.push(xf(new THREE.BoxGeometry(2.06,.10,1.16),x,9.59,z));
+        if(j<3) leafArches.push(xf(new THREE.BoxGeometry(1.00,.75,.31),x,11.82,z-2.15));
+      }
+      stoneArches.push(xf(new THREE.BoxGeometry(.97,.35,13.55),x,12.19,-65.95));
+      leafArches.push(xf(new THREE.BoxGeometry(1.12,.13,13.72),x,12.41,-65.95));
+    }
+    for(const [parts,material,name] of [[stoneArches,INT_MAT.marbleColumn,'marbleArcades'],
+                                        [leafArches,INT_MAT.goldLeaf,'giltArchivolts']]){
+      const arch=new THREE.Mesh(safeMerge(parts),material);
+      arch.name='HALL.'+name;
+      HALL_CRAFT.add(arch);
+    }
+
     /* LOOP 8 · PASS A — THE HALL'S LIGHT: the clerestory lancets are
        JEWEL GLASS (sapphire/emerald/amber/violet — LOOP 5's ruling, no
        red), each casting its tinted pool on the marble below; three
@@ -8626,7 +8672,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
        recipe). +3 draws (glass, pools, shafts); the LIVING HOUR reaches
        all of it through TR.shafts and the pool ticker. */
     /* Phase 8E: High-craft Gothic jewel stained-glass lancet with quatrefoil rose head & diamond quarries */
-    const lancetGlassTex = canvasTex(256, (g, w, h) => {
+    const lancetGlassTex = canvasTex(512, (g, w, h) => {
       g.clearRect(0, 0, w, h);
       g.save();
       g.beginPath();
@@ -8669,7 +8715,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       g.quadraticCurveTo(w*.12, h*.12, w/2, h*.035);
       g.quadraticCurveTo(w*.88, h*.12, w*.88, h*.33);
       g.lineTo(w*.88, h*.97); g.closePath(); g.stroke();
-    }, 512);
+    }, 256);
     const glassJewels = [0x2a55b8, 0x1f8f5c, 0xf0b040, 0x7a4fc0];
     const tintEmissive = (mat)=>{ mat.onBeforeCompile = (sh)=>{
       sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>',
@@ -14699,16 +14745,31 @@ function preparePortal(){
     cut.boundingSphere=g.boundingSphere.clone();
     const data=new (p.count>=65535 ? Uint32Array : Uint16Array)(n);
     cut.setIndex(new THREE.BufferAttribute(data,1).setUsage(THREE.DynamicDrawUsage));
+    // Static single-sided triangles facing away from the eye would be
+    // discarded by WebGL. Cache world planes once, including mirrored winding.
+    const planes=o.material.side===THREE.FrontSide ? new Float32Array(n/3*4) : null;
+    const a=new THREE.Vector3(), ab=new THREE.Vector3(), normal=new THREE.Vector3();
+    const sign=o.matrixWorld.determinant()<0 ? -1 : 1;
     const runs=[];
     for(let i=0;i<n;i+=48){
       const box=new THREE.Box3(), end=Math.min(i+48,n);
       for(let j=i;j<end;j++){
         v.fromBufferAttribute(p,g.index ? g.index.getX(j) : j).applyMatrix4(o.matrixWorld);
         box.expandByPoint(v);
+        if(planes){
+          if(j%3===0) a.copy(v);
+          else if(j%3===1) ab.subVectors(v,a);
+          else {
+            normal.subVectors(v,a).cross(ab).normalize().multiplyScalar(-sign);
+            const t=(j-2)/3*4;
+            normal.toArray(planes,t);
+            planes[t+3]=normal.dot(a);
+          }
+        }
       }
       runs.push({i,end,min:box.min,max:box.max});
     }
-    portalBatches.push({o,g,cut,data,runs,matrix:o.matrixWorld.clone()});
+    portalBatches.push({o,g,cut,data,planes,runs,matrix:o.matrixWorld.clone()});
   });
 }
 const portalEye=new THREE.Vector3(Infinity,0,0);
@@ -14723,18 +14784,49 @@ function throughDoor(min,max,x,y,z){
          (max.y+.5)*d >= (-.5-y)*b &&
          (min.y-10.5)*d <= (10.5-y)*(y < 10.5 ? b:a);
 }
-function renderPortal(){
+// Cull static runs outside the camera as well as behind the jambs. Expand
+// each plane test for translation and rotation until the next refresh.
+const portalView=new THREE.Frustum(), portalProjection=new THREE.Matrix4(),
+      portalRotation=new THREE.Quaternion(), portalVP=new THREE.Matrix4();
+function portalInView(min,max,pos){
+  const dx=Math.max(Math.abs(min.x-pos.x),Math.abs(max.x-pos.x));
+  const dy=Math.max(Math.abs(min.y-pos.y),Math.abs(max.y-pos.y));
+  const dz=Math.max(Math.abs(min.z-pos.z),Math.abs(max.z-pos.z));
+  const pad=.54+.04*Math.sqrt(dx*dx+dy*dy+dz*dz);
+  for(const plane of portalView.planes){
+    const n=plane.normal;
+    if(n.x*(n.x>0?max.x:min.x)+n.y*(n.y>0?max.y:min.y)+
+       n.z*(n.z>0?max.z:min.z)+plane.constant < -pad) return false;
+  }
+  return true;
+}
+let portalWasHall=false;
+function renderPortal(hall=false){
   if (!portalBatches.length) preparePortal();
   const pos=camera.position;
   // Limit projected error at the opening even when close to a jamb.
-  const tolerance=.30*(pos.x-42)/(pos.x-42+Math.max(10.5,Math.abs(pos.z+6)+3.4,pos.y));
-  if(portalEye.distanceToSquared(pos)>tolerance*tolerance){
+  const tolerance=hall ? .50 : .30*(pos.x-42)/(pos.x-42+Math.max(10.5,Math.abs(pos.z+6)+3.4,pos.y));
+  if(portalWasHall!==hall || portalEye.distanceToSquared(pos)>tolerance*tolerance ||
+     portalRotation.angleTo(camera.quaternion)>.039 ||
+     !portalProjection.equals(camera.projectionMatrix)){
+    portalWasHall=hall;
+    camera.updateMatrixWorld();
+    portalProjection.copy(camera.projectionMatrix);
+    portalRotation.copy(camera.quaternion);
+    portalView.setFromProjectionMatrix(portalVP.multiplyMatrices(portalProjection,camera.matrixWorldInverse));
     portalEye.copy(pos);
-    for(const {g,cut,data,runs} of portalBatches){
+    for(const {o,g,cut,data,planes,runs} of portalBatches){
       let k=0;
       for(const {i,end,min,max} of runs){
-        if(!throughDoor(min,max,pos.x,pos.y,pos.z)) continue;
-        for(let j=i;j<end;j++) data[k++]=g.index ? g.index.array[j] : j;
+        if((!hall && !throughDoor(min,max,pos.x,pos.y,pos.z)) || !portalInView(min,max,pos)) continue;
+        const idx=g.index?.array;
+        for(let j=i,t=i/3*4;j<end;j+=3,t+=4){
+          if(planes && o.material.side===THREE.FrontSide &&
+             planes[t]*pos.x+planes[t+1]*pos.y+planes[t+2]*pos.z < planes[t+3]-tolerance-.01) continue;
+          data[k++]=idx ? idx[j] : j;
+          data[k++]=idx ? idx[j+1] : j+1;
+          data[k++]=idx ? idx[j+2] : j+2;
+        }
       }
       cut.setDrawRange(0,k);
       cut.index.needsUpdate=true;
@@ -14925,6 +15017,7 @@ function animate(){
   const eye=camera.position;
   if (_inSanct && eye.x>42.5 && eye.x<85.9 && eye.z>-20.9 && eye.z<8.9 && eye.y>.4)
     renderPortal();
+  else if(HALL.inside) renderPortal(true); // no doorway clip inside the rotunda
   else composer.render();
 }
 

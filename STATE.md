@@ -1427,3 +1427,9 @@ M4 Metal, 16 standard poses per tier. Desktop minimum median 60 FPS, peaks 679,8
 ## 2026-12-12 · Outer bridge south landing
 
 Gate 9's pedestal at (-110.5,6.2) blocked the last steps at z=4.65. Shifted its entire library south seven meters, including shelf, desk, labels and collisions. Walk There now arrives at the open north face. Both bridges passed 20,868 clearance and elevation probes from z=-1 through z=10. Verified player motion in both directions on the outer bridge, blocked canal outside crossings and source-exact scroll 0020 at the new Gate 9 arrival. No changes to deck, rail, water or reader data. Standard M4 Metal 16-view desktop and simulated touch minimum medians 60 and 59.9 FPS, respectively. 60 door paths, wall battery, fixed daylight, Tree and scroll 144 passed. MD5 464fef49439187d068b44420bf43cda7.
+
+## 2026-12-12 · Phase VIII · Local interior review
+
+Reviewed a0194e5 against c92f673 on Apple M4 Metal. The Throne Hall columns ended at isolated horizontal caps. Joined all eight pairs with marble arcades, gilt mouldings, keystones and outward arches to the drum. Corrected the canvas dimensions of both coffered ceilings and both lancet textures.
+
+The Sanctuary threshold exceeded the interior limit even on c92f673. Extended the main-pass static geometry filter to skip off-camera runs and back-facing single-sided triangles with motion padding. Only the Sanctuary uses the doorway planes. The rotunda retains all sightlines. At matched desktop poses, the dais fell from 349,717 to 168,182 triangles and the Sanctuary threshold from 462,443 to 290,518 versus a0194e5. No changes to colliders, scrolls or global lighting.

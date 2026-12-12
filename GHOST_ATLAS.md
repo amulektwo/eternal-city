@@ -265,3 +265,7 @@ The existing Fountain Court tiers carry pearl and gilt accents, separated spillw
 ## 2026-12-12 · West Avenue outer bridge
 
 Keep the south landing and approach clear through z=10 at x=-110.5. Gate 9 library now occupies (-110.5,13.2) and faces the bridge. Its guided arrival is (-110.5,8.6). Other gate offsets stay 6.2 m.
+
+## 2026-12-12 · Phase VIII · Throne Hall upper arcade
+
+Occupied above the paired columns at x=±6, z=-59.5, -63.8, -68.1 and -72.4. Six longitudinal arches carry the cornices. Eight outward arches meet the drum at the same z coordinates, above the windows. Keep the aisle, the view toward the Tree and the oculus open. The new work begins above y=9.28 and uses the existing pier footprints. No new floor obstacles.
