@@ -1000,7 +1000,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
@@ -1026,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a93b482e1cfbd80740257b28f08dfe89dc9f2002ae929f5f3b2cf03ac8fd32c0';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'390d21eec4f9ce99f3c916bbc787d2469e26044ae2e99dfd668fcb0e2746c70e';
 
 try {
 
@@ -1100,7 +1099,7 @@ if (qs.get('q') === 'high') TIER = 2;
 const REQUESTED_TIER = TIER;
 const TIER_HISTORY = [];
 const HIGH = TIER >= 2;          // build-time snapshot: HDRI res, extra lights
-const SHADOWS = TIER >= 1;       // build-time snapshot: shadow-casting flags
+const SHADOWS = false; // Eternal light applies to every tier, including late GLB arrivals.
 
 /* ================================================================
    2. RENDERER · SCENE · CAMERA · LIGHT
@@ -1110,7 +1109,6 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, TIER===2?2:(TIER===1?1.5:1)));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.enabled = SHADOWS;
 document.body.appendChild(renderer.domElement);
 renderer.info.autoReset = false;   /* reset once per frame in animate — else the
@@ -1122,30 +1120,13 @@ scene.fog = new THREE.Fog(0xd8bd94, 200, 900);   /* LOOP 13-C: deepened from bri
 const camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, 0.1, 2000);
 camera.position.set(0, 1.7, 108);
 
-/* L-3 THE MASTER LIGHT (third run) — THE LIGHT THAT NEVER LEAVES:
-   the key is no longer a sun, it is the Lamb's light (Rev 21:23) — high,
-   constant, never dimming; the fill keeps unlit faces clear of darkness.
-   TUNE 1 (THE LIGHT KEEPS ITS FORM): the first cut (2.2/1.6 ≈ 1.4:1)
-   cured the dark walls but flattened the city — the ratio re-spreads so
-   faces turned from the key read VISIBLY SOFTER (~0.55-0.65 of lit),
-   never gloomy: form returns, darkness stays dead. Landed at 2.1/1.12
-   (measured k:f 1.7:1): the asked-for 1.9-2.2:1 is unreachable here —
-   the deep porticos are fed by exactly the fill+IBL budget Law 37 caps,
-   so the 0.55 shadowed/lit hard floor binds first (grid-measured; the
-   prescribed 2.5/1.15 start read 0.53 in the cathedral shade) */
-const hemi = new THREE.HemisphereLight(0xfff3de, 0xd6b783, .91);
+/* Eternal light. Soft modelling from a fixed high key, pearl fill from
+   both hemispheres. No cast shadows, including in low-power mode. */
+const hemi = new THREE.HemisphereLight(0xfff6e6, 0xffebce, 1.22);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffd9a0, 2.1);
-sun.color.setHSL(.075, .30, .78);   /* constant warm white-gold — set once, no hour rewrite */
-sun.position.set(-180, 90, 150);
-if (SHADOWS){
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(TIER===2 ? 2048 : 1024, TIER===2 ? 2048 : 1024);
-  const sc = sun.shadow.camera;
-  sc.left = -150; sc.right = 150; sc.top = 150; sc.bottom = -150;
-  sc.near = 20; sc.far = 600;
-  sun.shadow.bias = -0.00024; sun.shadow.normalBias = 0.24;
-}
+const sun = new THREE.DirectionalLight(0xffd9a0, 1.42);
+sun.color.setHSL(.075, .30, .78);
+sun.position.set(-180, 155, -140);
 scene.add(sun); scene.add(sun.target);
 
 /* environment map (procedural golden sky) so gold truly lives */
@@ -1170,20 +1151,6 @@ scene.add(sun); scene.add(sun.target);
 const composer = new EffectComposer(renderer);
 const renderPass = new RenderPass(scene, camera);
 composer.addPass(renderPass);
-let ssaoPass = null;
-/* SSAO — EXPERIMENTAL OPT-IN ONLY (?ssao=1). SSAOPass's internal scene
-   render produces a black frame against this scene/pipeline (verified on
-   three r160: even OUTPUT.Beauty is black), so it must not ship enabled.
-   The tier plumbing keeps the slot so a future fix is a one-line change. */
-if (TIER === 2 && qs.get('ssao') === '1'){
-  ssaoPass = new SSAOPass(scene, camera, innerWidth, innerHeight);
-  /* min/maxDistance are linearized [0,1] depth over near..far (0.1..2000):
-     0.0001 ≈ 0.2 world units, 0.001 ≈ 2 — contact-shadow scale */
-  ssaoPass.kernelRadius = 0.8;
-  ssaoPass.minDistance = 0.0001;
-  ssaoPass.maxDistance = 0.001;
-  composer.addPass(ssaoPass);
-}
 /* Bloom is SELECTIVE by threshold: lit white marble must NOT bloom (that was
    the milk — it hazed every marble vantage); only genuine glory-emitters
    (fruit, windows, god-rays, the sun) are lifted above the threshold so the
@@ -1230,16 +1197,18 @@ const gradePass = new ShaderPass({
       /* V-6: inside the sanctuary/hall the pivot dips and the slope deepens —
          the compressed high-key interior gains true mid-value body */
       float gpv = 0.70 - 0.05*uZone;
-      float gsl = 1.16 + 0.17*uZone;
+      float gsl = 1.13 + 0.12*uZone;
       float lc = gpv + (lum - gpv)*gsl;   /* L-3 third run: pivot 0.74→0.70, interior slope term halved (DEPTH WITHOUT DARKNESS); TUNE 1: slope 1.10→1.16, halfway back to the shipped 1.22 — the full soften flattened form (value contrast, luma-only, Law 30) */
       float l3 = clamp(lc, 0.0, 1.0);
       lc = mix(lc, l3*l3*(3.0 - 2.0*l3), 0.22);
       /* Pearl relief: spread the top octave where the pale stone lives.
          Fade out at both ends so deep shade and the emitters stay anchored.
          Ease off under a roof where V-6 already separates the midtones. */
-      lc -= (.153 - .082*uZone) * smoothstep(.16,.61,lum)
+      lc -= (.115 - .047*uZone) * smoothstep(.16,.61,lum)
                                   * (1.0-smoothstep(.62,.97,lum));
-      c *= max(0.0,lc) / max(lum, 1e-4);
+      /* Preserve detail through the toe instead of clipping dim metals. */
+      lc = max(lc, lum * (.94 - .23*smoothstep(.0,.62,lum)));
+      c *= lc / max(lum, 1e-4);
       /* chroma guard — warm the LIGHT, never the pigments: saturated
          gold inlay and the lawful royal reds keep their own hue
          (zero-red Law 3 + royal-accent Law 29, proven by pixel scan) */
@@ -1256,22 +1225,13 @@ const gradePass = new ShaderPass({
       /* a breath of saturation, fully held where pigment already sings */
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, mix(1.10, 1.00, sat));
-      /* quiet vignette — halved by L-3 third run (no darkness at the frame's edge) */
-      float v = length(vUv - 0.5);
-      c *= 1.0 - smoothstep(0.42, 0.85, v) * 0.08;
       gl_FragColor = vec4(mix(tex.rgb, clamp(c, 0.0, 1.0), uAmt), tex.a);
     }`
 });
 composer.addPass(gradePass);
 
-/* GOAL 5 — THE LIVING HOUR (boards 02+04), remade by L-3 third run
-   (THE LIGHT THAT NEVER LEAVES): a slow arc between pearl-gold vespers
-   (v), deep-gold dawn (h=0) and white-gold noon (h=1). The hour drives
-   COLOR AND CHARACTER ONLY — sky, cloud cover, god-ray length, grade
-   warmth, emitters; the key light's intensity and color are constant
-   and the light level never falls. ?hour=fixed freezes at the mean for
-   verification stills; ?hour=<-1..1> freezes a chosen phase;
-   __CITY.setHour(x|null) live-tunes. */
+/* The default is permanent white-gold daylight. Legacy hour controls
+   affect ornaments, water, shafts and windows only. */
 const HOUR = { fixed: null, h: .5, v: 0, rayMat: null, stars: null };
 /* LOOP 7 · PASS B — interior/exterior visibility: objects tagged
    userData.extOnly cull when the walker stands inside the throne hall */
@@ -1360,8 +1320,8 @@ const PROVING = qs.get('proving') !== null || qs.get('bench') !== null;
 
 /* ================================================================
    2.5  THE GUARD — quality tiers, applied live
-   HIGH  (2): SSAO on, full-res bloom, 2048 shadows, pixelRatio ≤ 2
-   MEDIUM(1): SSAO off, half-res bloom, 1024 shadows, pixelRatio ≤ 1.5,
+   HIGH  (2): full-res bloom, pixelRatio ≤ 2
+   MEDIUM(1): half-res bloom, pixelRatio ≤ 1.5,
               particle counts halved
    LOW   (0): shadows off, bloom only, pixelRatio 1, light shafts
               reduced, particles at 40%, fog pulled in
@@ -1411,25 +1371,6 @@ function applyTier(t){
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(innerWidth, innerHeight);
   applyPostSizes();
-  /* SSAO ↔ plain render pass (SSAOPass renders the scene itself) */
-  if (ssaoPass){
-    ssaoPass.enabled = (t === 2);
-    renderPass.enabled = !ssaoPass.enabled;
-  }
-  /* shadows — never above what the build flags allow */
-  const wantShadows = t >= 1 && SHADOWS;
-  if (renderer.shadowMap.enabled !== wantShadows){
-    renderer.shadowMap.enabled = wantShadows;
-    sun.castShadow = wantShadows;
-    scene.traverse(o=>{ if (o.material && o.material.needsUpdate !== undefined) o.material.needsUpdate = true; });
-  }
-  if (wantShadows){
-    const sz = t===2 ? 2048 : 1024;
-    if (sun.shadow.mapSize.x !== sz){
-      sun.shadow.mapSize.set(sz, sz);
-      if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
-    }
-  }
   /* raising out of LOW ends any emergency dressing cut */
   if (t > 0) emergency = false;
   /* fog reach + light shafts */
@@ -1597,7 +1538,7 @@ const MAT = {
             no IBL — the last darkness in the city lived on porch canopies and room ceilings. The INNER FIRE idiom
             (a quiet self-luminance floor in the stone's own color, far beneath the 1.8 bloom line) keeps every
             covered ceiling warm ivory; the law: soffit luma 55-100% of the adjacent wall, NEVER above it */
-  gold:   new THREE.MeshStandardMaterial({ color:0xffc964, roughness:.30, metalness:1.0, envMapIntensity:.95 }),
+  gold:   new THREE.MeshStandardMaterial({ color:0xffc964, emissive:0xffce75, emissiveIntensity:.145, roughness:.32, metalness:1.0, envMapIntensity:.95 }),
   goldSt: new THREE.MeshStandardMaterial({ color:0xf5c569, roughness:.43, metalness:.95, envMapIntensity:.76,
             polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 }),
   // Separate the six flush inserts from domes and architectural pearls.
@@ -1607,7 +1548,7 @@ const MAT = {
             clearcoat:.85, clearcoatRoughness:.28, envMapIntensity:1.05 }),
   glow:   new THREE.MeshStandardMaterial({ color:0xfff3d2, emissive:0xffd98a, emissiveIntensity:2.1, roughness:.4 }),
   glowHot:new THREE.MeshStandardMaterial({ color:0xfff8e8, emissive:0xffe9b0, emissiveIntensity:3.4, roughness:.3 }),
-  crimson:new THREE.MeshStandardMaterial({ color:0x24427e, roughness:.7, metalness:0,   /* royal blue since THE PURGE */
+  crimson:new THREE.MeshStandardMaterial({ color:0x365b94, emissive:0x365b94, emissiveIntensity:.32, roughness:.7, metalness:0,   /* royal blue since THE PURGE */
             polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }),
   leaf:   new THREE.MeshStandardMaterial({ color:0xe9c66c, emissive:0x8a6400, emissiveIntensity:.28, roughness:.55 }),
 };
@@ -1658,7 +1599,7 @@ MAT.goldSt.onBeforeCompile = sh => {
     `#include <emissivemap_fragment>
     {
       float dn = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-      totalEmissiveRadiance += vec3(0.912, 0.563, 0.142) * 0.46 * pow(dn, 1.6);
+      totalEmissiveRadiance += vec3(0.912, 0.563, 0.142) * (.19 + .27 * pow(dn, 1.6));
     }`);
 };
 
@@ -2966,21 +2907,8 @@ function addFloorMedallion(x, z, r, y = .075, spokes = 12, phase = 0){
    of a wall of anonymous "Mesh @(0,y,0)" rows, and pass 3's interior
    enlistment can identify a door-invisible payer by name, never by guess.
    Naming is zero render cost; the map is the rescue's foundation. */
-/* THE SPATIAL SPLIT (WO-20260720 · the pool refactor): the old bake fused each
-   material into ONE city-spanning mesh. Its bounds cover the whole city, so it
-   ALWAYS intersects the view frustum — the half-city behind you keeps drawing, in
-   BOTH the camera pass and the shadow pass. Now the pools that actually pay for it —
-   shadow-casters (white/ivory/gold) and any heavy pool (≥12k tris) — are bucketed by
-   XZ cell (?cell=NN, default 64) into per-cell merged meshes; frustumCulled stays
-   default-true, so cells outside the view cull. The larger saving is the SHADOW pass:
-   cells outside the light's shadow frustum stop being re-rendered as casters. City-
-   SPANNING source geometries (floor discs, ring courses) would poison a cell's bounds
-   and never cull, so any geom wider/deeper than 2·CELL routes to an always-drawn per-
-   material SPINE — exactly today's behaviour for those pieces, so the split is never
-   worse than before. The small COSMETIC pools (glow, pearl, crimson, glowArch — a few
-   k tris, no shadow) stay ONE mesh each: splitting them would add ~100 draw calls for
-   a negligible tri saving. Names keep the 'P.<k>' prefix (cells add '#cx,cz') so the
-   F-4 Atlas census stays legible; MAT/castShadow/receiveShadow are preserved. */
+/* Static batches keep their XZ cells independently of the lighting rig.
+   Spanning geometry stays in the spine and small pools stay merged. */
 function bake(){
   const CELL = (()=>{ const v = parseFloat(qs.get('cell')); return (isFinite(v) && v>=16 && v<=200) ? v : 64; })();
   const SPAN = CELL * 2;
@@ -2997,7 +2925,7 @@ function bake(){
       scene.add(m);
     };
     let poolTris = 0; for (const g of P[k]) poolTris += triCount(g);
-    if (!(casts || poolTris >= 12000)){ add(P[k], 'P.' + k); continue; }  /* cosmetic pool: one always-drawn mesh */
+    if (!(k==='white'||k==='ivory'||k==='gold'||poolTris >= 12000)){ add(P[k], 'P.' + k); continue; }  /* cosmetic pool: one always-drawn mesh */
     const cells = new Map();                   /* cellKey -> [geometry] : the localised fabric, cullable */
     const spine = [];                          /* city-spanning geometry -> one always-drawn mesh */
     for (const g of P[k]){
@@ -5535,7 +5463,7 @@ function addBuilding(x,z,ry,big,enter){
       leafI.setMatrixAt(i, ld.matrix);
     }
     leafI.castShadow = SHADOWS;
-    leafI.frustumCulled = false;
+    leafI.computeBoundingSphere(); leafI.boundingSphere.radius += .5;  /* full tier plus shader sway */
     leafI.name = 'TREE.canopy';   /* F-4 Atlas */
     leafI.userData.fullCount = leafN; TR.instanced.push(leafI);
     heroTree.add(leafI);
@@ -5588,7 +5516,7 @@ function addBuilding(x,z,ry,big,enter){
       crownI.setMatrixAt(i, cd2.matrix);
     });
     crownI.castShadow = SHADOWS;
-    crownI.frustumCulled = false;
+    crownI.computeBoundingSphere(); crownI.boundingSphere.radius += .5;  /* full tier plus shader sway */
     crownI.userData.fullCount = spots.length; TR.instanced.push(crownI);
     heroTree.add(crownI);
     /* the boughs that carry the skirt + the low growth */
@@ -5667,7 +5595,7 @@ function addBuilding(x,z,ry,big,enter){
       cardI.setMatrixAt(i, cd.matrix);
       cardI.setColorAt(i, lr() < .42 ? AMBER : BRIGHT);
     }
-    cardI.frustumCulled = false;
+    cardI.computeBoundingSphere(); cardI.boundingSphere.radius += .5;  /* full tier plus shader sway */
     cardI.userData.fullCount = CARDS; TR.instanced.push(cardI);
     heroTree.add(cardI);
 
@@ -5988,7 +5916,7 @@ function addBuilding(x,z,ry,big,enter){
 
     /* the golden foot */
     const poolMat = new THREE.MeshStandardMaterial({
-      color:0xffd894, roughness:.33, metalness:1.0, envMapIntensity:.92 });
+      color:0xffd894, emissive:0xffd17e, emissiveIntensity:.19, roughness:.42, metalness:.84, envMapIntensity:.92 });
     poolMat.onBeforeCompile = softenPaving;
     const pool = new THREE.Mesh(new THREE.RingGeometry(7.9, 11.6, 56).rotateX(-PI/2), poolMat);
     pool.position.set(0, .045, 0);
@@ -7720,7 +7648,7 @@ function addBuilding(x,z,ry,big,enter){
      avenue's heart, polished to catch the sun (+1 draw call). */
   {
     const paveMat = new THREE.MeshStandardMaterial({
-      color:0xffcd72, roughness:.44, metalness:.82, envMapIntensity:.73 });
+      color:0xffcd72, emissive:0xffd17e, emissiveIntensity:.085, roughness:.44, metalness:.82, envMapIntensity:.73 });
     paveMat.onBeforeCompile = softenPaving;
     /* Two-metre slabs. Shift the joins half a tile along the band to
        center every diamond and gold medallion between successive seams. */
@@ -7966,7 +7894,9 @@ function tileUV(geo, u, v = 1){
 const laceStone = new THREE.MeshStandardMaterial({
   color:0xf4eddc, roughness:.55, metalness:.05, envMapIntensity:.7 });
 const laceGold = new THREE.MeshStandardMaterial({
-  color:0xfab348, roughness:.30, metalness:1.0, envMapIntensity:.88 });
+  color:0xffc969, roughness:.39, metalness:.84, envMapIntensity:.82,
+  emissive:0xffc96a, emissiveIntensity:.18 });
+laceGold.onBeforeCompile = softenPaving;
 {
   const LS = [], LG2 = [], arcades = [];   /* stone trim parts, gold trim parts */
   /* — sanctuary cornices + portal pilaster bands — */
@@ -12312,7 +12242,6 @@ if (MIRROR.on){
      mutates) to the river registry. No new target, no new render. */
   RIVER.mirTex.value = MIRROR.rt.texture;
   RIVER.mirMat.value = MIRROR.texMat;
-  if (SHADOWS) renderer.shadowMap.autoUpdate = false;   /* animate marks needsUpdate once per frame */
 }
 const _mv1 = new THREE.Vector3(), _mv2 = new THREE.Vector3(),
       _mv3 = new THREE.Vector3(), _mv4 = new THREE.Vector3(),
@@ -12430,17 +12359,10 @@ function renderMirror(){
   const hidden = [];
   for (const o of MIRROR.glassHide) if (o.visible){ o.visible = false; hidden.push(o); }
   MIRROR.glass.visible = true;
-  /* the once-per-frame shadow render must NOT happen here — the city is
-     hidden for the glass, and a shadow map drawn now would be empty (the
-     dapple died city-wide in the first glass battery). Defer it to the
-     composer's main render, where the full scene stands. */
-  const _sn = renderer.shadowMap.needsUpdate;
-  renderer.shadowMap.needsUpdate = false;
   renderer.setRenderTarget(MIRROR.rt);
   renderer.clear();
   renderer.render(scene, m);
   renderer.setRenderTarget(null);
-  renderer.shadowMap.needsUpdate = _sn;
   MIRROR.glass.visible = false;
   for (const o of hidden) o.visible = true;
   for (const o of MIRROR.meshes) o.visible = true;
@@ -12507,42 +12429,24 @@ function animate(){
   applyGlide(t);
   applyFlight(t, dt);
 
-  /* L-3 THE MASTER LIGHT (third run) — THE LIGHT THAT NEVER LEAVES
-     (Rev 21:23 / 22:5): the hour is no longer a solar day, it is a
-     color/character breath — pearl-gold (v) → white-gold (h) → deep-gold —
-     and the LIGHT LEVEL NEVER FALLS. The same 15-minute clock walks
-     s ∈ [−1,1]; h = max(0,s) is the white-gold peak, v = max(0,−s) is
-     VESPERS kept as beauty only: zenith to indigo, the starfield wakes,
-     windows blaze, warmth rises — but the key never sinks, never
-     reddens, never dims (DEPTH WITHOUT DARKNESS). ?hour freezes it. */
-  const cyc = t/240*TAU;
-  const s = HOUR.fixed !== null ? HOUR.fixed : Math.sin(t/900*TAU);
+  /* Rev 21:23 / 22:5. The sun does not travel or cast a shadow.
+     Keep the clock for water, clouds, motes and glints. */
+  const s = HOUR.fixed ?? .5;
   const h = Math.max(0, s), v = Math.max(0, -s);
   HOUR.h = h; HOUR.v = v;
-  const el = (32 + 8*h + 2*Math.sin(cyc)) * D2R;   /* floor raised 12°→32°, no vespers sink — the Lamb's light stands high */
-  const az = (232 + 9*Math.sin(cyc*.25)) * D2R;    /* the ±9° swing stays, slowed to a breath */
+  const el = 36 * D2R, az = 232 * D2R;
   _sd.set(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el));
   skyUni.uSunDir.value.copy(_sd);
   skyUni.uTime.value = t;
-  skyUni.uCoverBias.value = .11*h;                     /* the decks thin at the peak */
-  skyUni.uVesp.value = v;                              /* zenith → indigo, horizon → amber */
+  skyUni.uCoverBias.value = .055;
+  skyUni.uVesp.value = 0;
   sun.position.copy(_sd).multiplyScalar(320);
-  /* sun.color is CONSTANT (set once at construction) — the Lamb's light
-     does not redden and does not dim (RULING 2); the hour's character
-     now lives in the sky, the grade's warmth, and the emitters alone */
   sunSprite.position.copy(_sd).multiplyScalar(780);
-  /* V-6 — THE MASTER LIGHT WITHIN: under a roof the sky's full exposure
-     compresses every value into the highlights (sanctuary mean measured
-     215/255 — milk without clipping). Inside the sanctuary or the hall
-     the exposure eases down with the bright hours (nothing at vespers —
-     the .93 LEGIBLE-WORD floor governs there), restoring the mid-value
-     body the vision's interiors live on. Eased, never snapped. */
   const _inSanct = camera.position.x > 41 && camera.position.x < 87 &&
                    camera.position.z > -22 && camera.position.z < 10 && camera.position.y < 18;
   INTZ.z += (((HALL.inside || _inSanct) ? 1 : 0) - INTZ.z) * Math.min(1, dt*2.4);
-  renderer.toneMappingExposure = Math.max(.93, 0.95 + .03*Math.sin(cyc*.5) + .01*h);   /* THE LIGHT THAT NEVER LEAVES: the old floor is the new baseline — no vespers term, never below .93 — V-6 works purely in the display-space grade */
-  gradePass.uniforms.uZone.value = INTZ.z * (.35 + .65*h);   /* body deepens at the bright hours, gentle at vespers */
-  gradePass.uniforms.uWarm.value = 1.35 - .8*h + .25*v;   /* warmth tracks the hour (Law 30 gate inside) */
+  gradePass.uniforms.uZone.value = INTZ.z * .64;
+  gradePass.uniforms.uWarm.value = .95;
   if (HOUR.rayMat) HOUR.rayMat.uniforms.uLen.value = .62 - .28*h + .10*v;
   NACRE.t.value = t;
   RIVER.time.value = t;
@@ -12629,13 +12533,12 @@ function animate(){
   }
   watchdog(t, frameDt);
 
-  /* GOAL 1 — the mirror floor: shadows render once per frame; the mirror
+  /* GOAL 1 — the mirror floor: the mirror
      pass runs only near a mirrored floor (Tree plaza / Fountain Court).
      LAW 31 · THE LIVING MIRROR adds the canal reach as a third center so
      the water keeps its reflection to the west grate, and eases the
      water-side amplitude with the same gate (no pop at the 55m line). */
   if (MIRROR.on){
-    if (SHADOWS) renderer.shadowMap.needsUpdate = true;
     const cx = camera.position.x, cz = camera.position.z;
     MIRROR.near = Math.min(Math.hypot(cx, cz), Math.hypot(cx + 52, cz - 8)) < 55
                || Math.hypot(cx + 93, cz - 2.5) < 42;
@@ -12701,6 +12604,12 @@ window.__CITY = {
   get buildWitness(){ return { algorithm:'SHA-256-NORMALIZED', sha256:BUILD_WITNESS_SHA256,
     source:'embedded-document-fingerprint', status:'READY' }; },
   get drawCalls(){ return renderer.info.render.calls; },
+  get daylight(){
+    let casters = 0;
+    scene.traverse(o=>{ if (o.castShadow) casters++; });
+    return {casters, shadowMap:renderer.shadowMap.enabled, exposure:renderer.toneMappingExposure,
+      key:sun.position.toArray(), fill:hemi.intensity};
+  },
   get triangles(){ return renderer.info.render.triangles; },
   setTier(t){ applyTier(Math.max(0, Math.min(2, t|0))); },
   grade(x){ gradePass.uniforms.uAmt.value = Math.max(0, Math.min(1, +x)); },

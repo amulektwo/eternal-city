@@ -225,3 +225,7 @@ one-way data · InstancedMesh-or-merge for anything repeated.
 
 *Atlas first sealed 2026-07-20 by the Builder, on the Seer's order, after
 the GHOST-BUILD-03 refusal. Update on every landed build.*
+
+## 2026-12-12 · Built · permanent daylight
+
+Global lighting correction only. All occupied ground, the Tree, throne hall, gateways, and figure slots retain their coordinates. All tiers use fixed daylight and zero cast shadows. Hour overrides can vary accents but cannot move the key or darken the sky. Gold inlays retain a warm minimum, and the plaza keeps its planar reflections. Verify via window.__CITY.daylight. Carried for review on physical iPad Safari. This is separate from GHOST-BUILD-05, already recorded above.
