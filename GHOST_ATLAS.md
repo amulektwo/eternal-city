@@ -249,3 +249,7 @@ The terrace at 225° now has two levels. The ground passage remains open beneath
 ## 2026-12-12 · Mixed foundation stones
 
 The 79 solid bays retain the same wall surfaces, radius and height. Two staggered courses of mixed gemstones occupy y 0.24–1.36 m, framed in gold. A white marble sill rises to y 1.52 m. The upper wall remains marble below the existing gold coping. Maximum sill edging reaches 1.255 m from the wall centerline, inside the existing collision band. The Foundations tour looks toward y 0.80 m from its original flight path. The terrace vault and all gate openings are unchanged.
+
+## 2026-12-12 · Phases I–V review branch
+
+Existing district windows, entrances and rooflines carry additional trim in 12 angular sectors. Existing gate pylons and arches carry ornamental open doors, pearls and light. Four avenue overlays and five compass junctions occupy the existing paving. No new occupied plots, changed colliders or relocated gates. Main gate details can be obscured by the existing sculpted portal from the causeway.

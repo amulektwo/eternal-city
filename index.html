@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f3ebd131af770872e5cc35f61212e3eb35adeca9989a2c1f7d7e0fa28d1ee94d';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'942a2adbf6487ae8b7c15ae1701165744406c1b369b9873d272a4cfc0f2316fc';
 
 try {
 
@@ -1629,6 +1629,8 @@ function softenPaving(sh){
    (grazing-angle rim lifts columns, arches & spire edges; peak ~0.11 stays far below 1.8 bloom) */
 {
   const addMarbleRim = (mat, strength) => {
+    // Three keys shader variants by hook source, which omits closure values.
+    mat.customProgramCacheKey = () => 'marbleRim:' + strength;
     mat.onBeforeCompile = sh => {
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <emissivemap_fragment>',
@@ -2942,7 +2944,7 @@ let motesMat, motes;
 
 /* ========== PHASE 5 — ETERNAL LIGHT (volumetric rays, luminous motes, aerial depth) ==========
    Permanent white-gold daylight: zero cast shadows, zero nighttime, zero global rng/rr drift,
-   all exterior-only (extOnly = true, +0 interior tris, +3 ext draws, ~216 ext tris). */
+   all exterior-only (culled in the throne hall, +3 ext draws, ~216 ext tris). */
 {
   const r5 = mulberry32(55210);
 
@@ -4159,7 +4161,7 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     scene.add(gateCraft);
   }
 
-  /* ========== PHASE 3 — THE TWELVE PEARL GATES (extOnly = true, +0 interior tris, +0 colliders) ==========
+  /* ========== PHASE 3 — THE TWELVE PEARL GATES (culled in the throne hall, +0 colliders) ==========
      Stepped marble pedestals & wall-tie piers, open golden ornamental double-doors folded cleanly
      against pylon reveals (Rev 21:25 — never shut, >7.8m clear passage), iridescent pearl cabochons,
      and soft heavenly light emanating from within all twelve gateways. */
@@ -4856,7 +4858,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     for (const sx of [-1.05, 1.05])
       P.goldSt.push(xf(new THREE.BoxGeometry(.12, .04, 1.55), sx, .108, z, sx < 0 ? .58 : -.58));
 
-  /* ========== PHASE 4 — THE STREETS OF GOLD (Rev 21:21, extOnly = true, +0 interior tris) ==========
+  /* ========== PHASE 4 — THE STREETS OF GOLD (Rev 21:21, culled in the throne hall) ==========
      Translucent pure-gold-as-glass paving overlay with fine engraved borders, marble & crystal
      geometric floor inlays, circular ornamental intersections, and golden pathways leading toward
      the Tree. Controlled reflections via softenPaving(); preserves renderMirror() untouched. */
@@ -9834,7 +9836,7 @@ laceGold.onBeforeCompile = softenPaving;
     mergeGeometries(roseParts.map(g=> g.index ? g.toNonIndexed() : g)), traceryMatOf(roseLaceTex));
   scene.add(roseLaceMesh);
 
-  /* ===== PHASE 2 — THE ARCHITECTURE OF HEAVEN (extOnly = true, +0 interior tris, +2 draws) =====
+  /* ===== PHASE 2 — THE ARCHITECTURE OF HEAVEN (per-sector batches, culled in the throne hall) =====
      1. Recessed Gothic window sills, marble jambs & gilded pointed hood-moldings on districtWindows.
      2. Enterable building golden entrance borders & pointed cathedral portal gablets (clear of DW).
      3. Sculpted corner marble plinths, gilded ornamental capitals, rooftop corner Gothic pinnacles,
@@ -9926,21 +9928,27 @@ laceGold.onBeforeCompile = softenPaving;
       }
     }
 
-    if (AS.length){
-      const archStoneMesh = new THREE.Mesh(
-        mergeGeometries(AS.map(g=> g.index ? g.toNonIndexed() : g)), laceStone);
-      archStoneMesh.name = 'CITY.archStone';
-      archStoneMesh.receiveShadow = SHADOWS;
-      archStoneMesh.userData.extOnly = true;
-      scene.add(archStoneMesh);
-    }
-    if (AG.length){
-      const archGoldMesh = new THREE.Mesh(
-        mergeGeometries(AG.map(g=> g.index ? g.toNonIndexed() : g)), laceGold);
-      archGoldMesh.name = 'CITY.archGold';
-      archGoldMesh.receiveShadow = SHADOWS;
-      archGoldMesh.userData.extOnly = true;
-      scene.add(archGoldMesh);
+    // The sanctuary does not use the throne hall's extOnly toggle.
+    // Batch by azimuth so off-camera districts drop out of the frustum.
+    // All pieces already have world coordinates. Keep each one intact.
+    const center = new THREE.Vector3();
+    for (const [parts, material, label] of [[AS,laceStone,'archStone'],[AG,laceGold,'archGold']]){
+      const sectors = Array.from({length:12},()=>[]);
+      for (const g of parts){
+        g.computeBoundingBox();
+        g.boundingBox.getCenter(center);
+        const a = Math.atan2(center.x,center.z);
+        const sector = (Math.floor(a * 12 / TAU) + 12) % 12;
+        sectors[sector].push(g.index ? g.toNonIndexed() : g);
+      }
+      sectors.forEach((pieces,i)=>{
+        if (!pieces.length) return;
+        const mesh = new THREE.Mesh(mergeGeometries(pieces),material);
+        mesh.name = 'CITY.' + label + '#' + i;
+        mesh.receiveShadow = SHADOWS;
+        mesh.userData.extOnly = true;
+        scene.add(mesh);
+      });
     }
   }
 
