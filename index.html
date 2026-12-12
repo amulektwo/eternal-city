@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f108aed0e4b968d30dd4646ae9942fe33fb1a20c814aabfd05f11d57827586f2';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'398eecc149b3856f2a51f41750ae83fd76b442ced4533cc7176ffa162e123ab4';
 
 try {
 
@@ -1116,7 +1116,7 @@ renderer.info.autoReset = false;   /* reset once per frame in animate — else t
                                       composer's last pass masks the real call count */
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xd8bd94, 200, 900);   /* LOOP 13-C: deepened from bright cream 0xffd9a4 — distant towers now keep value contrast against the sky instead of dissolving into milk; far is tier-managed in applyTier. TUNE 1: 165/780→200/900 — the scene brightened while the fog stood still, so distance read milky; color untouched */
+scene.fog = new THREE.Fog(0xd8bd94, 215, 940); /* Phase 10E: crisp mid-ground skyline separation, no milky wash */   /* LOOP 13-C: deepened from bright cream 0xffd9a4 — distant towers now keep value contrast against the sky instead of dissolving into milk; far is tier-managed in applyTier. TUNE 1: 165/780→200/900 — the scene brightened while the fog stood still, so distance read milky; color untouched */
 
 const camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, 0.1, 2000);
 camera.position.set(0, 1.7, 108);
@@ -3774,10 +3774,15 @@ let motesMat, motes;
       }`,
     fragmentShader: `uniform float uTime; varying vec2 vUv;
       void main(){
-        float vBand = smoothstep(0.0, 0.34, vUv.y) * smoothstep(1.0, 0.36, vUv.y);
-        float sunBias = 0.72 + 0.28 * sin(vUv.x * 6.28318 + 2.4 + sin(uTime * 0.08) * 0.15);
-        float a = 0.072 * vBand * sunBias;
-        vec3 col = mix(vec3(1.0, 0.91, 0.72), vec3(1.0, 0.97, 0.88), vUv.y);
+        /* Phase 10E: two-band aerial perspective separating city rings from distant cloud-sea nations
+           without whiteout or bloom washout (permanent daylight preserved) */
+        float lowBand = smoothstep(0.0, 0.24, vUv.y) * smoothstep(0.68, 0.22, vUv.y);
+        float highBand = smoothstep(0.28, 0.56, vUv.y) * smoothstep(1.0, 0.52, vUv.y);
+        float sunLobe = 0.74 + 0.26 * sin(vUv.x * 6.28318 + 2.35 + sin(uTime * 0.06) * 0.12);
+        float a = (0.068 * lowBand + 0.036 * highBand) * sunLobe;
+        vec3 warmGold = vec3(1.0, 0.90, 0.70);
+        vec3 pearlSky = vec3(0.90, 0.94, 0.99);
+        vec3 col = mix(warmGold, pearlSky, smoothstep(0.22, 0.72, vUv.y));
         gl_FragColor = vec4(col, a);
       }`
   });
