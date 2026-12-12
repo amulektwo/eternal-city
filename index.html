@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'d3bf58ff35c40edce766bfefae127d385b934151fc9b558a42fa41371c405a4b';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'b45c8b2f93fa82e82b01ed37267c0d727b81d2dadd465fc7bf1b9a2476274a4f';
 
 try {
 
@@ -6798,12 +6798,41 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     scene.add(godCol);
     tickers.push(t=>{ colMat.uniforms.uTime.value = t; });
 
-    /* the golden foot */
-    const poolMat = new THREE.MeshStandardMaterial({
-      color:0xffd894, emissive:0xffd17e, emissiveIntensity:.19, roughness:.42, metalness:.84, envMapIntensity:.92 });
-    poolMat.onBeforeCompile = softenPaving;
-    const pool = new THREE.Mesh(new THREE.RingGeometry(7.9, 11.6, 56).rotateX(-PI/2), poolMat);
-    pool.position.set(0, .058, 0);
+    // 6F · A single inlaid annulus, with the verse on its own unbroken
+    // field from r9.6 to r10.9. RingGeometry uses planar UVs.
+    const pavement=canvasTex(1536,(g,w)=>{
+      g.translate(w/2,w/2); g.scale(w/23.2,w/23.2);
+      const lapis='#243d57', gold='#dfbb69', bright='#fff1bd', bronze='#875a26';
+      const band=(r,l,c)=>{
+        g.strokeStyle=c; g.lineWidth=l; g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();
+      };
+      g.fillStyle='#fff5d8';g.fillRect(-12,-12,24,24);
+      const stone=g.createRadialGradient(0,0,9.52,0,0,10.98);
+      stone.addColorStop(0,'#3b5368');stone.addColorStop(.45,'#172f46');stone.addColorStop(1,'#415365');
+      band(10.25,1.46,stone);
+      band(8.99,.94,gold);band(9.03,.74,lapis);
+      for(const r of [8.58,8.68,9.39,9.49,9.58,10.93,11.04,11.16,11.53]){
+        band(r,.067,bronze);band(r,.036,bright);
+      }
+      for(let i=0;i<96;i++){
+        g.save();g.rotate(i*TAU/96);
+        g.translate(0,-9.03);
+        const accent=i%8===0;
+        g.fillStyle=accent?bright:i%2?'#916334':'#c5a35d';
+        g.strokeStyle=gold;g.lineWidth=.025;
+        g.beginPath();g.moveTo(0,-.36);g.lineTo(.268,0);
+        g.lineTo(0,.36);g.lineTo(-.268,0);g.closePath();g.fill();g.stroke();
+        g.fillStyle=accent?lapis:bright;
+        g.beginPath();g.arc(0,0,accent?.116:.055,0,TAU);g.fill();
+        g.restore();
+      }
+    });
+    const poolMat=new THREE.MeshStandardMaterial({
+      map:pavement, roughness:.41, metalness:.22, envMapIntensity:.52
+    });
+    poolMat.onBeforeCompile=softenPaving;
+    const pool=new THREE.Mesh(new THREE.RingGeometry(7.9,11.6,96).rotateX(-PI/2),poolMat);
+    pool.position.set(0,.058,0);
     pool.receiveShadow = SHADOWS;
     scene.add(pool);
     if (TIER>0){
@@ -6951,7 +6980,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     /* 12-point radial compass rays & tribe-bearing ring medallions */
     for (let k = 0; k < 12; k++){
       const a = k * PI / 6, sa = Math.sin(a), ca = Math.cos(a);
-      tpGold.push(xf(new THREE.BoxGeometry(.16, .03, 4.1), sa*9.8, .058, ca*9.8, a));
+      tpGold.push(xf(new THREE.BoxGeometry(.16, .03, .98), sa*11.46, .068, ca*11.46, a));
       tpGold.push(xf(new THREE.BoxGeometry(.14, .03, 7.6), sa*16.0, .058, ca*16.0, a));
       const med = new THREE.TorusGeometry(.54, .06, 5, 12); med.rotateX(PI/2);
       tpGold.push(xf(med, sa*12.0, .09, ca*12.0));
@@ -6964,6 +6993,9 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       tpGold.push(xf(new THREE.CylinderGeometry(.32, .42, .22, 8), bx, .11, bz));
       tpGold.push(xf(new THREE.CylinderGeometry(.16, .24, .78, 8), bx, .60, bz));
       tpGold.push(xf(new THREE.CylinderGeometry(.36, .16, .28, 8), bx, 1.12, bz));
+      for(const y of [.27,.95]){
+        tpGold.push(xf(new THREE.CylinderGeometry(.27,.27,.06,8),bx,y,bz));
+      }
       tpGlow.push(xf(new THREE.OctahedronGeometry(.20, 0), bx, 1.44, bz));
       addCircle(bx, bz, .48);
     }
@@ -6978,6 +7010,11 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         const collar = new THREE.TorusGeometry(.36, .06, 5, 10); collar.rotateX(PI/2);
         tpGold.push(xf(collar, ux, 1.12, uz));
         tpGold.push(xf(new THREE.CylinderGeometry(.68, .32, .74, 10), ux, 1.54, uz));
+        for(let j=0;j<10;j++){
+          const angle=j*TAU/10;
+          tpGold.push(xf(new THREE.CylinderGeometry(.042,.03,.78,5),
+            ux+.48*Math.sin(angle),1.54,uz+.48*Math.cos(angle),angle,.95,1,.95,.43));
+        }
         const rim = new THREE.TorusGeometry(.68, .065, 5, 12); rim.rotateX(PI/2);
         tpGold.push(xf(rim, ux, 1.92, uz));
         tpGlow.push(xf(new THREE.SphereGeometry(.26, 8, 6), ux, 2.12, uz));
@@ -9534,7 +9571,7 @@ laceGold.onBeforeCompile = softenPaving;
       new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff,
         emissiveMap: ringTex, emissiveIntensity: 1.15, map: ringTex,
         transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-    ring.position.y = .065;
+    ring.position.y = .092;
     ring.name = 'BOSOM.ring';
     scene.add(ring);
   }
