@@ -1025,7 +1025,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'6640468767aa78b6479a3d85cb7ffd0919000af2418fe748fc4cec58c17b1081';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'efb8c018ae2dcb6e873d80be71db189622c3ca50c4051fa8abd17ae11fb0b925';
 
 try {
 
@@ -1871,9 +1871,93 @@ const INT_MAT = (() => {
     roughness: .42, metalness: .90, envMapIntensity: .84
   }), 'intGoldSat:0.13', '0.96, 0.74, 0.30', 0.13, 3.0);
 
+  /* 3. Phase 8C: Coffered celestial dome texture (16 radial bays x 5 tiers, gilded rosettes, 0 extra tris) */
+  const domeCofferTex = canvasTex(1024, (g, w, h) => {
+    g.fillStyle = '#e7dbc6';
+    g.fillRect(0, 0, w, h);
+    const cols = 16, rows = 5, cw = w / cols, rh = h / rows;
+    for (let r = 0; r < rows; r++){
+      for (let c = 0; c < cols; c++){
+        const x = c * cw, y = r * rh;
+        /* outer gilded coffer frame */
+        g.strokeStyle = 'rgba(186,140,52,0.88)';
+        g.lineWidth = 3;
+        g.strokeRect(x + 6, y + 8, cw - 12, rh - 16);
+        /* recessed warm stone step */
+        g.fillStyle = 'rgba(196,178,148,0.45)';
+        g.fillRect(x + 11, y + 14, cw - 22, rh - 28);
+        /* inner coffer panel + fine gold fillet */
+        g.fillStyle = 'rgba(222,208,184,0.65)';
+        g.fillRect(x + 16, y + 20, cw - 32, rh - 40);
+        g.strokeStyle = 'rgba(218,172,72,0.82)';
+        g.lineWidth = 2;
+        g.strokeRect(x + 16, y + 20, cw - 32, rh - 40);
+        /* golden 8-petal rosette boss at coffer center */
+        const cx = x + cw * 0.5, cy = y + rh * 0.5;
+        const rad = Math.min(cw, rh) * 0.16;
+        g.fillStyle = 'rgba(228,182,76,0.92)';
+        g.beginPath(); g.arc(cx, cy, rad, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(154,110,32,0.85)';
+        g.lineWidth = 1.5;
+        for (let k = 0; k < 8; k++){
+          const a = k * PI / 4;
+          g.beginPath(); g.moveTo(cx, cy);
+          g.lineTo(cx + Math.cos(a)*rad*1.35, cy + Math.sin(a)*rad*1.35);
+          g.stroke();
+        }
+      }
+      /* horizontal gilded tier band */
+      g.fillStyle = 'rgba(202,156,62,0.72)';
+      g.fillRect(0, r * rh - 2, w, 4);
+    }
+    /* 16 vertical gilded meridian ribs */
+    g.fillStyle = 'rgba(210,164,66,0.78)';
+    for (let c = 0; c < cols; c++) g.fillRect(c * cw - 2, 0, 4, h);
+  }, 512);
+  domeCofferTex.wrapS = THREE.RepeatWrapping;
+  domeCofferTex.wrapT = THREE.ClampToEdgeWrapping;
+  domeCofferTex.anisotropy = 8;
+
+  const domeCoffered = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xf0e6d4, map: domeCofferTex, roughness: .50, metalness: .08,
+    envMapIntensity: .42, side: THREE.DoubleSide
+  }), 'intDomeCof:0.09', '1.0, 0.92, 0.76', 0.09, 3.0);
+
+  /* 4. Phase 8C: Coffered cathedral vault underside for Great Sanctuary */
+  const sancVaultTex = canvasTex(1024, (g, w, h) => {
+    g.fillStyle = '#e8dcc7';
+    g.fillRect(0, 0, w, h);
+    const cols = 10, rows = 4, cw = w / cols, rh = h / rows;
+    for (let r = 0; r < rows; r++){
+      for (let c = 0; c < cols; c++){
+        const x = c * cw, y = r * rh;
+        g.strokeStyle = 'rgba(182,138,52,0.82)'; g.lineWidth = 3;
+        g.strokeRect(x + 8, y + 10, cw - 16, rh - 20);
+        g.fillStyle = 'rgba(198,180,150,0.42)';
+        g.fillRect(x + 14, y + 16, cw - 28, rh - 32);
+        g.strokeStyle = 'rgba(218,172,72,0.75)'; g.lineWidth = 2;
+        g.strokeRect(x + 20, y + 22, cw - 40, rh - 44);
+        const cx = x + cw * 0.5, cy = y + rh * 0.5;
+        g.fillStyle = 'rgba(226,180,74,0.88)';
+        g.beginPath(); g.arc(cx, cy, Math.min(cw, rh) * 0.12, 0, TAU); g.fill();
+      }
+      g.fillStyle = 'rgba(198,152,60,0.68)';
+      g.fillRect(0, r * rh - 2, w, 4);
+    }
+    g.fillStyle = 'rgba(208,162,64,0.72)';
+    for (let c = 0; c < cols; c++) g.fillRect(c * cw - 2, 0, 4, h);
+  }, 512);
+  sancVaultTex.wrapS = sancVaultTex.wrapT = THREE.RepeatWrapping;
+  sancVaultTex.anisotropy = 8;
+
+  const sancVaultCoffered = addIntRim(new THREE.MeshStandardMaterial({
+    color: 0xf2e8d6, map: sancVaultTex, roughness: .52, metalness: .08,
+    emissive: 0xe8d8bc, emissiveIntensity: .22, envMapIntensity: .38, side: THREE.DoubleSide
+  }), 'intSancVault:0.08', '1.0, 0.93, 0.78', 0.08, 3.0);
+
   return {
-    colMarbleTex, wallMarbleTex,
-    marbleColumn, marbleWall, marbleVault, pearlStone,
+    colMarbleTex, wallMarbleTex, domeCofferTex, sancVaultTex,
+    marbleColumn, marbleWall, marbleVault, domeCoffered, sancVaultCoffered, pearlStone,
     goldLeaf, goldAntique, goldAntiqueDS, goldSatin
   };
 })();
@@ -7936,6 +8020,37 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         SANC_CRAFT.add(bm);
       }
     }
+    /* Phase 8C: Sanctuary Coffered Vault Ceiling Slopes & Gilded Arcade Cornice/Keystones
+       (bay-split at x=50..67.5 and x=67.5..85 so reverse west-doorway view culls to 0 tris) */
+    for (const [vName, xA, xB] of [['SANC_VAULT_W', 50, 67.5], ['SANC_VAULT_E', 67.5, 85]]){
+      const len = xB - xA, midX = (xA + xB) * 0.5;
+      const vParts = [];
+      for (const s of [-1, 1]){
+        const pl = new THREE.PlaneGeometry(len, 15.8);
+        pl.rotateX(PI/2 + s * .52);
+        vParts.push(xf(pl, midX, H + 3.72, CZ + s * 6.9));
+      }
+      const vm = new THREE.Mesh(safeMerge(vParts), INT_MAT.sancVaultCoffered);
+      vm.name = vName;
+      SANC_CRAFT.add(vm);
+
+      /* gilded longitudinal arcade entablature cornices + arch keystones */
+      const aParts = [];
+      for (const cz of [CZ - 7.5, CZ + 7.5]){
+        aParts.push(xf(new THREE.BoxGeometry(len, .30, .62), midX, 17.85, cz));
+        aParts.push(xf(new THREE.BoxGeometry(len, .14, .78), midX, 18.08, cz));
+      }
+      for (let kx = 53.5; kx <= 74.5; kx += 7){
+        if (kx < xA || kx >= xB) continue;
+        for (const cz of [CZ - 7.5, CZ + 7.5]){
+          aParts.push(xf(new THREE.BoxGeometry(.44, .72, .56), kx, 17.65, cz));
+          aParts.push(xf(new THREE.OctahedronGeometry(.22, 0), kx, 17.65, cz + (cz < CZ ? .30 : -.30)));
+        }
+      }
+      const am = new THREE.Mesh(safeMerge(aParts), INT_MAT.goldLeaf);
+      am.name = vName + '.arcadeTrim';
+      SANC_CRAFT.add(am);
+    }
   }
   /* ========== LOOP V-3 — THE INLAID FLOOR (board 3) ==========
      The vision's basilica lives on VALUE CONTRAST: dark marble figures
@@ -8182,10 +8297,26 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   {
     const dome = new THREE.SphereGeometry(R+.5, 40, 20, 0, TAU, .30, PI/2-.30);
     xf(dome, CX, H-2.5, CZ);
-    const domeM = new THREE.Mesh(dome, ivoryDS);
+    const domeM = new THREE.Mesh(dome, INT_MAT.domeCoffered);
     domeM.name = 'HALL.dome';   /* F-4 Atlas */
     domeM.castShadow = SHADOWS;
     scene.add(domeM);
+    /* Phase 8C: North-hemisphere gilded dome springer corbels & wall pilasters (z < -79.8;
+       frustum-culled to 0 tris when standing on the dais looking south) */
+    {
+      const nv = [];
+      for (const deg of [125, 145, 165, 195, 215, 235]){
+        const a = deg * D2R;
+        const px = CX + Math.sin(a) * (R - .42), pz = CZ + Math.cos(a) * (R - .42);
+        nv.push(xf(new THREE.BoxGeometry(.34, 13.4, .26), px, 6.9, pz, a));
+        nv.push(xf(new THREE.BoxGeometry(.56, .42, .44), px, 13.65, pz, a));
+        nv.push(xf(new THREE.BoxGeometry(.52, .32, .38), px, 5.72, pz, a));
+        nv.push(xf(new THREE.BoxGeometry(.52, .28, .38), px, 10.16, pz, a));
+      }
+      const northVaults = new THREE.Mesh(safeMerge(nv), INT_MAT.goldAntique);
+      northVaults.name = 'HALL_CRAFT_NORTH.vaultPilasters';
+      HALL_CRAFT.add(northVaults);
+    }
     P.gold.push(xf(new THREE.TorusGeometry((R+.5)*Math.sin(.30), .4, 8, 32).rotateX(PI/2),
       CX, H-2.5+(R+.5)*Math.cos(.30), CZ));
     for (let i=0;i<8;i++){
