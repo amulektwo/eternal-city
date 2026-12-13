@@ -88,16 +88,18 @@
   #lampBtn:hover { border-color:var(--gold); box-shadow:0 0 22px rgba(212,175,55,.4); }
   #lampBtn svg { width:22px; height:22px; }
   /* THE SEER'S WINGS — aerial eye · flight controller · the gate index */
-  #aerialBtn, #gateBtn, #tourBtn { position:fixed; top:18px; z-index:12; width:44px; height:44px;
+  #aerialBtn, #gateBtn, #tourBtn, #soundBtn { position:fixed; top:18px; z-index:12; width:44px; height:44px;
     display:flex; align-items:center; justify-content:center; border-radius:50%;
     color:var(--gold); background:rgba(12,8,2,.4); border:1px solid rgba(212,175,55,.45);
     cursor:pointer; transition:all .3s; }
   #aerialBtn { right:70px; }
   #gateBtn { right:122px; }
   #tourBtn { right:174px; }
-  #aerialBtn:hover, #gateBtn:hover, #tourBtn:hover { border-color:var(--gold); box-shadow:0 0 22px rgba(212,175,55,.4); }
-  #aerialBtn svg, #gateBtn svg, #tourBtn svg { width:22px; height:22px; }
-  #aerialBtn.on { background:rgba(212,175,55,.88); color:#1a1206; border-color:var(--gold); }
+  #soundBtn { right:226px; }
+  #aerialBtn:hover, #gateBtn:hover, #tourBtn:hover, #soundBtn:hover { border-color:var(--gold); box-shadow:0 0 22px rgba(212,175,55,.4); }
+  #aerialBtn svg, #gateBtn svg, #tourBtn svg, #soundBtn svg { width:22px; height:22px; }
+  #aerialBtn.on, #soundBtn.on { background:rgba(212,175,55,.88); color:#1a1206; border-color:var(--gold); }
+  #citySound.on { background:rgba(212,175,55,.88) !important; color:#1a1206 !important; border-color:var(--gold) !important; }
   #flightCtl { position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(14px);
     z-index:12; display:flex; gap:10px; opacity:0; pointer-events:none;
     transition:opacity .45s, transform .45s; }
@@ -958,6 +960,10 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
     <path d="M5.5 20v-7.2a6.5 6.5 0 0 1 13 0V20"/><path d="M3 20h18"/></svg>
 </button>
+<button id="soundBtn" aria-label="Toggle city soundtrack" aria-pressed="false" title="City soundtrack">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="sndWave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="sndOff" d="m22 9-6 6m0-6 6 6"/></svg>
+</button>
 <button id="tourBtn" aria-label="The grand tours" title="The grand tours ( T )">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
     <path d="M5 19.5c6.5-2 1.5-6.5 7-9s7-3.5 7-6.5"/>
@@ -1021,7 +1027,7 @@
         <button id="cityGates"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V4l10-2v19M15 5h4v16M11 13h.5"/></svg>Twelve Gates</button>
         <button id="cityBooks"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Scrolls</button>
       </nav>
-      <div class="tools"><button title="Toggle fullscreen" id="cityFull"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
+      <div class="tools"><button title="Toggle soundtrack" id="citySound" aria-label="Toggle soundtrack" aria-pressed="false"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="sndWave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="sndOff" d="m22 9-6 6m0-6 6 6"/></svg></button><button title="Toggle fullscreen" id="cityFull"><svg class="lucide" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
     </header>
     <button class="pin"><i></i><b>Tree of Life ›</b></button>
     <section><small><em></em>New Jerusalem</small><h1 id="sceneName" aria-live="polite">Temple Court</h1>
@@ -1090,7 +1096,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1135fad8b84164a09fa7cfbda493b98484d73b852e6ff12c2ed1ce9edfdd0b61';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'b7b439b0ea932b1aca8ebcf24205dc30f16ce437503c6aee328b5d0c83500552';
 
 try {
 
@@ -15436,6 +15442,7 @@ function loadCinemaRegistry(){
 }
 function clearReaderCinema(){
   if (cinemaPausedCity){ paused = false; cinemaPausedCity = false; }
+  duckCityBgm(false);
   if (!readerCinemaEl) return;
   const v = readerCinemaEl.querySelector('video');
   if (v){
@@ -15464,8 +15471,8 @@ function mountReaderCinema(id){
     v.setAttribute('playsinline', '');
     v.setAttribute('webkit-playsinline', '');
     v.preload = 'metadata';
-    v.addEventListener('play', ()=>{ if (!paused){ paused = true; cinemaPausedCity = true; } });
-    const resume = ()=>{ if (cinemaPausedCity){ paused = false; cinemaPausedCity = false; } };
+    v.addEventListener('play', ()=>{ if (!paused){ paused = true; cinemaPausedCity = true; } duckCityBgm(true); });
+    const resume = ()=>{ if (cinemaPausedCity){ paused = false; cinemaPausedCity = false; } duckCityBgm(false); };
     v.addEventListener('pause', resume);
     v.addEventListener('ended', resume);
     frame.append(v);
@@ -16706,7 +16713,7 @@ if (IS_TOUCH){
   /* the HUD chrome keeps its taps — a global preventDefault on touchstart
      suppresses the synthetic click, so every fixed button dies to the finger
      (THE FREED HAND: the Seer's iPad found lamp/aerial/gates all dead) */
-  const UI_CHROME = '#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#flightCtl,#gatePanel,#tourPanel,#proving,#petal';
+  const UI_CHROME = '#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#flightCtl,#gatePanel,#tourPanel,#proving,#petal';
   addEventListener('touchstart', e=>{
     if (!started || readerOpen || seekOpen) return;   /* the reader (or the lamp) owns the screen */
     let claimed = false;
@@ -16949,6 +16956,41 @@ selectView('footer > button:last-of-type').onclick=()=>visitView(viewIndex+1);
 const fullButton=selectView('#cityFull');
 if(!document.fullscreenEnabled) fullButton.style.display='none';
 fullButton.onclick=()=> (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{});
+// Continuous serene Eternal City soundtrack (homepage + city walk) with smart scroll ducking.
+const cityBgm = new Audio('https://lively-cyan-frog-87.hostingersite.com/media/cinema/soundtrack.mp3');
+cityBgm.loop = true; cityBgm.preload = 'none'; cityBgm.volume = 0.55;
+let bgmWanted = false, bgmDucked = false;
+const soundBtns = [selectView('#citySound'), document.getElementById('soundBtn')].filter(Boolean);
+function renderSoundBtns(){
+  const active = bgmWanted && !cityBgm.paused;
+  for (const b of soundBtns){
+    b.classList.toggle('on', active);
+    b.setAttribute('aria-pressed', String(active));
+    const w = b.querySelector('.sndWave'), x = b.querySelector('.sndOff');
+    if (w) w.style.display = active ? '' : 'none';
+    if (x) x.style.display = active ? 'none' : '';
+  }
+}
+function toggleCityBgm(){
+  if (bgmWanted && !cityBgm.paused){
+    bgmWanted = false; bgmDucked = false;
+    cityBgm.pause(); renderSoundBtns();
+  } else {
+    bgmWanted = true; bgmDucked = false;
+    cityBgm.volume = 0.55;
+    cityBgm.play().then(renderSoundBtns).catch(()=>{ bgmWanted = false; renderSoundBtns(); });
+  }
+}
+function duckCityBgm(duck){
+  if (duck){
+    if (bgmWanted && !cityBgm.paused){ bgmDucked = true; cityBgm.pause(); renderSoundBtns(); }
+  } else if (bgmDucked){
+    bgmDucked = false;
+    if (bgmWanted) cityBgm.play().then(renderSoundBtns).catch(()=>{});
+  }
+}
+for (const b of soundBtns) b.addEventListener('click', e=>{ e.stopPropagation(); toggleCityBgm(); });
+renderSoundBtns();
 selectView('#cityGates').onclick=()=>{ begin(false); openGatePanel(); };
 selectView('#cityRead').onclick=selectView('#cityBooks').onclick=()=>{ begin(false); openSeek(); };
 function begin(lockMouse=true){
