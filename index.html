@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'37ee676449688e21e435f88c0250864af1f846a4ff653a42088fc7bd27f5da45';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'483efb7b6f013dd8bd13e9ea40fa4273191acccc5d0f9f5ffb2598c787768ff5';
 
 try {
 
@@ -6830,6 +6830,67 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     crownMesh.name = 'SKYLINE.crownCraft';
     crownMesh.userData.extOnly = true;
     scene.add(crownMesh);
+  }
+  /* ========== PHASE 17 · SCULTA MODULAR GOTHIC CATHEDRAL KIT (Inner Plaza Ring) ==========
+     InstancedMesh rollout of 2 watertight Sculta .glb Gothic Cathedral facade variants
+     (Crocketed Gable + Triple-Lancet Crowned Lantern) across the inner Tree of Life Plaza ring.
+     6 draw calls total, zero RNG calls, zero shadow casters, walkable entrances preserved. */
+  {
+    const kitGroup = new THREE.Group();
+    kitGroup.name = 'PHASE17.CATHEDRAL_KIT';
+    kitGroup.userData.extOnly = true;
+    scene.add(kitGroup);
+    const innerRing = bldRecords.filter(b => Math.hypot(b.x, b.z) < 76 && b.w >= 6.5 && b.h >= 10);
+    for (const b of innerRing) b.cathedralKit = true;
+    window.__CATHEDRAL_PILOT = { group: kitGroup, buildings: innerRing, building: innerRing.find(b => b.x > 16 && b.z > 40 && b.z < 75) || innerRing[0], loaded: false };
+    if (innerRing.length){
+      const gableList = [], crownList = [];
+      for (const b of innerRing){
+        if (((Math.floor(b.x) + Math.floor(b.z)) & 1) === 0) gableList.push(b);
+        else crownList.push(b);
+      }
+      import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
+        const gl = new GLTFLoader();
+        const kitGlass = new THREE.MeshStandardMaterial({
+          color:0xfff0c4, emissive:0xffd882, emissiveIntensity:.78, roughness:.22, metalness:.06
+        });
+        const mountVariant = (url, list) => new Promise(resolve => {
+          if (!list.length) return resolve();
+          gl.load(url, gltf => {
+            const dummy = new THREE.Object3D();
+            gltf.scene.updateMatrixWorld(true);
+            gltf.scene.traverse(o => {
+              if (!o.isMesh) return;
+              const nm = (o.name || o.material?.name || '').toLowerCase();
+              const mat = nm.includes('gold') ? MAT.gold : nm.includes('glass') ? kitGlass : MAT.white;
+              const geom = o.geometry.clone();
+              geom.applyMatrix4(o.matrixWorld);
+              const im = new THREE.InstancedMesh(geom, mat, list.length);
+              im.castShadow = im.receiveShadow = false;
+              im.userData.extOnly = true;
+              im.frustumCulled = false;
+              for (let i = 0; i < list.length; i++){
+                const b = list[i];
+                const c = Math.cos(b.ry), s = Math.sin(b.ry);
+                const fz = b.dpt * 0.5 + 0.22;
+                dummy.position.set(b.x + s * fz, 0, b.z + c * fz);
+                dummy.rotation.set(0, b.ry, 0);
+                dummy.scale.set(b.w / 10.0, b.h / 18.0, 1.0);
+                dummy.updateMatrix();
+                im.setMatrixAt(i, dummy.matrix);
+              }
+              im.instanceMatrix.needsUpdate = true;
+              kitGroup.add(im);
+            });
+            resolve();
+          }, undefined, err => { console.warn('Phase 17 GLB load error:', url, err); resolve(); });
+        });
+        Promise.all([
+          mountVariant('assets/models/cathedral-bay-gable.glb', gableList),
+          mountVariant('assets/models/cathedral-bay-crown.glb', crownList),
+        ]).then(()=>{ window.__CATHEDRAL_PILOT.loaded = true; });
+      });
+    }
   }
   /* golden garden trees in the open quarters */
   const tPos = [];
@@ -13141,6 +13202,7 @@ laceGold.onBeforeCompile = softenPaving;
     p9Passes.push((b, fam, Wb, DW, DH, B) => {
       const hd = b.dpt * .5, face = hd + .25, gKey = fam.goldKey;
       /* Select showcase facades with sufficient width & height above the porch gablet */
+      if (b.cathedralKit) return;
       const balY = galleryHeight(b,DH); /* Phase 9J: >=0.42m above 9B belt course */
       if (b.h < 12.2 || b.w < 7.6 || balY > b.h - 2.6) return;
       p9Stats.balconies++;
@@ -17991,6 +18053,7 @@ window.__CITY = {
   THREE, scene, camera, player, keys, fruits,
   shoreWalk, shoreSafe, shoreFloor, advanceShore, shorePorts, entryRoute,
   sacredInteriors: { west: WEST_SACRED_INTERIOR, east: EAST_SACRED_INTERIOR },
+  get cathedralPilot(){ return window.__CATHEDRAL_PILOT; },
   flight: FLIGHT, enterAerial, startFlightReturn, flyToGate,   /* THE SEER'S WINGS — test handles */
   get flightMode(){ return FLIGHT.mode + (FLIGHT.next ? '→'+FLIGHT.next : ''); },
   /* P-C — THE PREPARED HOUSES: every figure-slot, its status, its anchors */
