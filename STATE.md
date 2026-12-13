@@ -1495,3 +1495,7 @@ Local checkpoint on 8e708e4. Celestial Voyages now offers Land west and Land eas
 ## 2026-12-13 · Waterfront paving and arrivals
 
 Local on f6c1fdd. Each waterfront has its own inlaid paths, terrace stone, crossing roses and stair detail. Normal arrivals approach over the canal and settle onto the walk in 3.5 seconds. Reduced motion lands immediately. Existing controls, routes, architecture, lighting and the canon stay intact.
+
+## 2026-12-13 · Phase 16B · Integrated waterfronts
+
+Merge of 1f29b14 and 2b28f90 on Phase 16A. Western gilded and eastern sapphire facades, doors, rose windows and domes join the compass walks and curved landings. The doors are decorative. Both waterfronts remain exterior walks.

@@ -46,3 +46,7 @@ Lowered both crossings per port, added stone quays with twin gold guides, stair 
 ## 2026-12-13 · Waterfront paving and arrivals
 
 Replaced the first dark risers with pale stone and inset diamonds. M4 walking snapshots had minimum FPS 54.0 on desktop and 57.1 with simulated touch. Highest gate sample 690,823 triangles. Walked both landings to the upper courts, checked crossings, return pose, scroll 144 and doorway probes. Physical iPad pending.
+
+## 2026-12-13 · Phase 16B · Integrated waterfronts
+
+M4 desktop and emulated touch walking samples reached minima of 55.0 and 37.4 FPS. Gate view maximum 693,027 triangles. Both normal landings, stair climbs, crossings, home pose, tour clearance, 300 doorway probes and scroll 144 passed. Physical iPad untested.

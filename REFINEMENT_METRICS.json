@@ -2523,5 +2523,121 @@
         ""
       ]
     }
+  },
+  "phase_xvi_combined": {
+    "baseline": "f6c1fdd",
+    "witness": "48d81c6e8c6cffb16cfa66340fc4f67ea9c0116ac607514594552befbf0b25a9",
+    "feet": {
+      "min_fps": 54.983504947860204,
+      "peak_tris": 626644
+    },
+    "touch": {
+      "min_fps": 37.38685556845451,
+      "peak_tris": 618004
+    },
+    "desktop": {
+      "min_median_fps": 59.9,
+      "peak_tris": 686655
+    },
+    "mobile": {
+      "min_median_fps": 60.0,
+      "peak_tris": 642155
+    },
+    "gates": {
+      "gate0": 684076,
+      "gate1": 653024,
+      "gate2": 647197,
+      "gate3": 684765,
+      "gate4": 672137,
+      "gate5": 647096,
+      "gate6": 691371,
+      "gate7": 641822,
+      "gate8": 686075,
+      "gate9": 693027,
+      "gate10": 690462,
+      "gate11": 686073,
+      "dome": 36043,
+      "dais": 166260,
+      "arcade": 298896,
+      "highway": 158737,
+      "sky": 637504,
+      "north": 662082
+    },
+    "door_probes_unchanged": 300,
+    "errors": 0,
+    "red_tree_pixels": 0,
+    "scroll144": "bc797d33ac634674",
+    "tour_clearance": {
+      "shores": [
+        592,
+        8.989549995541848,
+        "KOLOB.east.crowns"
+      ],
+      "falls": [
+        358,
+        25,
+        ""
+      ],
+      "waters": [
+        175,
+        25,
+        ""
+      ],
+      "kingdoms": [
+        390,
+        25,
+        ""
+      ],
+      "walking": [
+        40,
+        25,
+        ""
+      ],
+      "hidden": [
+        71,
+        25,
+        ""
+      ],
+      "ascent": [
+        869,
+        25,
+        ""
+      ],
+      "scout": [
+        284,
+        25,
+        ""
+      ],
+      "pilgrim": [
+        161,
+        25,
+        ""
+      ],
+      "river": [
+        101,
+        25,
+        ""
+      ],
+      "ramparts": [
+        401,
+        25,
+        ""
+      ],
+      "gates": [
+        454,
+        25,
+        ""
+      ],
+      "stones": [
+        406,
+        25,
+        ""
+      ],
+      "opengates": [
+        211,
+        25,
+        ""
+      ]
+    }
   }
 }

@@ -317,3 +317,7 @@ The Phase XV flyby-only designation is superseded for the two canal districts. I
 ## 2026-12-13 · Waterfront paving and arrivals
 
 No new footprint. The 6 m paths on |x| 9–15, crossings, stair treads and side courts use a merged paving mesh per shore. Preserve the finished walking heights when modifying adjoining facades. Keep the arrival corridor from local (±1.56, 22.715, 667) to (±12, 5.715, 718) clear.
+
+## 2026-12-13 · Phase 16B · Integrated waterfronts
+
+Retain landing corridors, stair runs and both canal routes. The upper court has a closed ceremonial doorway and rose. Keep ornament clear of the walk. Fine gold collars and cornices use the existing 395 m detail range.

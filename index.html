@@ -1082,7 +1082,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a3457f2a832501e35cc85fe7be9b9340c9f154e6c3353de93c8bff1e2e1e8e85';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'48d81c6e8c6cffb16cfa66340fc4f67ea9c0116ac607514594552befbf0b25a9';
 
 try {
 
@@ -3333,37 +3333,186 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
   tickers.push(()=>{for(const m of galleryParts)m.visible=Math.hypot(camera.position.x,camera.position.z)>215;});
 
   // Two independent shorelines, measured from the Tree. Share tower and gallery footprints with the pedestrian paths.
-  // A repeated bay on each drum supplies layered marble ribs and jewel glass.
-  const baySkin=canvasTex(512,(c,w,h)=>{
+  // Phase 16B: Distinct celestial textures & architectural relief for Western (ivory marble + gilded tracery)
+  // and Eastern (pearl marble + sapphire glass + celestial mosaic + delicate gold ribs) waterfront cities.
+  const makeBaySkin=(east)=>canvasTex(512,(c,w,h)=>{
+    const bays=4, bw=w/bays, sh=h/2;
     const plaster=c.createLinearGradient(0,0,w,0);
-    for(const [v,tint] of [[0,'#9c6c34'],[.06,'#fff3c9'],[.13,'#d6b784'],[.58,'#fff9e9'],[.94,'#fae8cb'],[1,'#bb8746']])plaster.addColorStop(v,tint);
-    c.fillStyle=plaster;c.fillRect(0,0,w,h);
-    for(const y of [0,256]){
-      c.save();c.translate(0,y);
-      for(const x of [10,18,108,116]){c.fillStyle='#ae7433';c.fillRect(x,0,3,256);c.fillStyle='#ffefb2';c.fillRect(x+3,0,2,256);}
-      for(const [r,paint] of [[42,'#aa6821'],[38,'#ffdf82'],[34,'#fff1be'],[29,'#385a71']]){
-        c.beginPath();c.moveTo(64-r,223);c.lineTo(64-r,93);
-        c.quadraticCurveTo(64-r,65,64,81-r);c.quadraticCurveTo(64+r,65,64+r,93);
-        c.lineTo(64+r,223);c.closePath();c.fillStyle=paint;c.fill();
-      }
-      const glass=c.createLinearGradient(0,87,0,217);
-      glass.addColorStop(0,'#285667');glass.addColorStop(.65,'#f4bc63');glass.addColorStop(1,'#fff6cd');
-      for(let j=0;j<3;j++){c.fillStyle=glass;c.fillRect(38+j*18,103,15,112);}
-      c.strokeStyle='#ffe2a1';c.lineWidth=2;
-      for(let i=0;i<6;i++){
-        const a=i*PI/3;c.beginPath();c.arc(64+Math.sin(a)*11,80+Math.cos(a)*11,8,0,TAU);c.stroke();
-      }
-      for(const b of [5,23,224,246]){
-        c.fillStyle='#aa7332';c.fillRect(0,b,w,5);c.fillStyle='#ffe7a0';c.fillRect(0,b,w,2);
-      }
-      c.restore();
+    if(east){
+      for(const [v,tint] of [[0,'#cbd9ea'],[.08,'#f5f9ff'],[.25,'#ffffff'],[.58,'#eef4fb'],[.92,'#f7fbff'],[1,'#c7d6e8']])plaster.addColorStop(v,tint);
+    }else{
+      for(const [v,tint] of [[0,'#c6ab7a'],[.07,'#fff6de'],[.22,'#efe0bf'],[.58,'#fffaf0'],[.93,'#faecd0'],[1,'#c8ab78']])plaster.addColorStop(v,tint);
     }
-  },128);
-  baySkin.wrapS=baySkin.wrapT=THREE.RepeatWrapping;
-  const facade=new THREE.MeshStandardMaterial({map:baySkin,roughness:.62,emissiveMap:baySkin,emissive:0x65543e});
-  const enamel=new THREE.MeshStandardMaterial({color:0x32748b,metalness:.28,roughness:.43,emissive:0x122c3c});
-  const bronze=new THREE.MeshStandardMaterial({color:0xce8029,roughness:.38,metalness:.52,emissive:0x61431a});
-  const pierStone=new THREE.MeshStandardMaterial({color:0xe9cf9d,roughness:.74,emissive:0x211809});
+    c.fillStyle=plaster;c.fillRect(0,0,w,h);
+    // Subtle marble veining across the facade
+    c.strokeStyle=east?'rgba(140,175,212,.18)':'rgba(176,140,84,.16)';
+    c.lineWidth=1.5;
+    for(let v=0;v<18;v++){
+      const vx=(v*61)%w;
+      c.beginPath();c.moveTo(vx,0);
+      c.bezierCurveTo(vx+24,h*.33,vx-18,h*.66,vx+14,h);c.stroke();
+    }
+    for(let row=0;row<2;row++){
+      const y0=row*sh;
+      for(let col=0;col<bays;col++){
+        const x0=col*bw;
+        c.save();c.translate(x0,y0);
+        // Fluted marble pilasters with gilded fillets
+        for(const px of [10,20,bw-24,bw-14]){
+          c.fillStyle=east?'#b5c8de':'#c5a269';c.fillRect(px,24,4,sh-48);
+          c.fillStyle=east?'#ffffff':'#fff9e6';c.fillRect(px+4,24,3,sh-48);
+          c.fillStyle='#e8be62';c.fillRect(px+7,24,2,sh-48);
+        }
+        // Pilaster capitals & plinths
+        for(const px of [8,bw-26]){
+          c.fillStyle='#d8a84e';c.fillRect(px,22,18,7);c.fillRect(px,sh-31,18,7);
+          c.fillStyle='#fff0b5';c.fillRect(px,22,18,2);
+        }
+        // Deeply recessed cathedral / celestial window
+        const drawArch=(r,topY,botY)=>{
+          c.beginPath();c.moveTo(bw/2-r,botY);c.lineTo(bw/2-r,topY);
+          if(east){
+            c.quadraticCurveTo(bw/2-r,topY-r*.62,bw/2,topY-r*1.12);
+            c.quadraticCurveTo(bw/2+r,topY-r*.62,bw/2+r,topY);
+          }else{
+            c.quadraticCurveTo(bw/2-r,topY-r*.55,bw/2,topY-r*1.05);
+            c.quadraticCurveTo(bw/2+r,topY-r*.55,bw/2+r,topY);
+          }
+          c.lineTo(bw/2+r,botY);c.closePath();
+        };
+        // Outer sculpted hood mold + shadowed recess + gold archivolt
+        drawArch(78,94,226);c.fillStyle=east?'#9db4cd':'#a78958';c.fill();
+        drawArch(72,95,225);c.fillStyle=east?'#e9f1fa':'#f4e6c9';c.fill();
+        drawArch(66,97,223);c.fillStyle='#c9933b';c.fill();
+        drawArch(62,98,223);c.fillStyle='#ffe598';c.fill();
+        drawArch(57,100,221);c.fillStyle=east?'#0d2749':'#1e3348';c.fill();
+        // Stained glass fill
+        const glass=c.createLinearGradient(0,60,0,221);
+        if(east){
+          glass.addColorStop(0,'#0f3b70');glass.addColorStop(.52,'#2679b5');glass.addColorStop(1,'#96defa');
+        }else{
+          glass.addColorStop(0,'#1f4b6e');glass.addColorStop(.55,'#e9aa4f');glass.addColorStop(1,'#fff4c4');
+        }
+        drawArch(53,101,219);c.fillStyle=glass;c.fill();
+        // Intricate golden tracery mullions & tympanum rose
+        c.fillStyle=east?'#f7d27a':'#f3ca6b';
+        for(const mx of [bw/2-20,bw/2+17])c.fillRect(mx,104,3.5,115);
+        c.fillRect(bw/2-53,154,106,3.5);
+        c.strokeStyle='#ffe7a3';c.lineWidth=2.5;
+        if(east){
+          // Delicate gold starburst & diamond lattice ribs
+          for(let k=-2;k<=2;k++){
+            c.beginPath();c.moveTo(bw/2+k*22,155);c.lineTo(bw/2,102);c.stroke();
+          }
+          c.beginPath();c.arc(bw/2,84,18,0,TAU);c.stroke();
+          for(let i=0;i<8;i++){
+            const a=i*PI/4;
+            c.beginPath();c.moveTo(bw/2,84);c.lineTo(bw/2+Math.cos(a)*18,84+Math.sin(a)*18);c.stroke();
+          }
+        }else{
+          // Gothic golden quatrefoil & rosette tracery
+          c.beginPath();c.arc(bw/2,82,19,0,TAU);c.stroke();
+          for(let i=0;i<6;i++){
+            const a=i*PI/3;
+            c.beginPath();c.arc(bw/2+Math.sin(a)*12,82+Math.cos(a)*12,7.5,0,TAU);c.stroke();
+          }
+        }
+        // Ornamental cornice / celestial mosaic frieze
+        if(east){
+          c.fillStyle='#143e73';c.fillRect(0,4,bw,18);
+          c.fillStyle='#2a82b0';c.fillRect(0,226,bw,18);
+          c.fillStyle='#ffd97d';
+          for(let tx=8;tx<bw;tx+=24){
+            c.beginPath();c.moveTo(tx,6);c.lineTo(tx+8,13);c.lineTo(tx,20);c.lineTo(tx-8,13);c.closePath();c.fill();
+            c.fillRect(tx-3,230,6,10);
+          }
+          c.fillStyle='#ffe8a8';c.fillRect(0,2,bw,3);c.fillRect(0,22,bw,2.5);c.fillRect(0,224,bw,2.5);c.fillRect(0,244,bw,3);
+        }else{
+          c.fillStyle='#b68338';c.fillRect(0,4,bw,18);c.fillRect(0,226,bw,18);
+          c.fillStyle='#fff4cf';
+          for(let dx=6;dx<bw;dx+=16){c.fillRect(dx,8,8,10);c.fillRect(dx,230,8,10);}
+          c.fillStyle='#ffe496';c.fillRect(0,2,bw,3);c.fillRect(0,21,bw,3);c.fillRect(0,224,bw,3);c.fillRect(0,244,bw,3);
+        }
+        c.restore();
+      }
+    }
+  },1024);
+  const westBaySkin=makeBaySkin(false), eastBaySkin=makeBaySkin(true);
+  westBaySkin.wrapS=westBaySkin.wrapT=eastBaySkin.wrapS=eastBaySkin.wrapT=THREE.RepeatWrapping;
+
+  const eastDomeSkin=canvasTex(256,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#7ed6f7');g.addColorStop(.32,'#2677b3');g.addColorStop(.82,'#144278');g.addColorStop(1,'#0d2b52');
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    // Celestial mosaic band around dome base + gold meridian ribs
+    c.fillStyle='#f7ce68';
+    for(let x=0;x<w;x+=32){
+      c.fillRect(x-1.5,0,3,h);
+      c.beginPath();c.moveTo(x+16,h-36);c.lineTo(x+24,h-22);c.lineTo(x+16,h-8);c.lineTo(x+8,h-22);c.closePath();c.fill();
+    }
+    c.fillRect(0,h-42,w,4);c.fillRect(0,h-6,w,4);
+  },512);
+  eastDomeSkin.wrapS=THREE.RepeatWrapping;
+
+  const makeDoorSkin=(east)=>canvasTex(512,(c,w,h)=>{
+    c.fillStyle=east?'#103463':'#e5b14c';c.fillRect(0,0,w,h);
+    // Outer gilded frame & center astragal
+    c.strokeStyle='#ffeba8';c.lineWidth=14;c.strokeRect(10,10,w-20,h-20);
+    c.fillStyle='#ffda7a';c.fillRect(w/2-10,0,20,h);
+    c.fillStyle='#fff4cc';c.fillRect(w/2-3,0,6,h);
+    for(const sx of [24,w/2+18]){
+      const pw=w/2-42;
+      for(let r=0;r<4;r++){
+        const py=28+r*118, ph=102;
+        c.fillStyle=east?'#1b578f':'#c98c2b';c.fillRect(sx,py,pw,ph);
+        c.strokeStyle='#ffea9c';c.lineWidth=5;c.strokeRect(sx+4,py+4,pw-8,ph-8);
+        c.strokeStyle=east?'#7ad4f7':'#fff7d6';c.lineWidth=2;c.strokeRect(sx+14,py+14,pw-28,ph-28);
+        // Medallion / rosette in each coffer
+        const mx=sx+pw/2, my=py+ph/2;
+        c.strokeStyle='#ffe48a';c.lineWidth=3;
+        c.beginPath();c.arc(mx,my,22,0,TAU);c.stroke();
+        for(let i=0;i<8;i++){
+          const a=i*PI/4;
+          c.beginPath();c.moveTo(mx,my);c.lineTo(mx+Math.cos(a)*21,my+Math.sin(a)*21);c.stroke();
+        }
+        c.fillStyle='#fff6cc';c.beginPath();c.arc(mx,my,5,0,TAU);c.fill();
+      }
+      // Door ring handle
+      const hx=sx+(sx<w/2?pw-28:28), hy=h*.58;
+      c.strokeStyle='#fff6d4';c.lineWidth=5;c.beginPath();c.arc(hx,hy,16,0,TAU);c.stroke();
+    }
+  },512);
+  const westDoorSkin=makeDoorSkin(false), eastDoorSkin=makeDoorSkin(true);
+
+  const makeRoseSkin=(east)=>canvasTex(512,(c,w,h)=>{
+    const cx=w/2, cy=h/2, R=w/2-8;
+    const rg=c.createRadialGradient(cx,cy,10,cx,cy,R);
+    if(east){
+      rg.addColorStop(0,'#fff5cc');rg.addColorStop(.28,'#7ad4f7');rg.addColorStop(.68,'#1b5a96');rg.addColorStop(1,'#0c274a');
+    }else{
+      rg.addColorStop(0,'#fff9dc');rg.addColorStop(.32,'#f7c564');rg.addColorStop(.7,'#2c628a');rg.addColorStop(1,'#142c47');
+    }
+    c.fillStyle=rg;c.fillRect(0,0,w,h);
+    c.strokeStyle='#ffe298';c.lineWidth=6;
+    for(const rr of [R*.28,R*.58,R*.88]){c.beginPath();c.arc(cx,cy,rr,0,TAU);c.stroke();}
+    for(let i=0;i<12;i++){
+      const a=i*TAU/12;
+      c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.stroke();
+      c.beginPath();c.arc(cx+Math.cos(a)*R*.72,cy+Math.sin(a)*R*.72,R*.14,0,TAU);c.stroke();
+    }
+  },512);
+  const westRoseSkin=makeRoseSkin(false), eastRoseSkin=makeRoseSkin(true);
+
+  const westFacade=new THREE.MeshStandardMaterial({map:westBaySkin,roughness:.46,metalness:.06,emissiveMap:westBaySkin,emissive:0x594a34,emissiveIntensity:.52});
+  const eastFacade=new THREE.MeshStandardMaterial({map:eastBaySkin,roughness:.38,metalness:.08,emissiveMap:eastBaySkin,emissive:0x2d4a66,emissiveIntensity:.54});
+  const westQuayMat=new THREE.MeshStandardMaterial({color:0xf8f1e1,map:marbleTex,roughness:.44,metalness:.04,envMapIntensity:.45});
+  const eastQuayMat=new THREE.MeshStandardMaterial({color:0xf4f8fc,map:marbleTex,roughness:.36,metalness:.06,envMapIntensity:.52});
+  const eastDomeMat=new THREE.MeshPhysicalMaterial({map:eastDomeSkin,emissiveMap:eastDomeSkin,emissive:0x1b4c7a,emissiveIntensity:.42,roughness:.22,metalness:.18,clearcoat:.86,clearcoatRoughness:.16,envMapIntensity:.9});
+  const westDoorMat=new THREE.MeshStandardMaterial({map:westDoorSkin,roughness:.30,metalness:.78,emissiveMap:westDoorSkin,emissive:0x5a4014,emissiveIntensity:.35,envMapIntensity:.85});
+  const eastDoorMat=new THREE.MeshStandardMaterial({map:eastDoorSkin,roughness:.26,metalness:.46,emissiveMap:eastDoorSkin,emissive:0x1b4775,emissiveIntensity:.45,envMapIntensity:.85});
+  const westRoseMat=new THREE.MeshStandardMaterial({map:westRoseSkin,emissiveMap:westRoseSkin,emissive:0xffde94,emissiveIntensity:.85,roughness:.22});
+  const eastRoseMat=new THREE.MeshStandardMaterial({map:eastRoseSkin,emissiveMap:eastRoseSkin,emissive:0x7fd4ff,emissiveIntensity:.85,roughness:.22});
+
   for(const [angle,east] of [[-.96,false],[2,true]]){
     const port={angle,east,towers:[],blocks:[]};
     shorePorts.push(port);
@@ -3408,19 +3557,26 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       paving.push(g.translate(x,y-.125,z));
     }
     const rngBay=mulberry32(east?1503:1501);
-    const stone=[],bays=[],roofs=[],trim=[],lace=[],columns=[],arches=[];
-    const seaGlass=new THREE.MeshStandardMaterial({color:0x48727b,roughness:.62,emissive:0x123338});
+    const stone=[],bays=[],roofs=[],trim=[],lace=[],columns=[],arches=[],doors=[],roses=[];
+    const seaGlass=new THREE.MeshStandardMaterial({color:east?0x1f557a:0x365b73,roughness:.38,metalness:.14,emissive:east?0x0d2b45:0x122638});
     const coastFace=canvasTex(256,(g,w,h)=>{
       g.fillStyle='#5b7b7e';g.fillRect(0,223,w,33);
       g.fillStyle='#efd191';g.fillRect(0,218,w,5);
     },512);
     const ctx=coastFace.image.getContext('2d');
-    const block=(list,x,z,y,w,d,h)=>list.push(new THREE.BoxGeometry(w,h,d).translate(x,y,z));
+    const block=(list,x,z,y,w,d,h)=>{
+      const g=new THREE.BoxGeometry(w,h,d);
+      if(list===stone){
+        const uv=g.attributes.uv, s=Math.max(w,d,h)/10;
+        for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*s,uv.getY(i)*Math.max(1,h/10));
+      }
+      list.push(g.translate(x,y,z));
+    };
     function drum(list,x,z,y,r,h,n=10,rt=r){
       const g=new THREE.CylinderGeometry(rt,r,h,n,1,list===bays);
       if(list===bays){
         const uv=g.attributes.uv;
-        for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*n,uv.getY(i)*Math.max(1,Math.round(h/23)));
+        for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*Math.max(1,Math.round(n/4)),uv.getY(i)*Math.max(1,Math.round(h/23)));
       }
       list.push(g.translate(x,y+h/2,z));
     }
@@ -3428,25 +3584,34 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       port.towers.push({x,z,r2:(r*1.07+.46)**2});
       const n=hero?16:8, top=y+h;
       drum(bays,x,z,y,r,h,n);
+      // Keep extra gold mouldings in the near-detail batch (395 m).
       drum(trim,x,z,top-.66,r*1.12,1.26,n);
+      drum(lace,x,z,top+.22,r*1.16,.34,n);
       drum(stone,x,z,y-.16,r*1.07,1.5,n);
+      drum(lace,x,z,y+1.22,r*1.085,.28,n);
+      // Story-seam cornices aligned with baySkin stories (never slicing through windows)
+      const stories=Math.max(1,Math.round(h/23));
+      for(let s=1;s<stories;s++)drum(lace,x,z,y+h*s/stories-.22,r*1.055,.42,n);
       // A low-resolution elevation profile for the reflected skyline.
       ctx.save();ctx.translate(256+x*2,218-top*1.45);ctx.scale(2,1.45);
-      ctx.fillStyle='#ece2d6';ctx.fillRect(-r,0,r*2,h+1);
-      ctx.fillStyle='#637685';
+      ctx.fillStyle=east?'#eef4fa':'#f3eadb';ctx.fillRect(-r,0,r*2,h+1);
+      ctx.fillStyle=east?'#2a6b9c':'#637685';
       for(let f=3;f<h;f+=6)for(let b=-r+1;b<r;b+=3)ctx.fillRect(b,f,1.6,3);
-      ctx.fillStyle=east?'#32748b':'#d7a159';ctx.beginPath();
+      ctx.fillStyle=east?'#2677b3':'#e8ba62';ctx.beginPath();
       ctx.moveTo(-r,0);ctx.lineTo(0,-r*(dome?1.1:2.68));ctx.lineTo(r,0);ctx.fill();ctx.restore();
       const peak=top+(dome?r*1.13:r*2.68);
       if(dome){
-        const cap=new THREE.SphereGeometry(r*1.025,n,5,0,TAU,0,PI/2);
+        const cap=new THREE.SphereGeometry(r*1.025,n,8,0,TAU,0,PI/2);
         roofs.push(cap.scale(1,1.1,1).translate(x,top+.44,z));
+        // Ornamental gold lotus collar at dome apex
+        drum(lace,x,z,peak-.55,r*.22,.35,8,r*.14);
       }else roofs.push(new THREE.ConeGeometry(r*1.06,r*2.68,n).translate(x,top+r*1.34,z));
       drum(trim,x,z,peak-.4,r*.13,r*.85,6,.025);
       for(let i=0;i<n;i++){
         const a=i*TAU/n,dx=Math.sin(a),dz=Math.cos(a);
         const px=x+dx*r,pz=z+dz*r;
         drum(columns,px,pz,y,r*.052,h,4,r*.036);
+        drum(lace,px,pz,top-.55,r*.075,.52,4,r*.055);
         if(i%2===0){
           drum(lace,px,pz,top,r*.116,r*.69,5,.03);
           if(!dome){
@@ -3454,7 +3619,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
             rib.rotateX(-Math.atan(1.06/2.68)).translate(0,top+1.34*r,.53*r).rotateY(a);
             lace.push(rib.translate(x,0,z));
           }else{
-            const rib=new THREE.TorusGeometry(r*1.03,r*.025,3,6,PI/2);
+            const rib=new THREE.TorusGeometry(r*1.03,r*.028,4,8,PI/2);
             lace.push(rib.scale(1,1.1,1).rotateY(a).translate(x,top+.44,z));
           }
         }
@@ -3466,7 +3631,6 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
           drum(lace,mx,mz,top+2,1.24,hero?13:7,6,.02);
         }
       }
-      for(const v of [.19,.72])drum(lace,x,z,y+h*v,r*1.055,.48,n);
     }
     // Two stepped promenades with a channel on axis. The rear terrace
     // reaches the cylindrical backdrop, so there is no detached island.
@@ -3508,7 +3672,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
           const zz=front+4+j*6.5;
           block(columns,side*10,zz,(deck-14)*.5,1.6,1.25,deck+14);
         }
-        // Fluted water arcade: each bay has a recessed blue vault.
+        // Fluted water arcade: each bay has a recessed vault.
         const baysN=side<0&&!east?7:9;
         const step=width/baysN;
         for(let k=0;k<=baysN;k++){
@@ -3534,15 +3698,19 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
           if(row===2&&i<3)continue;
           tower(xx,front+34,deck+1,7.6,height+7+12*rngBay(),east?i%2===0:i%3===0);
         }
-        // An inhabited silhouette between the towers, aligned to their axes.
+        // An inhabited silhouette between the towers, aligned to their axes, with cornice & plinth.
         if(row<2){
-          const w=(count-1)*18;
-          port.blocks.push({x:side*(24+w/2),z:front+23,w:w/2+.46,d:6.46});
+          const w=(count-1)*18, bx=side*(24+w/2), bz=front+23;
+          port.blocks.push({x:bx,z:bz,w:w/2+.46,d:6.46});
           const g=new THREE.BoxGeometry(w,11,12);
-          for(let j=0;j<g.attributes.uv.count;j++)
-            g.attributes.uv.setX(j,g.attributes.uv.getX(j)*Math.round(w/4));
-          bays.push(g.translate(side*(24+w/2),deck+6,front+23));
-          block(trim,side*(24+w/2),front+23,deck+12,w+.5,13,1.1);
+          for(let j=0;j<g.attributes.uv.count;j++){
+            g.attributes.uv.setX(j,g.attributes.uv.getX(j)*Math.max(1,Math.round(w/16)));
+            g.attributes.uv.setY(j,g.attributes.uv.getY(j)*.5);
+          }
+          bays.push(g.translate(bx,deck+6,bz));
+          block(trim,bx,bz,deck+11.9,w+.6,12.8,.85);
+          block(stone,bx,bz,deck+12.45,w+.9,13.2,.45);
+          block(stone,bx,bz,deck+1.15,w+.5,12.5,.75);
         }
       }
       for(let step=0;step<16;step++)block(columns,side*42,690+step*1.53,-12.5+step,23,1.6,2.25);
@@ -3585,23 +3753,33 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       tower(side*55,856,22,9,east?34:50,east);
       tower(side*25,773,13,9.5,47,!east);
     }
-    // An entrance in the axis of the canal and a rose above the doors.
-    const rose=new THREE.CircleGeometry(5.5,24);
-    arches.push(rose.translate(0,48,837));
-    lace.push(new THREE.TorusGeometry(5.46,.39,5,28).translate(0,48,836.7));
+    // Monumental sanctuary portal: luminous rose window + deeply recessed gilded/ceremonial doors.
+    roses.push(new THREE.CircleGeometry(5.3,28).rotateY(PI).translate(0,48,836.5));
+    lace.push(new THREE.TorusGeometry(5.46,.42,6,28).translate(0,48,836.45));
+    lace.push(new THREE.TorusGeometry(3.25,.2,5,24).translate(0,48,836.35));
     for(let j=0;j<8;j++){
       const a=j*PI/4;
-      lace.push(new THREE.TorusGeometry(1.44,.16,4,12).translate(3.08*Math.cos(a),48+3.08*Math.sin(a),836.6));
+      lace.push(new THREE.TorusGeometry(1.38,.15,4,12).translate(3.15*Math.cos(a),48+3.15*Math.sin(a),836.32));
     }
-    lace.push(new THREE.CylinderGeometry(1.3,1.3,.9,10).rotateX(PI/2).translate(0,48,836.1));
-    block(arches,0,836.7,29,10,2.3,15);
-    arches.push(new THREE.CircleGeometry(5,16,0,PI).translate(0,36.5,835.5));
+    // Recessed portal housing & twin monumental doors
+    block(stone,0,836.6,29.5,11.6,2.4,16.5);
+    doors.push(new THREE.PlaneGeometry(9.6,14.5).rotateY(PI).translate(0,29.25,835.36));
+    // Stepped archivolts & sculpted portal jambs
+    for(const [rad,tube,dz] of [[5.55,.65,835.3],[6.25,.38,835.15]]){
+      trim.push(new THREE.TorusGeometry(rad,tube,6,20,PI).translate(0,36.5,dz));
+    }
+    const tympanum=new THREE.CircleGeometry(5.1,20,0,PI);
+    roses.push(tympanum.rotateY(PI).translate(0,36.5,835.38));
     for(const side of [-1,1]){
-      block(trim,side*5.55,836,29,1.1,3,15);
-      block(lace,side*2.45,835.5,28.75,.32,.3,14.5);
+      // Flanking marble & gold portal piers + engaged columns
+      block(stone,side*5.65,835.6,29.2,1.45,1.8,15.6);
+      block(trim,side*5.1,835.15,29.2,.45,1.1,15.2);
+      drum(columns,side*6.15,834.9,22.2,.48,13.8,10);
+      drum(trim,side*6.15,834.9,21.8,.64,.55,10);
+      drum(trim,side*6.15,834.9,35.8,.68,.65,10);
     }
-    block(lace,0,835.45,31,.28,.25,19.2);
-    trim.push(new THREE.TorusGeometry(5.55,.67,5,16,PI).translate(0,36.5,835.4));
+    // Ornate lintel cornice separating doors from tympanum
+    block(trim,0,835.15,36.5,10.8,.95,.62);
     for(const side of [-1,1]){
       const cap=side*42;
       for(const off of [-11.65,11.65]){
@@ -3615,9 +3793,15 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
     pavingMesh.rotation.y=angle;
     const batches=[{body:pavingMesh,detail:false}];
     for(const [tag,parts,mat,detail] of [
-      ['quays',stone,pierStone,false],['vaults',arches,seaGlass,false],['palaces',bays,facade,false],
-      ['roofs',roofs,east?enamel:bronze,false],['crowns',trim,bronze,false],
-      ['ribs',lace,bronze,true],['arcade',columns,pierStone,true]]){
+      ['quays',stone,east?eastQuayMat:westQuayMat,false],
+      ['vaults',arches,seaGlass,false],
+      ['palaces',bays,east?eastFacade:westFacade,false],
+      ['roofs',roofs,east?eastDomeMat:MAT.goldSt,false],
+      ['crowns',trim,MAT.goldSt,false],
+      ['ribs',lace,MAT.gold,true],
+      ['arcade',columns,east?eastQuayMat:westQuayMat,true],
+      ['doors',doors,east?eastDoorMat:westDoorMat,true],
+      ['roses',roses,east?eastRoseMat:westRoseMat,true]]){
       const body=add((east?'east.':'west.')+tag,safeMerge(parts),mat);
       body.rotation.y=angle;
       batches.push({body,detail});

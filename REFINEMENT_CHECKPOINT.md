@@ -60,3 +60,7 @@ Local only. See evidence/eternal-refinement/codex/xvi/review.html and measuremen
 ## 2026-12-13 · Waterfront paving and arrivals
 
 Local waterfront candidate only. Evidence in evidence/eternal-refinement/codex/quays. Keep the parallel façade study separate until reviewed. Regenerate the build witness after integration, then rerun the Metal suite with particular attention to Gate 9 and reverse views.
+
+## 2026-12-13 · Phase 16B · Integrated waterfronts
+
+Use the combined waterfront build for future refinements. Both branches are represented in the merge. See evidence/eternal-refinement/codex/combined16 for local measurements and release checks. Verify the served HTML and reader after publishing.
