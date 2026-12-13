@@ -56,3 +56,7 @@ Local only. Evidence under evidence/eternal-refinement/codex/xv includes review.
 ## 2026-12-13 · Phase XVI · Walking the two shores
 
 Local only. See evidence/eternal-refinement/codex/xvi/review.html and measurements.json. Integrate Leon’s façade work separately. Preserve the landing routes and test both touch controls and the return pose. Keep the Tree on hold.
+
+## 2026-12-13 · Waterfront paving and arrivals
+
+Local waterfront candidate only. Evidence in evidence/eternal-refinement/codex/quays. Keep the parallel façade study separate until reviewed. Regenerate the build witness after integration, then rerun the Metal suite with particular attention to Gate 9 and reverse views.

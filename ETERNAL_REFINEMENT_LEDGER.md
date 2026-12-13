@@ -42,3 +42,7 @@ Replaced the first flat quays with arcades and steps, softened the grid in the a
 ## 2026-12-13 · Phase XVI · Walking the two shores
 
 Lowered both crossings per port, added stone quays with twin gold guides, stair flights and upper court crossings. Fine central trims are skipped during shore walks. Desktop walk samples reached a low of 56.0 FPS and emulated touch 57.1 on M4. Tested direct landings, both banks and bridges, route to the upper courts, water and tower boundaries, city transfer, return, scroll 144 and 300 doorway probes. No physical iPad run.
+
+## 2026-12-13 · Waterfront paving and arrivals
+
+Replaced the first dark risers with pale stone and inset diamonds. M4 walking snapshots had minimum FPS 54.0 on desktop and 57.1 with simulated touch. Highest gate sample 690,823 triangles. Walked both landings to the upper courts, checked crossings, return pose, scroll 144 and doorway probes. Physical iPad pending.

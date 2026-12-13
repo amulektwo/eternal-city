@@ -313,3 +313,7 @@ Reserve the waterfronts near bearings −0.96 and 2.00 radians, roughly r689–9
 ## 2026-12-13 · Phase XVI · Walking the two shores
 
 The Phase XV flyby-only designation is superseded for the two canal districts. In local coordinates rotated by −0.96 or 2 radians, reserve both promenades at |x| 9–15 from z714 to z865, bridge axes z743 and 795, the upper crossing z824–834 and the two stair runs z749–766.6 and 800.5–819.6. Walk surfaces are y4.015, 13.015 and 22.015. The camera follows shoreFloor and advanceShore with shoreSafe checking tower and gallery footprints. Preserve deck clearance, stair entrances and the edge limits. The sea stairs at the front and rear scenery remain outside the walks.
+
+## 2026-12-13 · Waterfront paving and arrivals
+
+No new footprint. The 6 m paths on |x| 9–15, crossings, stair treads and side courts use a merged paving mesh per shore. Preserve the finished walking heights when modifying adjoining facades. Keep the arrival corridor from local (±1.56, 22.715, 667) to (±12, 5.715, 718) clear.
