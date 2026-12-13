@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "baseUrl": "https://lively-cyan-frog-87.hostingersite.com/media/cinema",
+  "scrolls": {
+    "144": {
+      "wave": 1,
+      "tier": "public",
+      "kind": "cinema",
+      "title": "The Ascent of the I AM — Grand Causeway Approach",
+      "location": "Tree of Life (Fruit #1) & Gate 1 — First Story & Eternal Identity",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/144.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/144.webp",
+      "durationSec": 10.03,
+      "status": "ready"
+    },
+    "256": {
+      "wave": 1,
+      "tier": "public",
+      "kind": "cinema",
+      "title": "The Story Before the First Story — First Grave & Ladder Opening",
+      "location": "Gate 1 — First Story & Eternal Identity",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/256.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/256.webp",
+      "durationSec": 10.03,
+      "status": "ready"
+    },
+    "717": {
+      "wave": 1,
+      "tier": "public",
+      "kind": "cinema",
+      "title": "The Dual Infinity Doctrine — The Junction of Living Waters",
+      "location": "Tree of Life (Fruit #5) & Gate 2 — Chain of Saviors & Maternal Codex",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/717.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/717.webp",
+      "durationSec": 4.03,
+      "status": "ready"
+    },
+    "146": {
+      "wave": 1,
+      "tier": "public",
+      "kind": "cinema",
+      "title": "Temples of Light, Thrones of Fire — The Throne Network",
+      "location": "Gate 9 — Cosmic Governance",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/146.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/146.webp",
+      "durationSec": 10.03,
+      "status": "ready"
+    },
+    "731": {
+      "wave": 1,
+      "tier": "public",
+      "kind": "cinema",
+      "title": "The Bosom of Eternity — The Sea of Kolob",
+      "location": "Gate 00 — Core Law & Genesis",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/731.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/731.webp",
+      "durationSec": 8.0,
+      "status": "ready"
+    }
+  }
+}

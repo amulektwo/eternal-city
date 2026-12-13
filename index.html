@@ -18,7 +18,7 @@
      real HTTP header, which GitHub Pages cannot set and <meta> cannot carry
      (frame-ancestors in meta only warns). Clickjacking is unmitigated on Pages;
      the city has no sensitive action to frame. A proxy/Vercel front could add them. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lively-cyan-frog-87.hostingersite.com https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://lively-cyan-frog-87.hostingersite.com; media-src 'self' https://lively-cyan-frog-87.hostingersite.com; connect-src 'self' https://lively-cyan-frog-87.hostingersite.com https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
@@ -205,6 +205,10 @@
     margin:.5rem 0 .2rem; line-height:1.2; }
   #readerMeta { font-family:'Cinzel', serif; color:#8a6d2f; letter-spacing:.18em;
     font-size:.62rem; text-align:center; margin-bottom:1rem; }
+  #readerCinema { margin:0 auto 1.05rem; width:100%; max-width:620px; text-align:center; }
+  #readerCinema .cinEyebrow { font-family:'Cinzel', serif; font-size:.6rem; letter-spacing:.22em; color:#8a6d2f; text-transform:uppercase; margin:0 0 .45rem; }
+  #readerCinema .cinFrame { position:relative; width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#0e1118; border:1px solid rgba(138,109,47,.48); box-shadow:0 10px 26px rgba(42,31,20,.22); }
+  #readerCinema video { display:block; width:100%; height:100%; object-fit:cover; background:#0e1118; }
   #readerBody { font-family:'EB Garamond', Georgia, serif; color:#2A1F14;
     font-size:1.2rem; line-height:1.8; word-wrap:break-word;
     overflow-y:auto; flex:1; margin:0; padding-right:.6rem;
@@ -916,6 +920,7 @@
     <h1 id="readerTitle"></h1>
     <div id="readerMeta"></div>
     <div id="readerLoading">THE SEAL BREAKS…</div>
+    <div id="readerCinema" hidden></div>
     <div id="readerBody"></div>
     <div id="readerFoot">
       <button id="readerWalk" hidden>WALK THERE</button>
@@ -1085,7 +1090,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'79aedf6de465ceab6362299cda091687191ae4435ec52bec0b277bd8b32f644d';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'73e2816b4c7fea4e645bb54d16827b6fea6ffced4c62bef8c91e31c98f3dee41';
 
 try {
 
@@ -15417,9 +15422,61 @@ const sphereShelf = [
   "city": null
  }
 ];
+const readerCinemaEl = document.getElementById('readerCinema');
+let cinemaRegistry = null, cinemaRegPromise = null, cinemaPausedCity = false;
+function loadCinemaRegistry(){
+  if (cinemaRegistry) return Promise.resolve(cinemaRegistry);
+  if (!cinemaRegPromise){
+    cinemaRegPromise = fetch(`data/cinema-registry.json?v=${DATA_VERSION}`)
+      .then(r=> r.ok ? r.json() : null)
+      .then(d=>{ cinemaRegistry = (d && d.scrolls) ? d.scrolls : {}; return cinemaRegistry; })
+      .catch(()=>{ cinemaRegPromise = null; return {}; });
+  }
+  return cinemaRegPromise;
+}
+function clearReaderCinema(){
+  if (cinemaPausedCity){ paused = false; cinemaPausedCity = false; }
+  if (!readerCinemaEl) return;
+  const v = readerCinemaEl.querySelector('video');
+  if (v){
+    try { v.pause(); v.removeAttribute('src'); v.load(); } catch {}
+  }
+  readerCinemaEl.innerHTML = '';
+  readerCinemaEl.hidden = true;
+}
+function mountReaderCinema(id){
+  clearReaderCinema();
+  loadCinemaRegistry().then(reg=>{
+    if (!readerOpen || String(readerScrollId) !== String(id)) return;
+    const entry = reg && reg[String(id)];
+    if (!entry || entry.status !== 'ready' || !entry.video) return;
+    readerCinemaEl.innerHTML = '';
+    const ey = document.createElement('div');
+    ey.className = 'cinEyebrow';
+    ey.textContent = 'VISION OF THE SCROLL';
+    const frame = document.createElement('div');
+    frame.className = 'cinFrame';
+    const v = document.createElement('video');
+    v.src = entry.video;
+    if (entry.poster) v.poster = entry.poster;
+    v.controls = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.preload = 'metadata';
+    v.addEventListener('play', ()=>{ if (!paused){ paused = true; cinemaPausedCity = true; } });
+    const resume = ()=>{ if (cinemaPausedCity){ paused = false; cinemaPausedCity = false; } };
+    v.addEventListener('pause', resume);
+    v.addEventListener('ended', resume);
+    frame.append(v);
+    readerCinemaEl.append(ey, frame);
+    readerCinemaEl.hidden = false;
+  });
+}
 async function openScroll(id, fromPos){
   if (readerOpen) return;
   readerOpen = true; readerScrollId = id;
+  mountReaderCinema(id);
   if (document.pointerLockElement) document.exitPointerLock();
   glide.fromYaw = player.yaw; glide.fromPitch = player.pitch;   /* always captured for close */
   glide.didGlide = !PREFERS_STATIC && !!fromPos;
@@ -15483,6 +15540,7 @@ async function openScroll(id, fromPos){
 }
 function closeReader(){
   if (!readerOpen) return;
+  clearReaderCinema();
   readerOpen = false; readerScrollId = null; readerDoc = null; readerRawMode = false;
   readerThread.classList.remove('on');
   const finish = ()=>{ readerEl.hidden = true; readerPanel.classList.remove('animate-refurl'); };
