@@ -864,6 +864,9 @@
 .ashore #shoreFoot{background:#302219ed;border:1px solid #dfbf7288;letter-spacing:.1em;font-size:12px;padding:6px 16px}
 .ashore #flightCtl button{background:none;border-color:transparent;color:#fff0c9}
 .ashore #flightCtl #shoreOther{background:#efcf85;color:#301d0b}
+.ashore #flightCtl #doorGuide{border:1px solid #f0cc85;color:#fff1c9}
+.ashore #flightCtl #doorGuide:disabled{opacity:.6}
+@media(max-width:460px){.ashore #flightCtl button{font-size:10px;padding:13px 7px;letter-spacing:0}.ashore #flightCtl{gap:1px}}
 @media(max-width:740px){.ashore #flightCtl{bottom:165px}.onRide #flightCtl{flex-wrap:wrap;width:94vw;justify-content:center}}
 #freeSea{width:100%;font:16px Georgia;color:#fff4cf;background:#22757a66;border:0;border-bottom:1px solid #eacd8844;text-align:left;padding:14px 22px;cursor:pointer}
 #tourFoot{color:#dfcea8}
@@ -961,7 +964,7 @@
     <button id="voyageSpeed" aria-label="Playback speed">1×</button><button id="voyageWalk" hidden>Walk freely</button>
     <span id="voyageProgress"></span>
   </div>
-  <span id="shoreFoot" hidden></span><button id="shoreOther" hidden></button><button id="shoreLand" hidden>Land west</button><button id="flyTour">TOUR</button>
+  <span id="shoreFoot" hidden></span><button id="doorGuide" hidden>Enter</button><button id="shoreOther" hidden></button><button id="shoreLand" hidden>Land west</button><button id="flyTour">TOUR</button>
   <button id="flyOrbit">ORBIT</button>
   <button id="flyReturn">RETURN</button>
 </div>
@@ -1082,7 +1085,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'472103e5ab8ece163fae268a468da61404107b8f5ef4e9206a06a747a9370d2e';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'79aedf6de465ceab6362299cda091687191ae4435ec52bec0b277bd8b32f644d';
 
 try {
 
@@ -3558,7 +3561,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       paving.push(g.translate(x,y-.125,z));
     }
     const rngBay=mulberry32(east?1503:1501);
-    const stone=[],bays=[],roofs=[],trim=[],lace=[],columns=[],arches=[],doors=[],roses=[];
+    const stone=[],bays=[],roofs=[],trim=[],lace=[],columns=[],arches=[],roses=[];
     const seaGlass=new THREE.MeshStandardMaterial({color:east?0x1f557a:0x365b73,roughness:.38,metalness:.14,emissive:east?0x0d2b45:0x122638});
     const coastFace=canvasTex(256,(g,w,h)=>{
       g.fillStyle='#5b7b7e';g.fillRect(0,223,w,33);
@@ -3579,7 +3582,27 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
         const uv=g.attributes.uv;
         for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*Math.max(1,Math.round(n/4)),uv.getY(i)*Math.max(1,Math.round(h/23)));
       }
-      list.push(g.translate(x,y+h/2,z));
+      // Cut the two front bays only below the lintel. Leave the upper
+      // tracery, rose and skyline intact. The base rings have no floor caps.
+      if(x===0 && z===855 && y<24){
+        const skin=list===bays?g.toNonIndexed():
+          new THREE.CylinderGeometry(rt,r,h,n,1,true).toNonIndexed();
+        const pos=skin.attributes.position,uv=skin.attributes.uv;
+        const indices=[];
+        for(let i=0;i<pos.count;i+=3){
+          const front=pos.getZ(i)+pos.getZ(i+1)+pos.getZ(i+2)<-2.70*r;
+          if(front && list!==bays)continue;
+          if(front)for(let j=i;j<i+3;j++){
+            if(pos.getY(j)<0){
+              pos.setY(j,36.2-y-h/2);
+              uv.setY(j,(36.2-y)/h*Math.max(1,Math.round(h/23)));
+            }
+          }
+          indices.push(i,i+1,i+2);
+        }
+        skin.setIndex(indices);
+        list.push(skin.translate(x,y+h/2,z));
+      }else list.push(g.translate(x,y+h/2,z));
     }
     function tower(x,z,y,r,h,dome,hero=false){
       port.towers.push({x,z,r2:(r*1.07+.46)**2});
@@ -3611,7 +3634,8 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       for(let i=0;i<n;i++){
         const a=i*TAU/n,dx=Math.sin(a),dz=Math.cos(a);
         const px=x+dx*r,pz=z+dz*r;
-        drum(columns,px,pz,y,r*.052,h,4,r*.036);
+        const lift=hero && i===n/2?36.25-y:0;
+        drum(columns,px,pz,y+lift,r*.052,h-lift,4,r*.036);
         drum(lace,px,pz,top-.55,r*.075,.52,4,r*.055);
         if(i%2===0){
           drum(lace,px,pz,top,r*.116,r*.69,5,.03);
@@ -3744,7 +3768,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
     for(const x of [-6,0,6]){
       pave(x,829,22.015,6,6,x===0?2:1,true);
       pave(x,824.5,22.015,6,3,0);
-      pave(x,834,22.015,6,4,0);
+      pave(x,833.7,22.015,6,3.4,0);
     }
     block(stone,0,856,5,32,66,33);
     for(let i=0;i<12;i++)block(stone,0,812+i,-5+i*.89,27,1.1,14+i*1.78);
@@ -3763,9 +3787,40 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       lace.push(new THREE.TorusGeometry(1.38,.15,4,12).translate(3.15*Math.cos(a),48+3.15*Math.sin(a),836.32));
     }
     // Recessed portal housing & twin monumental doors
-    block(stone,0,836.6,29.5,11.6,2.4,16.5);
-    doors.push(new THREE.PlaneGeometry(9.6,14.5).rotateY(PI).translate(0,29.25,835.36));
-    // Stepped archivolts & sculpted portal jambs
+    block(stone,0,836.6,36.86,11.6,2.4,1.34);
+    for(const side of [-1,1])block(stone,side*5.8,837.35,29.1,1.92,3.9,14.3);
+    // The real leaves share the old painted pair. Box UVs are reversed on
+    // the inside so the handles meet along the seam from either direction.
+    const entrance=new THREE.Group();
+    entrance.name='SHORE.'+(east?'east':'west')+'.entrance';
+    entrance.rotation.y=angle;
+    scene.add(entrance);
+    const pivotZ=835.36, deckY=22.015;
+    const leaves=[];
+    for(const side of [-1,1]){
+      const slab=new THREE.BoxGeometry(4.8,14.1,.24);
+      const {uv,normal,position}=slab.attributes;
+      for(let i=0;i<uv.count;i++){
+        const x=side*2.4+position.getX(i);
+        uv.setX(i,Math.abs(normal.getZ(i))>.5?.5-x/9.6:.5);
+      }
+      const leaf=new THREE.Mesh(slab.translate(-side*2.4,7.105,0),east?eastDoorMat:westDoorMat);
+      leaf.position.set(side*4.8,deckY,pivotZ);
+      entrance.add(leaf);
+      leaves.push({leaf,side});
+    }
+    const room=new THREE.Group();
+    room.name='SHORE.'+(east?'east':'west')+'.passage';
+    entrance.add(room);
+    // Warm/cool light in the reveals. No dynamic lights or shadow passes.
+    const lamp=new THREE.MeshBasicMaterial({color:east?0xb0e8ff:0xffdd91});
+    const lightBars=[];
+    for(const s of [-1,1]){
+      lightBars.push(new THREE.BoxGeometry(.075,13.95,.08).translate(s*4.68,29.12,835.12));
+    }
+    lightBars.push(new THREE.BoxGeometry(9.44,.095,.12).translate(0,36.12,835.12));
+    room.add(new THREE.Mesh(safeMerge(lightBars),lamp));
+    port.entry={entrance,room,leaves,lamp,tint:lamp.color.clone(),amount:0,wanted:false};
     for(const [rad,tube,dz] of [[5.55,.65,835.3],[6.25,.38,835.15]]){
       trim.push(new THREE.TorusGeometry(rad,tube,6,20,PI).translate(0,36.5,dz));
     }
@@ -3801,15 +3856,24 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       ['crowns',trim,MAT.goldSt,false],
       ['ribs',lace,MAT.gold,true],
       ['arcade',columns,east?eastQuayMat:westQuayMat,true],
-      ['doors',doors,east?eastDoorMat:westDoorMat,true],
       ['roses',roses,east?eastRoseMat:westRoseMat,true]]){
       const body=add((east?'east.':'west.')+tag,safeMerge(parts),mat);
       body.rotation.y=angle;
       batches.push({body,detail});
     }
+    port.entry.batches=batches;
+    port.entry.surfaces=[];
     tickers.push(()=>{
       const c=camera.position;
       const range=Math.hypot(c.x-795*Math.sin(angle),c.z-795*Math.cos(angle));
+      entrance.visible=!HALL.inside && range<scene.fog.far+65;
+      if(FLIGHT.mode!=='shore'||shoreWalk.port!==port){
+        if(port.entry.amount>0){
+          for(const {leaf} of leaves)leaf.rotation.y=0;
+          port.entry.amount=0;port.entry.wanted=false;
+        }
+        room.visible=false;showEntry(port,false);
+      }
       for(const {body,detail} of batches)
         body.visible=!HALL.inside && range<(detail?395:scene.fog.far+65);
     });
@@ -14369,7 +14433,7 @@ function syncVoyage(){
   const free=FLIGHT.mode==='water';
   const ashore=FLIGHT.mode==='shore';
   shoreLand.hidden=!(ride&&FLIGHT.tour.key==='shores');
-  shoreOther.hidden=shoreFoot.hidden=!ashore;
+  doorGuide.hidden=shoreOther.hidden=shoreFoot.hidden=!ashore;
   if(ashore)shoreOther.textContent=shoreWalk.port.east?'Visit west':'Visit east';
   flyOrbitBtn.hidden=ashore;
   document.body.classList.toggle('ashore',ashore);
@@ -14436,11 +14500,170 @@ voyageWalk.onclick=freeSea;
 document.getElementById('freeSea').onclick=freeSea;
 // A shore walk owns the camera just like walking on water. Home stays parked
 // in the main physics world, even when switching banks, cities or voyages.
-const shoreWalk={port:null,x:0,z:0,arrival:0};
+const shoreWalk={port:null,x:0,z:0,arrival:0,route:[]};
 const shorePick=document.getElementById('shorePick');
 const shoreLand=document.getElementById('shoreLand');
 const shoreOther=document.getElementById('shoreOther');
 const shoreFoot=document.getElementById('shoreFoot');
+// Read Leon's local-metre layout once, after all scene builders have run.
+// The exterior streets and the halls overlap in plan. Only a walk through
+// the central opening transfers a walker into the interior coordinate set.
+function connectEntry(port){
+  const e=port.entry;
+  if(e.checked)return;
+  e.checked=true;
+  const hall=port.east?EAST_SACRED_INTERIOR:WEST_SACRED_INTERIOR;
+  const layout=hall?.userData.layout;
+  if(!layout?.walkableCollision)throw Error('Missing shore layout');
+  e.hall=hall;
+  e.layout=layout;
+  // Keep positions, normals and UVs shared. Only the index changes when
+  // the doors reveal a hall, avoiding a second family of clipping shaders.
+  for(const {body} of e.batches){
+    const full=body.geometry,pos=full.attributes.position;
+    const indices=[];
+    for(let i=0;i<pos.count;i+=3){
+      const front=Math.min(pos.getZ(i),pos.getZ(i+1),pos.getZ(i+2));
+      const low=Math.min(pos.getY(i),pos.getY(i+1),pos.getY(i+2));
+      if(front>835.4 && low<57 && Math.abs(pos.getX(i))<19)continue;
+      indices.push(i,i+1,i+2);
+    }
+    if(indices.length===pos.count)continue;
+    const cut=new THREE.BufferGeometry();
+    for(const k of Object.keys(full.attributes))cut.setAttribute(k,full.attributes[k]);
+    cut.setIndex(indices);
+    cut.boundingSphere=full.boundingSphere.clone();
+    e.surfaces.push({body,full,cut});
+  }
+  e.maps=[...new Set(hall.children.map(o=>o.material?.map).filter(Boolean))];
+}
+function showEntry(port,active){
+  const e=port.entry;
+  if(!e.hall||e.showing===active)return;
+  e.showing=e.hall.visible=active;
+  for(const {body,full,cut} of e.surfaces)body.geometry=active?cut:full;
+}
+function hallSpace(port,x,z){
+  const data=port.entry.layout,c=data.walkableCollision,a=Math.abs(x);
+  const post=b=>Math.abs(x-b.x)<b.r+.4 && Math.abs(z-b.z)<b.r+.4;
+  if(port.east){
+    if(z<=862){
+      if(a>15.35||c.naveColumns.some(post))return false;
+      if(data.reflectingPools.some(b=>x>b.xMin-.54&&x<b.xMax+.54&&z>b.zMin-.58&&z<b.zMax+.58))return false;
+      if(z>856 && a>5.2)return false;
+    }else if(Math.hypot(x,z-c.rotundaRadius.z)>c.rotundaRadius.r-.6)return false;
+    if(c.rotundaColumns.some(b=>Math.hypot(x-b.x,z-b.z)<2))return false;
+    if(Math.hypot(x,z-c.dais.z)<4.98)return false;
+  }else{
+    if(a>14.35||z>c.walls.zMax-.5||c.columns.some(post)||c.baldachinColumns.some(post))return false;
+    if(z>887.5 && Math.hypot(x,z-888)>9.7)return false;
+    if(a<2.8&&Math.abs(z-c.dais.z)<1.8)return false;
+  }
+  return true;
+}
+function hallLevel(port,x,z){
+  const c=port.entry.layout.walkableCollision, d=c.dais;
+  const r=Math.hypot(x-d.x,z-d.z);
+  for(let i=d.stepHeights.length-1;i>=0;i--)
+    if(r<=d.r-.75*i)return d.stepHeights[i];
+  return port.entry.layout.floorY;
+}
+
+const doorGuide=document.getElementById('doorGuide');
+function updateEntry(p,dt){
+  const e=p.port.entry;
+  connectEntry(p.port);
+  if(e.maps.length)renderer.initTexture(e.maps.pop());
+  const inside=p.inHall;
+  // Hysteresis on both sides. Even a sprint cannot close a leaf on a walker.
+  const near=Math.abs(p.x)<(e.wanted?9:7) && p.z>(e.wanted?825.3:826.5) && p.z<(e.wanted?847:845);
+  e.wanted=near;
+  e.amount=PREFERS_STATIC?Number(near):THREE.MathUtils.clamp(e.amount+dt*(near?1/1.32:-1/1.85),0,1);
+  const eased=e.amount*e.amount*(3-2*e.amount);
+  for(const {leaf,side} of e.leaves)leaf.rotation.y=side*1.55*eased;
+  showEntry(p.port,e.amount>0||inside);
+  e.room.visible=near||e.amount>0||inside;
+  e.lamp.color.copy(e.tint).multiplyScalar(.84+.58*eased);
+}
+function passageSafe(x,z,e,planning){
+  const a=Math.abs(x);
+  if(z>=841.9)return planning && a<4 && z<850;
+  if(a>4.06)return false;
+  if(planning || z<834.78 || z>840.72)return true;
+  // Reserve the full sweep while the doors move in either direction.
+  // Keep the walker outside the entire swept area until the leaf clears.
+  return e.amount>=1;
+}
+// Build a short route on demand from the real collision function. The grid
+// only supplies waypoints. Each movement still goes through advanceShore.
+function entryRoute(p,exit){
+  const goal=exit?[0,824.8]:[0,829],port=p.port;
+  const clear=(x,z)=>shoreSafe(port,x,z,true,exit);
+  function line(x,z,u,v){
+    const n=Math.max(1,Math.ceil(Math.hypot(u-x,v-z)/.2));
+    for(let j=1;j<=n;j++)if(!clear(x+(u-x)*j/n,z+(v-z)*j/n))return false;
+    return true;
+  }
+  const route=[];
+  let [x,z]=goal;
+  if(line(p.x,p.z,x,z))return [goal];
+  const W=229,H=191,id=(x,z)=>(z-713)*W+x+114;
+  const prev=new Int32Array(W*H).fill(-1),q=new Int32Array(W*H);
+  let head=0,tail=1;
+  q[0]=id(x,z);prev[q[0]]=q[0];
+  while(head<tail){
+    const at=q[head++],u=at%W-114,v=713+Math.floor(at/W);
+    if(Math.hypot(p.x-u,p.z-v)<2 && line(p.x,p.z,u,v)){
+      let i=at;
+      while(true){
+        route.push([i%W-114,713+Math.floor(i/W)]);
+        if(i===prev[i])break;
+        i=prev[i];
+      }
+      const smooth=[];
+      let ax=p.x,az=p.z;
+      for(let j=0;j<route.length;){
+        let k=j;
+        while(k+1<route.length&&line(ax,az,...route[k+1]))k++;
+        [ax,az]=route[k];smooth.push(route[k]);j=k+1;
+      }
+      return smooth;
+    }
+    for(const b of [at-1,at+1,at-W,at+W]){
+      if(prev[b]!==-1)continue;
+      const bx=b%W-114,bz=713+Math.floor(b/W);
+      if(!clear(bx,bz)||!clear((u+bx)/2,(v+bz)/2))continue;
+      prev[b]=at;q[tail++]=b;
+    }
+  }
+  return [];
+}
+doorGuide.onclick=()=>{
+  const p=shoreWalk;
+  if(FLIGHT.mode!=='shore'||p.arrival>0)return;
+  if(p.route.length){p.route=[];return;}
+  p.route=entryRoute(p,p.inHall);
+  if(!p.inHall && p.route.length){
+    if(p.z>829 && Math.abs(p.x)<4)p.route=[];
+    p.route.push([0,844]);
+  }
+  p.stall=0;
+  if(!p.route.length)showToast('Step toward the open path and try again.');
+};
+function followEntry(p,dt){
+  const [x,z]=p.route[0],dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
+  if(d<.12){p.route.shift();return;}
+  const a=Math.atan2(-dx,-dz)+p.port.angle-player.yaw;
+  const turn=Math.atan2(Math.sin(a),Math.cos(a));
+  player.yaw+=turn*Math.min(1,dt*6);
+  player.pitch+=(.06-player.pitch)*Math.min(1,dt*5);
+  if(Math.abs(turn)>1.1)return;
+  const step=Math.min(d,dt*(p.z>829 && p.z<842?4.6:7.5)),ox=p.x,oz=p.z;
+  advanceShore(p,step*dx/d,step*dz/d);
+  p.stall=Math.hypot(p.x-ox,p.z-oz)<.001?p.stall+dt:0;
+  if(p.stall>1.6){p.route=[];showToast('Walk closer to the center of the path.');}
+}
+
 function shoreFloor(x,z){
   const a=Math.abs(x);
   if(a<=14.75)for(const stair of shoreStairs){
@@ -14449,7 +14672,8 @@ function shoreFloor(x,z){
   }
   return z>=819.6?22.015:z>=766.6?13.015:4.015;
 }
-function shoreSafe(port,x,z){
+function shoreSafe(port,x,z,planning=false,inHall=false){
+  if(inHall && port.entry.layout && z>=841.9)return hallSpace(port,x,z);
   const a=Math.abs(x);
   if(z<714.35||z>865.5||a>(!port.east&&x<0?87.55:111.55))return false;
   if(a<9.65 && !(Math.abs(z-743)<=3.35||Math.abs(z-795)<=3.35||z>=823.75))return false;
@@ -14457,7 +14681,8 @@ function shoreSafe(port,x,z){
     if(z>stair.from-.35 && z<stair.to+.35 && a>14.25 && a<15.35)return false;
     if(Math.abs(z-stair.to)<.54 && a>=14.25)return false;
   }
-  if(a<6.7&&z>=834)return false;
+  if(z>=834 && a<10 && z<855.5)return passageSafe(x,z,port.entry,planning);
+  if(z>833.7 && a>=4.06 && a<=7.3)return false;
   for(const b of port.blocks){
     if(Math.abs(x-b.x)<b.w && Math.abs(z-b.z)<b.d)return false;
   }
@@ -14469,29 +14694,38 @@ function shoreSafe(port,x,z){
 function advanceShore(p,dx,dz){
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.16));
   for(let i=0;i<n;i++){
-    if(shoreSafe(p.port,p.x+dx/n,p.z))p.x+=dx/n;
-    if(shoreSafe(p.port,p.x,p.z+dz/n))p.z+=dz/n;
+    if(shoreSafe(p.port,p.x+dx/n,p.z,false,p.inHall))p.x+=dx/n;
+    if(shoreSafe(p.port,p.x,p.z+dz/n,false,p.inHall))p.z+=dz/n;
+    if(Math.abs(p.x)<4.1 && p.z>833 && p.z<841.9)p.inHall=p.z>=835.36;
   }
 }
 function walkShore(dt){
   const p=shoreWalk,port=p.port;
+  updateEntry(p,dt);
   if(p.arrival>0)p.arrival=Math.max(0,p.arrival-dt/3.5);
   else if(!readerOpen && !seekOpen){
     const mx=touchMove.x+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft));
     const mz=touchMove.y+Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp));
     const d=dt*(keys.ShiftLeft||keys.ShiftRight?11:5.6)/Math.max(1,Math.hypot(mx,mz));
     const a=player.yaw-port.angle;
-    advanceShore(p,d*(mx*Math.cos(a)+mz*Math.sin(a)),d*(mz*Math.cos(a)-mx*Math.sin(a)));
+    if(Math.hypot(mx,mz)>.06)p.route=[];
+    if(p.route.length)followEntry(p,dt);
+    else advanceShore(p,d*(mx*Math.cos(a)+mz*Math.sin(a)),d*(mz*Math.cos(a)-mx*Math.sin(a)));
   }
   const f=p.arrival*p.arrival*(3-2*p.arrival);
   // Drift from the canal axis to the chosen bank before crossing the parapet.
   const glide=THREE.MathUtils.smoothstep(f,0,.86);
   const lateral=p.x*(1-.87*glide);
-  camera.position.set(lateral,shoreFloor(p.x,p.z)+1.7+f*17,p.z-f*51).applyAxisAngle(shoreUp,port.angle);
+  const level=p.inHall&&port.entry.layout?hallLevel(port,p.x,p.z):shoreFloor(p.x,p.z);
+  camera.position.set(lateral,level+1.7+f*17,p.z-f*51).applyAxisAngle(shoreUp,port.angle);
   const turn=(port.east?-1:1)*.18*Math.sin(PI*f);
   camera.rotation.set(player.pitch-.27*f-.21*Math.sin(PI*f),player.yaw+turn,0,'YXZ');
   const crossing=Math.abs(p.x)<9.65;
-  const place=p.arrival>0?'Landing':p.z>=819.6?'Upper court':
+  const indoors=p.inHall;
+  const button=p.route.length?'Stop':indoors?'Exit':'Enter';
+  if(doorGuide.textContent!==button)doorGuide.textContent=button;
+  doorGuide.disabled=p.arrival>0;
+  const place=p.arrival>0?'Landing':indoors?(p.z<841?'Threshold':port.east?'Sapphire hall':'Golden hall'):p.z>=819.6?'Upper court':
     crossing?(p.z>766.6?'Upper bridge':'Lower bridge'):
     Math.abs(p.x)<14.75&&shoreStairs.some(s=>p.z>s.from&&p.z<s.to)?'Stairway':
     p.z>=766.6?'Middle terrace':'Waterfront';
@@ -14506,7 +14740,7 @@ function landShore(east){
   }
   closeTourScroll();closeGatePanel();
   WAYWALK.active=false;FLIGHT.mode='shore';FLIGHT.next=null;FLIGHT.tour=null;
-  Object.assign(shoreWalk,{port,x:east?-12:12,z:718,arrival:PREFERS_STATIC?0:1});
+  Object.assign(shoreWalk,{port,inHall:false,route:[],x:east?-12:12,z:718,arrival:PREFERS_STATIC?0:1});
   player.yaw=port.angle+PI;player.pitch=.035;
   document.body.classList.toggle('eastQuay',east);
   setTourCap(null);setFlightChips();walkShore(0);
@@ -17265,6 +17499,12 @@ function watchdog(t, dt){
 // From the far shores keep the central silhouette but omit fine applied trim.
 const distantTrim=scene.children.filter(o=>/^(CITY[.]arch|LACE[.]|GATES[.]monument|TREE[.]plazaCraft|SKYLINE[.]crownCraft)/.test(o.name));
 const shoreHidden=[];
+// Through the doorway the nearby canal and sky remain visible. Omit fine
+// meshes of the distant main island while inside either entrance.
+const islandDetail=scene.children.filter(o=>(o.isMesh||o.isGroup||o.isPoints) &&
+  !o.name.startsWith('KOLOB.')&&!o.name.startsWith('SHORE.')&&!o.name.endsWith('_SACRED_INTERIOR')&&
+  o.material?.uniforms!==skyUni&&!o.material?.isShaderMaterial);
+
 const _sd = new THREE.Vector3();
 let frameI = 0;
 function animate(){
@@ -17395,7 +17635,8 @@ function animate(){
   RIVER.mirAmp.value += (((MIRROR.on && MIRROR.near) ? 1 : 0) - RIVER.mirAmp.value) * Math.min(1, dt*3);
 
   if(FLIGHT.mode==='shore'){
-    for(const o of distantTrim)if(o.visible){shoreHidden.push(o);o.visible=false;}
+    const inside=shoreWalk.inHall;
+    for(const o of inside?islandDetail:distantTrim)if(o.visible){shoreHidden.push(o);o.visible=false;}
   }
   const eye=camera.position;
   if (_inSanct && eye.x>42.5 && eye.x<85.9 && eye.z>-20.9 && eye.z<8.9 && eye.y>.4)
@@ -17422,7 +17663,7 @@ renderer.setAnimationLoop(animate);
 ================================================================ */
 window.__CITY = {
   THREE, scene, camera, player, keys, fruits,
-  shoreWalk, shoreSafe, shoreFloor, advanceShore, shorePorts,
+  shoreWalk, shoreSafe, shoreFloor, advanceShore, shorePorts, entryRoute,
   sacredInteriors: { west: WEST_SACRED_INTERIOR, east: EAST_SACRED_INTERIOR },
   flight: FLIGHT, enterAerial, startFlightReturn, flyToGate,   /* THE SEER'S WINGS — test handles */
   get flightMode(){ return FLIGHT.mode + (FLIGHT.next ? '→'+FLIGHT.next : ''); },
