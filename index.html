@@ -396,26 +396,26 @@
     background:radial-gradient(circle, transparent 62%, rgba(10,7,2,.14) 100%);
     opacity:0; transition:opacity .35s; display:none; }
   #petal.show { opacity:1; }
-  #resume { position:fixed; left:50%; bottom:9vh; transform:translateX(-50%);
+  div#resume { position:fixed; left:50%; bottom:9vh; transform:translateX(-50%);
     z-index:14; padding:1.05rem 1.65rem; text-align:center;
     background:rgba(252,248,238,.86); -webkit-backdrop-filter:blur(20px) saturate(145%);
     backdrop-filter:blur(20px) saturate(145%);
     border:1px solid rgba(196,158,82,.55); border-radius:16px;
     box-shadow:0 14px 38px rgba(42,31,20,.16), inset 0 1px 0 rgba(255,255,255,.92);
     opacity:0; transition:opacity .45s; pointer-events:none; }
-  #resume.show { opacity:1; pointer-events:auto; }
-  #resume.show ~ #invite { opacity:0 !important; pointer-events:none !important; }
-  #resume .rsTitle { font-family:'Cinzel',serif; color:#8c6824; font-size:.70rem; font-weight:700;
+  div#resume.show { opacity:1; pointer-events:auto; }
+  div#resume.show ~ #invite { opacity:0 !important; pointer-events:none !important; }
+  div#resume .rsTitle { font-family:'Cinzel',serif; color:#8c6824; font-size:.70rem; font-weight:700;
     letter-spacing:.24em; }
-  #resume .rsSub { font-family:'EB Garamond',serif; color:#2f220f; font-size:.96rem;
+  div#resume .rsSub { font-family:'EB Garamond',serif; color:#2f220f; font-size:.96rem;
     margin:.28rem 0 .75rem; }
-  #resume button { font-family:'Cinzel',serif; font-size:.62rem; font-weight:600; letter-spacing:.18em;
+  div#resume button { font-family:'Cinzel',serif; font-size:.62rem; font-weight:600; letter-spacing:.18em;
     padding:.52rem 1.35rem; margin:0 .3rem; cursor:pointer;
     background:transparent; color:#4b3719; border:1px solid rgba(184,145,62,.55);
     border-radius:999px; transition:all .22s ease; }
-  #resume #resumeGo { background:linear-gradient(135deg,#f3d689,#cfa042); color:#201505;
+  div#resume #resumeGo { background:linear-gradient(135deg,#f3d689,#cfa042); color:#201505;
     border-color:rgba(176,132,42,.65); box-shadow:0 4px 14px rgba(196,150,52,.32), inset 0 1px 0 rgba(255,252,240,.75); }
-  #resume button:hover { transform:translateY(-1px); border-color:#a8802b; }
+  div#resume button:hover { transform:translateY(-1px); border-color:#a8802b; }
   /* LOOP 27 — C-3 THE SEEKER'S PATH: the marks are buttons (tap to walk the road).
      #petal stays pointer-events:none so the ring never eats a canvas click; only
      the marks take pointer events, and they join UI_CHROME (L43) for touch. */
@@ -971,14 +971,14 @@
   background:rgba(253,249,240,.96) !important; color:#7c5a18 !important;
   font-size:.76rem !important; font-weight:700 !important; letter-spacing:.26em !important;
   border-bottom:1px solid rgba(188,148,66,.32) !important; }
-#tourClose { color:#3a280d !important; background:rgba(188,148,66,.16) !important; border-radius:50%; }
-#tourBox #shorePick { background:rgba(242,232,206,.55) !important; border-bottom:1px solid rgba(188,148,66,.30) !important; }
+#tourClose { position:absolute !important; top:12px !important; right:14px !important; float:none !important; z-index:4 !important; color:#3a280d !important; background:rgba(188,148,66,.18) !important; border-radius:50%; }
+#tourBox #shorePick { background:rgba(242,232,206,.55) !important; border-bottom:1px solid rgba(188,148,66,.30) !important; width:100% !important; clear:both !important; }
 #tourBox #shorePick button { color:#261a08 !important; border-color:rgba(188,148,66,.30) !important; font-weight:700; }
 #tourBox #shorePick button:hover { background:rgba(218,180,96,.28) !important; }
 #tourBox #shorePick small, #tourBox #shorePick span { color:#6a4e1c !important; }
-#tourBox #seaWalkBtn, #tourBox [id*="sea"] {
-  background:linear-gradient(135deg,rgba(243,214,137,.42),rgba(212,166,72,.28)) !important;
-  color:#1f1506 !important; border-bottom:1px solid rgba(188,148,66,.32) !important; font-weight:700; }
+#tourBox #freeSea, #tourBox #seaWalkBtn, #tourBox [id*="sea" i] {
+  background:linear-gradient(135deg,rgba(243,214,137,.48),rgba(196,224,228,.55)) !important;
+  color:#1c1305 !important; border-bottom:1px solid rgba(188,148,66,.34) !important; font-weight:700 !important; }
 .tourRow { border-bottom:1px solid rgba(188,148,66,.18) !important; }
 .tourRow:hover, .gateRow:hover, .seekHit:hover { background:rgba(218,180,96,.20) !important; }
 .tourRow .tn { color:#1f1506 !important; font-weight:700 !important; font-size:.94rem !important; }
@@ -987,7 +987,7 @@
 .gateRow { border-bottom:1px solid rgba(188,148,66,.15); padding:.72rem 1.4rem !important; }
 .gateRow .gn { color:#8c661c !important; font-weight:700 !important; font-size:.76rem !important; }
 .gateRow .gt { color:#1f1506 !important; font-weight:600 !important; font-size:1.0rem !important; }
-#tourFoot, #gateFoot { color:#6e5322 !important; border-top:1px solid rgba(188,148,66,.28) !important; font-weight:600; }
+#tourFoot, #gateFoot, #seekFoot { color:#5a4318 !important; border-top:1px solid rgba(188,148,66,.28) !important; font-weight:600; }
 #seekInput { color:#1f1506 !important; border-bottom:1px solid rgba(188,148,66,.40) !important; font-weight:500; }
 #seekInput::placeholder { color:#80683c !important; }
 .seekGate { color:#8c661c !important; font-weight:700 !important; }
@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a1cc41e1fdb3e486d437692570d9adfc379ce8c5201b9f0d898969bec9c3d8e4';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'37ee676449688e21e435f88c0250864af1f846a4ff653a42088fc7bd27f5da45';
 
 try {
 
@@ -11151,25 +11151,26 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const r = Math.hypot(x,z), a = angOf(x,z);
     return (r>=117 && r<=138.5 && angDiff(a,TERR_A)<=TERR_HALF) ? .25 : -Infinity;
   });
-  /* gold filigree railing — split cleanly at the bridge mouth (TERR_A ± gap) so the walkway is unobstructed */
-  const terrGap = .044;
-  const railArc = (a0, a1, rad, y)=>{
+  /* gold filigree railing — split cleanly around Gate 7 (210° ASHER) & Gate 8 (240° ISSACHAR) bridge mouths */
+  const g7 = 7*PI/6, g8 = 8*PI/6, brGap = .036;
+  const terrSpans = [[th0, g7 - brGap], [g7 + brGap, g8 - brGap], [g8 + brGap, th1]];
+  const railArc = (a0, a1, rad, y, segs)=>{
     const pts = [];
-    for (let i=0;i<=16;i++){
-      const a = a0 + (a1-a0)*i/16;
+    for (let i=0;i<=segs;i++){
+      const a = a0 + (a1-a0)*i/segs;
       pts.push(new THREE.Vector3(Math.sin(a)*rad, y, Math.cos(a)*rad));
     }
     return new THREE.CatmullRomCurve3(pts);
   };
-  for (const [a0, a1] of [[th0, TERR_A - terrGap], [TERR_A + terrGap, th1]]){
-    P.gold.push(new THREE.TubeGeometry(railArc(a0, a1, TERR_RAIL, 1.45), 24, .09, 6));
-    P.gold.push(new THREE.TubeGeometry(railArc(a0, a1, TERR_RAIL, .85), 24, .07, 6));
-  }
   const posts = [], railSegs = [];
-  for (const [a0, a1] of [[th0, TERR_A - terrGap], [TERR_A + terrGap, th1]]){
+  for (const [a0, a1] of terrSpans){
+    const arcN = Math.max(4, Math.round((a1 - a0) / .028));
+    P.gold.push(new THREE.TubeGeometry(railArc(a0, a1, TERR_RAIL, 1.45, arcN), arcN*2, .09, 6));
+    P.gold.push(new THREE.TubeGeometry(railArc(a0, a1, TERR_RAIL, .85, arcN), arcN*2, .07, 6));
     const startIdx = posts.length;
-    for (let i=0;i<=8;i++){
-      const a = a0 + (a1-a0)*i/8;
+    const postN = Math.max(1, Math.round((a1 - a0) / .034));
+    for (let i=0;i<=postN;i++){
+      const a = a0 + (a1-a0)*i/postN;
       posts.push([Math.sin(a)*TERR_RAIL, Math.cos(a)*TERR_RAIL]);
     }
     for (let i=startIdx; i<posts.length-1; i++) railSegs.push([posts[i], posts[i+1]]);
@@ -11196,15 +11197,17 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     trM.userData.extOnly = true; tpM.userData.extOnly = true;
     scene.add(trM, tpM);
   }
-  const nR = 30, ringI = new THREE.InstancedMesh(new THREE.TorusGeometry(.16,.035,5,10), MAT.gold, nR);
-  for (let i=0;i<nR;i++){
-    const half = nR/2, side = i < half ? 0 : 1, k = side ? i - half : i;
-    const a0 = side ? TERR_A + terrGap : th0, a1 = side ? th1 : TERR_A - terrGap;
-    const a = a0 + (a1 - a0)*(k + .5)/half;
+  const ringAngles = [];
+  for (const [a0, a1] of terrSpans){
+    const cnt = Math.max(1, Math.round((a1 - a0) / .022));
+    for (let i=0;i<cnt;i++) ringAngles.push(a0 + (a1 - a0)*(i + .5)/cnt);
+  }
+  const ringI = new THREE.InstancedMesh(new THREE.TorusGeometry(.16,.035,5,10), MAT.gold, ringAngles.length);
+  ringAngles.forEach((a, i)=>{
     dd.position.set(Math.sin(a)*TERR_RAIL, 1.15, Math.cos(a)*TERR_RAIL);
     dd.rotation.set(0, a, 0); dd.updateMatrix();
     ringI.setMatrixAt(i, dd.matrix);
-  }
+  });
   dd.rotation.set(0,0,0);
   ringI.frustumCulled = false;
   scene.add(ringI);
@@ -14898,8 +14901,16 @@ function walkShore(dt){
   const label=(port.east?'East · ':'West · ')+place;
   if(shoreFoot.textContent!==label)shoreFoot.textContent=label;
 }
+function clearApproachBanner(){
+  if (APPROACH.active){
+    APPROACH.active = false; APPROACH.crossed = true; APPROACH.done = true;
+    if (APPROACH.el) APPROACH.el.classList.remove('show');
+    if (APPROACH.veilMesh) APPROACH.veilMesh.visible = false;
+  }
+}
 function landShore(east){
   if(!started||readerOpen||seekOpen||glide.active||paused)return;
+  clearApproachBanner();
   const port=shorePorts[+east];
   if(FLIGHT.mode==='none'){
     FLIGHT.savedYaw=player.yaw;FLIGHT.savedPitch=player.pitch;
@@ -14950,6 +14961,7 @@ function flightBlendTo(next, pos, look, dur){
 }
 function enterAerial(){
   if (!started || readerOpen || seekOpen || glide.active) return;
+  clearApproachBanner();
   if (FLIGHT.mode !== 'none'){ startFlightReturn(); return; }   /* the wing is a toggle */
   FLIGHT.savedYaw = player.yaw; FLIGHT.savedPitch = player.pitch;
   WAYWALK.active = false;
@@ -15143,6 +15155,7 @@ function startGrandTour(key){
   const T = GRAND_TOURS.find(t=> t.key === key);
   closeTourScroll();
   if (!T || !started || readerOpen || seekOpen || glide.active) return;
+  clearApproachBanner();
   if (FLIGHT.mode === 'none'){          /* rising from the feet — same covenant as the wing */
     FLIGHT.savedYaw = player.yaw; FLIGHT.savedPitch = player.pitch;
     WAYWALK.active = false;
@@ -16910,7 +16923,7 @@ if (IS_TOUCH){
     for (const t of e.changedTouches){
       if (t.identifier === moveTouchId){
         claimed = true;
-        moveMoved += Math.abs(t.clientX-stickCX) + Math.abs(t.clientY-stickCY);
+        moveMoved = Math.max(moveMoved, Math.hypot(t.clientX-stickCX, t.clientY-stickCY));
         let dx = (t.clientX-stickCX)/48, dy = (t.clientY-stickCY)/48;
         const m = Math.hypot(dx,dy);
         if (m>1){ dx/=m; dy/=m; }
@@ -16932,6 +16945,7 @@ if (IS_TOUCH){
       if (t.identifier === moveTouchId){
         moveTouchId=null; touchMove.x=touchMove.y=0;
         knob.style.transform='translate(0,0)';
+        stick.style.left='26px'; stick.style.bottom='30px'; stick.style.top='auto';
         /* a short, still first-finger touch on the LEFT side is a TAP too —
            without this, fruits in the left 45% of the screen are unreachable.
            450ms/22px: a real thumb wobbles (THE SEEKER'S HAND) */
@@ -17960,9 +17974,11 @@ function animate(){
 addEventListener('resize', ()=>{
   camera.aspect = innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(innerWidth, innerHeight);
   applyPostSizes();
+  if (IS_TOUCH && stick){ stick.style.left='26px'; stick.style.bottom='30px'; stick.style.top='auto'; }
   if (MIRROR.rt) MIRROR.rt.setSize(Math.max(64, innerWidth*.5|0), Math.max(64, innerHeight*.5|0));
 });
 
