@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'483efb7b6f013dd8bd13e9ea40fa4273191acccc5d0f9f5ffb2598c787768ff5';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2320ffeef7ebf936cc95bd349a2c18df21d807152b8c5e5e6ec29aaf1b77ae2e';
 
 try {
 
@@ -14585,8 +14585,8 @@ const voyages=(()=>{
       shot(33,'Steps of light','Follow the rings across the living sea',
         arc(6.79,7.27,200,-10.32),arc(6.86,7.34,200,-15.4)),
       shot(22,'Below the surface','Look down through the ripples',
-        [p(8,217,-10.32),p(8,209,-10.32),p(8,202,-10.32),p(8,194,-10.32)],
-        [p(8,209,-12.5),p(8,205,-14.4),p(8,198,-14),p(8,176,-6)])),
+        [p(7.62,217,-10.32),p(7.62,209,-10.32),p(7.62,202,-10.32),p(7.62,194,-10.32)],
+        [p(7.62,209,-12.5),p(7.62,205,-14.4),p(7.62,198,-14),p(7.62,176,-6)])),
     film('hidden','The Hidden Glories','The arcade, the jeweled wall and two sacred interiors',
       shot(14,'The goldsmith’s work','The underside of the western crossing',
         [p(7,140,-6,21),p(7,154,-4,22),p(7,170,-2,24),p(7,184,3,25)],
@@ -14710,6 +14710,7 @@ const seaEye=new THREE.Vector3();
 function freeSea(){
   if(!started||paused||readerOpen||seekOpen||glide.active)return;
   closeTourScroll();
+  clearApproachBanner();
   if(FLIGHT.mode==='none'){
     FLIGHT.savedYaw=player.yaw;FLIGHT.savedPitch=player.pitch;
   }
@@ -14718,8 +14719,8 @@ function freeSea(){
     seaEye.copy(camera.position);camera.getWorldDirection(_fdir);
     player.yaw=Math.atan2(-_fdir.x,-_fdir.z);player.pitch=Math.asin(_fdir.y);
   }else{
-    seaEye.fromArray(routePoint(7,205,-10.32));
-    player.yaw=7*PI/6;player.pitch=-.48;
+    seaEye.fromArray(routePoint(7.45,205,-10.32));
+    player.yaw=7.45*PI/6;player.pitch=-.48;
   }
   WAYWALK.active=false;FLIGHT.tour=null;FLIGHT.next=null;FLIGHT.mode='water';
   dotEl.style.display='none';aerialBtnEl.classList.add('on');
