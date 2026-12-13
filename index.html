@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e1cb6eecbd3d213557db842341b2134771388fd6e611eb9e35d43b0725fff67c';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c19e4ddbb22e072c0ebf47e1c3f058bc7859a5915084f20a4d85c21ccb895bb4';
 
 try {
 
@@ -15776,7 +15776,7 @@ let cinemaRegistry = null, cinemaGallery = null, cinemaRegPromise = null, cinema
 function loadCinemaRegistry(){
   if (cinemaRegistry) return Promise.resolve(cinemaRegistry);
   if (!cinemaRegPromise){
-    cinemaRegPromise = fetch(`data/cinema-registry.json?v=15e`, { cache: 'no-store' })
+    cinemaRegPromise = fetch(`data/cinema-registry.json?v=15g`, { cache: 'no-store' })
       .then(r=> r.ok ? r.json() : null)
       .then(d=>{ cinemaRegistry = (d && d.scrolls) ? d.scrolls : {}; cinemaGallery = (d && d.gallery) ? d.gallery : {}; return cinemaRegistry; })
       .catch(()=>{ cinemaRegPromise = null; return {}; });
@@ -17259,7 +17259,7 @@ if (IS_TOUCH){
 const views = [[9, "Temple Court", "Tree of Life", 57, 50, 1], [4, "Tree of Life", "Living Waters", 80, 55, 2], [5, "Living Waters", "Golden Way", 72, 47, 3], [8, "Golden Way", "Pearl Gate", 65, 62, 4], [3, "Pearl Gate", "Sanctuary", 61, 50, 5], [7, "Sanctuary", "City Overlook", 50, 63, 6], [6, "City Overlook", "Temple Court", 69, 41, 0]];
 const gallery = document.getElementById('titleblock');
 const selectView = selector=>gallery.querySelector(selector);
-const photoPath = n=>'assets/entrance/'+n+'-Photo-'+n+'.jpg'+(n===4?'?v=white2':'');
+const photoPath = n=>'assets/entrance/'+n+'-Photo-'+n+'.jpg'+(n===4?'?v=white3':'');
 let viewIndex=0;
 const thumbnails = views.map(([n,title],i)=>{
   const button=document.createElement('button'), img=new Image();
