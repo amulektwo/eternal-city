@@ -1067,7 +1067,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'4eace6151bb3dc5c5af342daf4323554940d995883efa089b7841b22e9170af6';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'9cf56e708624fd24e8d262d478d2953931c68cf197fbdafe29ee40ec57785fb7';
 
 try {
 
@@ -6977,7 +6977,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   // The twelve lower limbs end at the existing scroll suspension points.
   // All other growth is derived from a separate, deterministic stream.
   const heroTree=new THREE.Group();scene.add(heroTree);
-  const trunkParts=[],goldParts=[],tips=[],drops=[],lower=[];
+  const trunkParts=[],goldParts=[],tips=[],drops=[],lower=[],lowerGeo=[];
   const garden=mulberry32(821743), V=THREE.Vector3;
   const radial=(a,r,y)=>new V(Math.sin(a)*r,y,Math.cos(a)*r);
   function limb(parts,path,widths,steps,sides,flute=.06){
@@ -7041,6 +7041,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const fork=c.getPoint(.18);
     limb(trunkParts,[fork,radial(a-1.5,3.8,.84),radial(a-1.32,5.4,.19),radial(a-1.24,6.6,-.12)],[.46,.34,.18,.025],9,6);
     lower.push(limb(trunkParts,[root[9],radial(a-.03,13.4,26+s),radial(a-.07,17.8,27.3+s),radial(a-.10,20+garden()*2,26.8+s)],[.395,.29,.135,.018],11,6));
+    lowerGeo.push(trunkParts[trunkParts.length-1].attributes.position);
   }
   // Fan each tier into smaller tapered forks. Save real branch tips for
   // the leaf sprays and short pendant stems so fruit never hangs in air.
@@ -7052,6 +7053,32 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const path=low?[base,radial(a-.03,13.4,h),radial(a-.07,17.8,h+1.3),radial(a-.1,reach,h+.8)]:
       [base,radial(a+.12,reach*.27,h-8),radial(a+.09,reach*.57,h-3),radial(a,reach*.81,h-.5),radial(a-.07,reach,h)];
     const stem=low?lower[j]:limb(trunkParts,path,[.95,.65,.4,.2,.018],17,7);
+    // Cycle 12: carry Leon's living-gold sap veins along the underside/flank
+    // of all 32 primary boughs, fitted to each bough's actual fluted bark.
+    {
+      const bBark=low?lowerGeo[j]:trunkParts[trunkParts.length-1].attributes.position;
+      const steps=low?11:17, sides=low?6:7, maxRow=low?8:13;
+      const bGild=[], bWid=[];
+      for(let row=1;row<=maxRow;row++){
+        const u=row/steps, ctr=stem.getPointAt(u), tan=stem.getTangentAt(u);
+        const yaw=Math.atan2(ctr.x,ctr.z);
+        const face=new V(Math.sin(yaw)*.45,-1,Math.cos(yaw)*.45).projectOnPlane(tan).normalize();
+        const sway=(j%2 ? 1 : -1)*.22;
+        face.applyAxisAngle(tan,2.0*sway*Math.sin((row-1)*.58)+.08);
+        const spoke=k=>new V().fromBufferAttribute(bBark,row*(sides+1)+k).sub(ctr);
+        const start=spoke(0).normalize(), across=spoke(2).projectOnPlane(start).normalize();
+        const ang=Math.atan2(face.dot(across),face.dot(start));
+        const slot=((ang+TAU)%TAU)*sides/TAU, edge=Math.min(sides-1,Math.floor(slot));
+        const anchor=spoke(edge).lerp(spoke(edge+1),slot-edge);
+        const prof=low?[0,.052,.078,.082,.072,.056,.038,.020,.006]
+          :[0,.032,.084,.112,.118,.110,.096,.080,.064,.048,.034,.022,.012,.005];
+        const w=(low ? 1 : mid ? 1 : .86)*prof[row];
+        const surfR=anchor.length()/Math.cos(PI/sides);
+        bGild.push(ctr.addScaledVector(face,surfR+w*.28));
+        bWid.push(w);
+      }
+      limb(goldParts,bGild,bWid,low?10:14,5,0);
+    }
     for(let k=0;k<9;k++){
       const origin=stem.getPoint(.23+k*.085),side=k%2?1:-1;
       const yaw=a+side*(.61+garden()*.97),length=2.7+garden()*3;
@@ -7373,15 +7400,23 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
           float dap = n2(c*22.0 + vec2(uTime*.14, -uTime*.11));
           dap = smoothstep(.62,.95,dap);
           col += vec3(1.0,.85,.5)*dap*.5;
-          /* ripple rings from the twelve root touches (r≈.82 of pool) */
-          float ring = 0.0;
+          /* ripple rings & waterline meniscus at the twelve living root entries
+             (CircleGeometry.rotateX(-PI/2) maps world +Z to -c.y; pool diameter 17.2m) */
+          float ring = 0.0, meniscus = 0.0;
           for (int k=0;k<12;k++){
-            float a = float(k)/12.0*6.2832 - 1.62;
-            vec2 rp = vec2(sin(a),cos(a))*.41;
+            float a0 = float(k)/12.0*6.2832 - 1.615;
+            vec2 rp = vec2(sin(a0),-cos(a0))*.349;
             float d = length(c - rp);
-            ring += smoothstep(.03,.0,abs(fract(d*7.0 - uTime*.5) - .5)*2.0 - .82) * smoothstep(.30,.05,d);
+            ring += smoothstep(.03,.0,abs(fract(d*8.0 - uTime*.46) - .5)*2.0 - .82) * smoothstep(.24,.03,d);
+            meniscus += smoothstep(.058,.014,d) * smoothstep(.004,.024,d);
+            float a1 = float(k)/12.0*6.2832 - 1.29;
+            vec2 rf = vec2(sin(a1),-cos(a1))*.337;
+            float df = length(c - rf);
+            ring += smoothstep(.026,.0,abs(fract(df*9.0 - uTime*.50 + .35) - .5)*2.0 - .85) * smoothstep(.16,.02,df) * .65;
+            meniscus += smoothstep(.042,.010,df) * smoothstep(.003,.018,df) * .72;
           }
-          col += vec3(.9,.95,1.0)*min(ring,1.0)*.18;
+          col += vec3(.88,.96,1.0)*min(ring,1.0)*.24;
+          col = mix(col, vec3(.82,.95,.98), min(meniscus,1.0)*.28);
           /* S-3 — THE WELLING (Rev 22:1): the pure river of water of life
              RISES at the Tree's heart — rings born at the center spreading
              outward, over a softly breathing white-gold spring. */
