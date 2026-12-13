@@ -1479,3 +1479,7 @@ Kept locally over 8af0ae4. Paired sapphire banners clear the Tree sightline. See
 ## 2026-12-12 · Street of Gold and Tree root integration
 
 Combined e942a9d with Leon’s root vein motif from b1573a1 on the existing Tree at 8af0ae4. No lighting, canopy, binding or collider changes. Two Metal tiers, 300 doorway probes, twelve touch targets, 144 checksum, twelve gates and six supplementary views passed. See REFINEMENT_METRICS.json under root_integration. Physical iPad pending.
+
+## 2026-12-12 · The Mountain Falls · local checkpoint
+
+Based on e61b590. Jason redirected work from the Tree to the sky, living sea and mountain waterfalls. Preserve Leon’s Tree and root-waterline alignment. Removed the visible solar disk and concentrated sky flare, retaining the existing fixed architectural light and exposure. Two procedural worlds sit behind the clouds. Reflected color, shallow caustics, pearl spray, foam and streaming ribbons animate the outer water. The Mountain Falls tour lasts 50 seconds. See REFINEMENT_METRICS.json and local evidence/eternal-refinement/codex/firmament. No publication in this pass.

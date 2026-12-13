@@ -44,3 +44,7 @@ The local project folder is ~/Documents/Codex/2026-12-12/okay-brother-we-re-gonn
     python3 -u ../recovery/refine.py refine-fruit "$RUN/interaction" mobile
 
 RUN is relative to evidence. Inspect logs for the candidate witness, zero errors, exact twelve tap IDs and bodies, 144 SHA-256 prefix bc797d33ac634674, unchanged probes, zero shadow casters and zero red Tree pixels. Enforce 50 desktop / 25 touch FPS, 700k exterior / 350k interior triangles. Touch emulation on the Mac is not physical iPad validation.
+
+## Current override · The Mountain Falls
+
+The Tree and pool are on hold at Jason’s request. The prior 012 wayfinding and 013 plaza plan is paused. Preserve the Tree and daylight from e61b590 and review outer scenery first. The Mountain Falls is a local checkpoint. Recheck remote history before integration.

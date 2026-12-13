@@ -1067,7 +1067,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'9cf56e708624fd24e8d262d478d2953931c68cf197fbdafe29ee40ec57785fb7';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'8d54361cbc6e378bfaf48c5f21c707c751857f1a5067ea1829a9e9f81287bd96';
 
 try {
 
@@ -2460,6 +2460,44 @@ function mkGlow(x,y,z,s,color,op){
    around exactly this vector; everything aimed at the sun aims here */
 const MEAN_SUN = new THREE.Vector3(
   Math.sin(232*D2R)*Math.cos(16*D2R), Math.sin(16*D2R), Math.cos(232*D2R)*Math.cos(16*D2R));
+const distantWorlds = `      // Distant worlds. The sky and the ocean share an angular projection.
+      vec3 worldLight(vec3 sky, vec3 ray, vec3 axis, float size, bool rings){
+        float z=dot(ray,axis);
+        if (z < .92) return sky;
+        vec3 right=normalize(cross(axis,vec3(0.,1.,0.)));
+        vec2 v=vec2(dot(ray,right),dot(ray,cross(right,axis)))/(z*size);
+        vec2 p=mat2(.954,-.3,.3,.954)*v;
+        float r=length(p);
+        if (r>2.22) return sky;
+        vec3 c=sky;
+        float aa=.009;
+        if(r<1.015){
+          vec3 n=vec3(p,sqrt(max(0.,1.-r*r)));
+          float b=p.y+.12*n.z+.017*sin(8.*p.x+3.*n.z)+.009*sin(p.x*19.-p.y*12.);
+          float flow=.45*sin(b*19.)+.25*sin(b*41.+.35)+.2*sin(b*77.)+.1*sin(b*130.);
+          float light=clamp(.55+.48*dot(n,normalize(vec3(-.82,.58,.22))),0.,1.);
+          vec3 rock=rings ? mix(vec3(.17,.44,.67),vec3(.89,.88,.72),.49+.4*flow)
+                          : mix(vec3(.48,.31,.47),vec3(1.,.71,.42),.58+.24*flow);
+          vec3 globe=rock*(.56+.74*light)+vec3(.06,.1,.16);
+          globe+=vec3(.5,.8,1.)*pow(1.-n.z,3.)*(.28+light*.62);
+          c=mix(sky,globe,(1.-smoothstep(1.-aa,1.+aa,r))*.85);
+        }
+        // Near half eclipses the globe. The far arc disappears behind it.
+        if(rings && (p.y<0. || r>1.)){
+          float rho=length(vec2(p.x,p.y*3.95));
+          float band=smoothstep(1.22,1.41,rho)*(1.-smoothstep(1.88,2.08,rho));
+          band*=.82+.12*sin(64.*rho)+.05*sin(144.*rho);
+          band*=smoothstep(.012,.05,abs(rho-1.74));
+          band+=.36*(1.-smoothstep(.003,.022,abs(rho-2.13)));
+          c=mix(c,vec3(1.38,1.13,.71),band*.91);
+        }
+        return c;
+      }
+      vec3 worlds(vec3 sky,vec3 ray){
+        sky=worldLight(sky,ray,normalize(vec3(-.866,.62,.50)),.155,true);
+        return worldLight(sky,ray,normalize(vec3(.91,.49,-.415)),.098,false);
+      }
+`;
 const skyUni = {
   uSunDir: { value: MEAN_SUN.clone() },
   uTime:   { value: 0 },
@@ -2473,10 +2511,11 @@ const skyUni = {
     vertexShader: `
       varying vec3 vDir;
       void main(){
-        vDir = normalize(position);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+        vDir = position;
+        gl_Position = projectionMatrix * vec4(mat3(viewMatrix)*position,1.0);
       }`,
     fragmentShader: `
+      ${distantWorlds}
       uniform vec3 uSunDir; uniform float uTime; uniform float uQual;
       uniform float uCoverBias; uniform float uVesp;
       varying vec3 vDir;
@@ -2550,11 +2589,9 @@ const skyUni = {
         vec3 col = mix(midC, zenC, smoothstep(0.10, 0.62, h));
         col = mix(horC, col, smoothstep(0.0, 0.20, h));
 
-        /* the low sun and its glory */
-        col += vec3(1.00,0.88,0.64) * pow(sd, 2.0)   * 0.12;
-        col += vec3(1.00,0.84,0.56) * pow(sd, 8.0)   * 0.30;
-        col += vec3(1.00,0.92,0.72) * pow(sd, 64.0)  * 0.90;
-        col += vec3(1.00,0.97,0.88) * pow(sd, 900.0) * 5.0;
+        // Unbroken daylight across the vault. No luminous disk or central flare.
+        col += vec3(1.,.91,.74)*(.086+.18*sd*sd);
+        col = worlds(col,dir);
 
         /* two decks of living cloud, drifting slowly */
         float cover = 0.0;
@@ -2590,16 +2627,6 @@ const skyUni = {
           }
         }
 
-        /* crepuscular rays — slow warm shafts breathing around the sun
-           (integer harmonics of the azimuth keep the wrap seamless) */
-        vec3 rt = normalize(cross(vec3(0.,1.,0.), uSunDir));
-        vec3 up = cross(uSunDir, rt);
-        float ang = atan(dot(dir,up), dot(dir,rt) + 1e-5);
-        float ray = 0.5 + 0.5*sin(ang*7.0 + uTime*0.07);
-        ray *= 0.5 + 0.5*sin(ang*13.0 - uTime*0.045);
-        float rad = acos(clamp(sd, 0.0, 1.0));
-        col += vec3(1.0,0.90,0.68) * ray * exp(-rad*3.2) * 0.11 * (1.0 - cover*0.55);   /* LOOP 13-C: 0.18→0.11 strength, tighter falloff — the rays crown the sun instead of striping the whole sky */
-
         /* below the rim the heaven stays warm, never dark */
         col = mix(col, vec3(1.0,0.90,0.72), smoothstep(0.10,-0.08,dir.y)*0.92);
         gl_FragColor = vec4(col, 1.0);
@@ -2610,12 +2637,6 @@ const skyUni = {
   dome.frustumCulled = false;
   scene.add(dome);
 }
-const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-  map:glowTex, color:0xfff2cc, transparent:true, opacity:.95, fog:false,
-  blending:THREE.AdditiveBlending, depthWrite:false }));
-sunSprite.scale.set(230,230,1);
-scene.add(sunSprite);
-
 /* god-ray planes fanned along the sun direction — each shaft now carries a
    bundle of soft sub-rays sliding slowly (the glory of board 02), and all
    eight planes merge into ONE mesh: 8 draw calls become 1. The rng draws
@@ -2746,7 +2767,7 @@ const cloudSprites = [];
     }
   });
   const u={stepsSea:{value:footprints},noiseSea:{value:ripple},west:coastMap('306f'),east:coastMap('9553'),north:coastMap('9f0f'),
-    sun:{value:MEAN_SUN},clockSea:{value:0}};
+    clockSea:{value:0}};
   tickers.push(t=>{u.clockSea.value=t;});
   function add(name,g,m,y=0){
     const body=new THREE.Mesh(g,m);
@@ -2763,7 +2784,6 @@ const cloudSprites = [];
     }`;
   const coast=`varying vec3 wp;
     uniform sampler2D noiseSea,west,east,north;
-    uniform vec3 sun;
     uniform vec3 stepsSea[6];uniform float clockSea;
     vec3 shore(vec2 p,float h){
       float a=fract(atan(p.x,p.y)/6.2831853+.147)*3.;
@@ -2785,7 +2805,7 @@ const cloudSprites = [];
 
   add('sea',new THREE.CircleGeometry(R+3,192).rotateX(-PI/2),
     new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,vertexShader:vs,
-    fragmentShader:coast+`
+    fragmentShader:coast+distantWorlds+`
       void main(){
         vec2 p=wp.xz;
         float t=clockSea;
@@ -2804,19 +2824,31 @@ const cloudSprites = [];
         vec2 waves=rolls*2.1+fine*3.1+swell0*.48;
         vec2 distortion=waves*min(1.,max(0.,ray*.02));
         vec3 reflected=shore(p+d*ray+distortion*6.,max(.1,h+distortion.y*14.));
-        vec3 sky=mix(vec3(1.,.86,.64),vec3(.42,.74,1.),smoothstep(100.,750.,h));
+        vec3 n=normalize(vec3(.039*waves.x,1.,.039*waves.y));
+        vec3 bounce=reflect(-eye,n);
+        vec3 sky=mix(vec3(1.,.86,.64),vec3(.28,.61,1.),smoothstep(100.,750.,h));
+        if(h>135.)sky=worlds(sky,bounce);
         reflected=mix(reflected,sky,smoothstep(135.,330.,h));
-        float shallow=1.-smoothstep(0.,65.,rim+swell*4.);
-        float shoal=texture2D(noiseSea,p*.000035+swell0*.003).r;
-        vec3 water=mix(vec3(.016,.23,.36),vec3(.085,.59,.62),shoal*.38+shallow*.62);
-        float caustic=pow(max(0.,1.-abs(waves.x+waves.y*.5)),4.);
-        water+=vec3(.24,.39,.32)*caustic*shallow*(1.-smoothstep(65.,330.,length(cameraPosition-wp)));
-        float glancing=pow(1.-abs(eye.y),4.);
-        float f=mix(.094,.82,glancing)+.022*waves.y;
+        float range=length(cameraPosition-wp);
+        float shallow=1.-smoothstep(0.,88.,rim+swell*4.);
+        vec2 bank=texture2D(noiseSea,p*.000048+swell0*.003).rg;
+        float shoal=smoothstep(.21,.81,.73*bank.r+.27*bank.g);
+        vec3 water=mix(vec3(.009,.105,.25),vec3(.016,.43,.58),shoal*.74+shallow*.26);
+        water=mix(water,vec3(.065,.83,.69),shallow*(.22+.58*shoal));
+        // Refracted ribbons and narrow caustic cusps over the shallows.
+        vec2 flow=texture2D(noiseSea,q*.002+rolls*.0017-drift*.42).ba-.5;
+        vec2 silk=abs(flow+.34*rolls);
+        float caustic=1.-smoothstep(.002,.057,min(silk.x,silk.y));
+        float lace=1.-smoothstep(.01,.115,abs(flow.x-flow.y));
+        float focus=(1.-smoothstep(24.,130.,range))*(.2+.8*shallow);
+        water+=vec3(.22,.56,.43)*focus*(caustic*(.34+lace)+.085*lace);
+        float glancing=pow(1.-abs(eye.y),3.);
+        float f=clamp(.105+.72*glancing+.025*waves.y,0.,.88);
         vec3 c=mix(water,reflected,f);
-        vec3 n=normalize(vec3(.064*waves.x,1.,.064*waves.y));
-        float glint=max(0.,dot(reflect(-eye,n),sun));
-        c+=vec3(1.,.79,.39)*(pow(glint,45.)*.26+pow(glint,460.)*2.1);
+        // Broad glancing highlights and short warm flecks, no solar track.
+        float bead=smoothstep(1.09,1.54,abs(fine.x*2.+rolls.y*1.65));
+        c+=vec3(1.4,1.16,.68)*bead*(.25+lace)*(.32+.68*shallow);
+        c+=vec3(.38,.77,.86)*focus*.07*max(0.,waves.y);
         float foam=1.-smoothstep(1.,5.,rim+swell+.4*waves.x);
         c=mix(c,vec3(.74,1.,.96),foam*(.36+.32*caustic));
         c=mix(c,reflected,1.-smoothstep(0.,36.,ray));
@@ -2833,6 +2865,105 @@ const cloudSprites = [];
         }
         gl_FragColor=vec4(c,1.);
       }`}),level);
+  // Project the painted crests onto the actual coast cylinder. Coordinates
+  // are half-resolution pixels measured separately on the three panoramas.
+  const waterfallBearing=(panel,x)=>((panel+(x/1086-.08)/.92)/3-.147)*TAU;
+  const falls=[
+    // panel, lip x, foot x, top, bottom, width, touches ocean
+    [0,202,208,191,270,31,1],[0,785,765,222,270,43,1],
+    [1,928,921,215,253,20,1],[1,1029,1032,181,204,13,0],
+    [2,105,109,153,207,19,0],[2,154,159,173,229,14,0],
+    [2,200,203,211,244,9,0],[2,125,129,229,254,19,0]
+  ];
+  const fans=[];
+  for(const [panel,lip,foot,y0,y1,w,sea] of falls){
+    const base=sea?0:(269.69-y1)*660/362, height=(y1-y0)*660/362;
+    // Each ribbon bends out of its cliff. Its skirts widen into windblown
+    // spray. The lower run extends along the surface into a spreading wake.
+    for(let mode=0;mode<(sea?3:2);mode++){
+      const g=new THREE.PlaneGeometry(1,1,12,mode===0?16:6);
+      const pos=g.attributes.position, uv=g.attributes.uv;
+      const group=new Float32Array(pos.count*2);
+      for(let i=0;i<pos.count;i++){
+        const x=uv.getX(i)*2-1, v=1-uv.getY(i);
+        let r=R-1.2, y=base, px=foot;
+        if(mode===0){
+          const t=v*v*.84+v*.16;
+          px=lip+(foot-lip)*v+x*w*(.50+.18*t);
+          r-=v*(sea?21:6)+3*(1-x*x)*v;
+          y+=height*(1-t)-Math.abs(x)*1.7;
+        }else if(mode===1){
+          px+=x*w*1.18;
+          r-=sea?32:9;
+          y+=(1-v)*Math.min(52,height*.48);
+        }else{
+          px+=x*w*1.52;
+          r-=18+v*83;
+          y+=.09;
+        }
+        const a=waterfallBearing(panel,px);
+        pos.setXYZ(i,r*Math.sin(a),level+y,r*Math.cos(a));
+        group[2*i]=mode;group[2*i+1]=lip*.173;
+      }
+      g.setAttribute('cascade',new THREE.BufferAttribute(group,2));
+      fans.push(g);
+    }
+  }
+  const torrents = new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,
+    transparent:true,depthWrite:false,forceSinglePass:true,
+    vertexShader:`
+      attribute vec2 cascade;
+      varying vec2 uvFall,kind;
+      void main(){
+        uvFall=vec2(uv.x,1.-uv.y);kind=cascade;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      uniform sampler2D noiseSea;
+      uniform float clockSea;
+      varying vec2 uvFall,kind;
+      void main(){
+        float x=2.*uvFall.x-1.,v=uvFall.y,t=clockSea;
+        float seed=kind.y;
+        vec3 ice=vec3(.61,1.16,1.42), white=vec3(1.85,1.89,1.76);
+        vec3 col;
+        float a;
+        if(kind.x<.5){
+          // Equal time increments cover increasing distances down the face.
+          float u=x+.02*sin(seed+16.*v+t*2.)*v;
+          vec2 q=vec2(u*.055+fract(seed),v*.047-t*.013);
+          vec3 run=texture2D(noiseSea,q).rgb;
+          vec2 spray=texture2D(noiseSea,q*vec2(2.7,2.1)+vec2(0.,t*.004)).rg;
+          float flutes=.5+.5*cos(u*21.+seed+sin(u*8.)+run.x*.82);
+          float edge=1.-smoothstep(.58,1.,abs(u)+.18*(spray.y-.5));
+          float current=run.r*.55+spray.r*.24+flutes*.21;
+          col=mix(vec3(.23,.63,.81),white,smoothstep(.19,.81,current));
+          col+=vec3(.87,.54,.19)*smoothstep(.68,.92,current);
+          float veil=smoothstep(0.,.09,v)*(1.-smoothstep(.88,1.,v));
+          a=edge*veil*(.43+.53*current);
+          col+=ice*pow(v,5.)*.22;
+        }else if(kind.x<1.5){
+          vec3 billow=texture2D(noiseSea,uvFall*.036+vec2(seed*.03,t*.0027)).rgb;
+          float bank=1.-smoothstep(.08,.96,length(vec2(x,1.-v))+.19*(billow.r-.5));
+          float bow=1.-smoothstep(.0,.09,abs(length(vec2(x*.89,(v-.99)*.78))-.49));
+          float arc=length(vec2(x*.89,(v-.99)*.78));
+          vec3 spectrum=.5+.5*cos(41.*(arc-.49)+vec3(4.2,0.,2.1));
+          col=mix(mix(ice,white,billow.g),.22+1.58*spectrum,.65*bow);
+          col+=vec3(1.65,1.16,.34)*smoothstep(.78,.96,billow.b);
+          a=bank*(.35+.4*billow.b)+.25*bow*bank;
+        }else{
+          float n=texture2D(noiseSea,uvFall*.062-vec2(0.,t*.004)).r;
+          float d=length(vec2(x,v))+.08*(n-.5);
+          float rings=.5+.5*cos(d*62.-t*3.5);
+          float froth=1.-smoothstep(.1,.54,d+n*.09);
+          col=mix(ice,white,n);
+          a=(1.-smoothstep(.45,.98,d))*smoothstep(0.,.095,v)*
+            (.66*froth+.43*rings*rings*n);
+        }
+        gl_FragColor=vec4(col,clamp(a,0.,1.));
+      }`});
+  add('mountainFalls',mergeGeometries(fans),torrents).renderOrder=-9;
+
   // XIII F · Marine life. A single school buffer is shared by every bay.
   // The profile runs tail to nose along X. Each fin has its own flutter weight.
   {
@@ -12703,7 +12834,7 @@ const GRAND_TOURS = [
     caps:[
       {x:31.4,z:117.3,r:18,  n:'THE RAMPART WALK',      l:'the wall of the city is a road'},
       {x:127.5,z:0,r:22,     n:'THE JEWELED HORIZON',   l:'sister cities rise beyond the living sea'},
-      {x:85.9,z:-85.9,r:22,  n:'THE SUNWARD SEA',       l:'the living sea glows toward the true sun'},
+      {x:85.9,z:-85.9,r:22,  n:'THE SUNWARD SEA',       l:'pearlescent light dances across the living sea'},
       {x:-91,z:-91,r:22,     n:'THE WATERFALL TERRACE', l:'the falls give themselves to the sea below'},
       {x:-117.4,z:31.4,r:20, n:'THE WEST GATE REACH',   l:'the canal dies under the wall through the grate'},
     ]},
@@ -12849,6 +12980,16 @@ const voyages=(()=>{
   const span=(k,r,y)=>[-31,-19,-8,0,9,19,31].map(x=>p(k,r,y,x));
   const arc=(k0,k1,r,y)=>Array.from({length:13},(_,i)=>p(k0+(k1-k0)*i/12,r,y));
   return [
+    film('falls','The Mountain Falls','Skim the mist and rise beside the distant cascades',
+      shot(17,'The white cascade','Across the western bay to the falling waters',
+        [p(-1.28,471,14,-83),p(-1.28,579,9,-54),p(-1.28,683,4,-21),p(-1.28,747,11,9)],
+        [p(-1.28,882,64,0),p(-1.28,882,47,0),p(-1.28,882,25,0),p(-1.28,882,27,0)]),
+      shot(15,'Veils of pearl','Along the foot of the cataract',
+        [p(.994,730,3,-95),p(.994,762,5,-42),p(.994,776,14,10),p(.994,754,38,66)],
+        [p(.994,875,21,-11),p(.994,875,25,-6),p(.994,875,33,0),p(.994,875,35,8)],-.012),
+      shot(18,'The high terraces','Rising past the marble aqueducts',
+        [p(-5.86,662,20,87),p(-5.86,693,48,23),p(-5.86,695,81,-45),p(-5.86,654,129,-91)],
+        [p(-5.86,885,72,51),p(-5.86,885,92,0),p(-5.86,885,127,-42),p(-5.86,885,155,-72)])),
     film('waters','The Voyage of Living Waters','From the ramparts to the underside of the marble bridges',
       shot(15,'Beyond the wall','Descending toward the western bay',
         [p(7.42,125,24),p(7.43,145,17),p(7.43,167,6),p(7.42,187,-6),p(7.36,203,-11.28)],
@@ -15389,7 +15530,7 @@ function buildGlass(){
     MIRROR.glass.traverse(o => { if (o.isMesh){ o.geometry.dispose();
       if (o.material !== MAT.white) o.material.dispose(); } });
   }
-  const keep = new Set([sunSprite, ...canopyShells]);
+  const keep = new Set(canopyShells);
   const keepName = n => n === 'HALL.dome' || n.indexOf('P.glow') === 0 || n.indexOf('P.pearl') === 0;
   const hide = [], parts = [];
   const _bb = new THREE.Box3(), _sz = new THREE.Vector3(), _ct = new THREE.Vector3();
@@ -15775,7 +15916,7 @@ function animate(){
   skyUni.uCoverBias.value = .055;
   skyUni.uVesp.value = 0;
   sun.position.copy(_sd).multiplyScalar(320);
-  sunSprite.position.copy(_sd).multiplyScalar(780);
+
   const _inSanct = camera.position.x > 41 && camera.position.x < 87 &&
                    camera.position.z > -22 && camera.position.z < 10 && camera.position.y < 18;
   INTZ.z += (((HALL.inside || _inSanct) ? 1 : 0) - INTZ.z) * Math.min(1, dt*2.4);

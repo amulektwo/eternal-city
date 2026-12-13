@@ -1397,5 +1397,386 @@
     "red_tree_pixels": 0,
     "scroll144": "bc797d33ac634674",
     "fruit_taps": 12
+  },
+  "mountain_falls": {
+    "base": "e61b590",
+    "witness": "8d54361cbc6e378bfaf48c5f21c707c751857f1a5067ea1829a9e9f81287bd96",
+    "tour": "falls",
+    "duration_s": 50,
+    "touchTour": [
+      [
+        "falls",
+        {
+          "p": [
+            -370.42,
+            12.57,
+            346.84
+          ],
+          "d": [
+            -0.455,
+            0.12,
+            0.883
+          ]
+        },
+        79913,
+        60.003934684593425
+      ],
+      [
+        "falls",
+        {
+          "p": [
+            -441.69,
+            4.11,
+            525.49
+          ],
+          "d": [
+            -0.536,
+            0.106,
+            0.837
+          ]
+        },
+        79913,
+        56.982905127782395
+      ],
+      [
+        "falls",
+        {
+          "p": [
+            -454.94,
+            10.02,
+            582.18
+          ],
+          "d": [
+            -0.644,
+            0.116,
+            0.756
+          ]
+        },
+        79403,
+        56
+      ],
+      [
+        "falls",
+        {
+          "p": [
+            326.47,
+            3.91,
+            682.8
+          ],
+          "d": [
+            0.779,
+            0.151,
+            0.609
+          ]
+        },
+        77873,
+        57.07537886309819
+      ],
+      [
+        "falls",
+        {
+          "p": [
+            399.06,
+            15.77,
+            665
+          ],
+          "d": [
+            0.359,
+            0.172,
+            0.917
+          ]
+        },
+        77363,
+        57.07537886309819
+      ],
+      [
+        "falls",
+        {
+          "p": [
+            426.81,
+            34.3,
+            628.61
+          ],
+          "d": [
+            0.111,
+            0.003,
+            0.994
+          ]
+        },
+        77873,
+        51.42367393537781
+      ],
+      [
+        "falls",
+        {
+          "p": [
+            -101.15,
+            35.35,
+            -675.81
+          ],
+          "d": [
+            0.069,
+            0.222,
+            -0.973
+          ]
+        },
+        79913,
+        56.09684086244895
+      ],
+      [
+        "falls",
+        {
+          "p": [
+            -12.35,
+            76.91,
+            -697.67
+          ],
+          "d": [
+            -0.075,
+            0.24,
+            -0.968
+          ]
+        },
+        78579,
+        56.96012791029305
+      ],
+      [
+        "falls",
+        {
+          "p": [
+            36.88,
+            122.89,
+            -663.91
+          ],
+          "d": [
+            -0.147,
+            0.126,
+            -0.981
+          ]
+        },
+        77363,
+        56.08580143674815
+      ]
+    ],
+    "views": {
+      "gate": [
+        135045,
+        94,
+        59.97001499250376
+      ],
+      "vista": [
+        131925,
+        94,
+        56.09132060601541
+      ],
+      "waves": [
+        132943,
+        91,
+        57.05853418593216
+      ],
+      "shoal": [
+        133125,
+        91,
+        55.983205038655264
+      ],
+      "east": [
+        158407,
+        99,
+        53.11823726099263
+      ],
+      "sky": [
+        156425,
+        104,
+        56.08028335350395
+      ],
+      "approach": [
+        650453,
+        398,
+        56.06925044215888
+      ],
+      "orbit": [
+        622194,
+        398,
+        55.988802239385286
+      ],
+      "fish": [
+        216165,
+        143,
+        55.085579382577556
+      ],
+      "city": [
+        650417,
+        395,
+        55.08557938257757
+      ]
+    },
+    "desktop": {
+      "plaza": {
+        "triangles": 437329,
+        "draws": 262,
+        "median_fps": 60.0
+      },
+      "tree": {
+        "triangles": 441934,
+        "draws": 264,
+        "median_fps": 60.0
+      },
+      "street": {
+        "triangles": 295182,
+        "draws": 221,
+        "median_fps": 59.9
+      },
+      "nave": {
+        "triangles": 130934,
+        "draws": 228,
+        "median_fps": 60.0
+      },
+      "hall": {
+        "triangles": 74607,
+        "draws": 139,
+        "median_fps": 60.0
+      },
+      "dais": {
+        "triangles": 167903,
+        "draws": 253,
+        "median_fps": 60.0
+      },
+      "approach": {
+        "triangles": 653075,
+        "draws": 397,
+        "median_fps": 60.0
+      },
+      "vespers": {
+        "triangles": 437327,
+        "draws": 263,
+        "median_fps": 60.0
+      },
+      "noon": {
+        "triangles": 437327,
+        "draws": 261,
+        "median_fps": 60.1
+      },
+      "sanctuary": {
+        "triangles": 136090,
+        "draws": 223,
+        "median_fps": 60.0
+      },
+      "ring": {
+        "triangles": 482064,
+        "draws": 276,
+        "median_fps": 60.0
+      },
+      "causeway": {
+        "triangles": 651634,
+        "draws": 396,
+        "median_fps": 60.0
+      },
+      "court": {
+        "triangles": 357840,
+        "draws": 271,
+        "median_fps": 60.0
+      },
+      "gate": {
+        "triangles": 225139,
+        "draws": 150,
+        "median_fps": 60.0
+      },
+      "terrace": {
+        "triangles": 640055,
+        "draws": 408,
+        "median_fps": 60.0
+      },
+      "rampart": {
+        "triangles": 187910,
+        "draws": 119,
+        "median_fps": 60.0
+      }
+    },
+    "mobile": {
+      "plaza": {
+        "triangles": 409471,
+        "draws": 239,
+        "median_fps": 60.0
+      },
+      "tree": {
+        "triangles": 406110,
+        "draws": 235,
+        "median_fps": 60.1
+      },
+      "street": {
+        "triangles": 278971,
+        "draws": 199,
+        "median_fps": 60.0
+      },
+      "nave": {
+        "triangles": 115000,
+        "draws": 202,
+        "median_fps": 59.9
+      },
+      "hall": {
+        "triangles": 73166,
+        "draws": 133,
+        "median_fps": 60.0
+      },
+      "dais": {
+        "triangles": 154862,
+        "draws": 251,
+        "median_fps": 60.0
+      },
+      "approach": {
+        "triangles": 642155,
+        "draws": 395,
+        "median_fps": 60.0
+      },
+      "vespers": {
+        "triangles": 409469,
+        "draws": 239,
+        "median_fps": 60.0
+      },
+      "noon": {
+        "triangles": 409467,
+        "draws": 237,
+        "median_fps": 60.0
+      },
+      "sanctuary": {
+        "triangles": 115593,
+        "draws": 199,
+        "median_fps": 60.0
+      },
+      "ring": {
+        "triangles": 419787,
+        "draws": 238,
+        "median_fps": 60.0
+      },
+      "causeway": {
+        "triangles": 617736,
+        "draws": 385,
+        "median_fps": 60.1
+      },
+      "court": {
+        "triangles": 335321,
+        "draws": 250,
+        "median_fps": 60.0
+      },
+      "gate": {
+        "triangles": 224682,
+        "draws": 150,
+        "median_fps": 59.9
+      },
+      "terrace": {
+        "triangles": 629137,
+        "draws": 408,
+        "median_fps": 60.0
+      },
+      "rampart": {
+        "triangles": 186549,
+        "draws": 117,
+        "median_fps": 60.0
+      }
+    },
+    "door_probes_unchanged": 300,
+    "console_errors": 0,
+    "red_tree_pixels": 0,
+    "scroll144": "bc797d33ac634674"
   }
 }

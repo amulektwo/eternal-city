@@ -30,3 +30,7 @@ Local evidence in evidence/eternal-refinement/codex/cycle-011. Use review.html f
 ## 011 follow-up · Golden roots
 
 Jason requested Leon’s root details on the published Tree with the lighting and canopy preserved. Adapted the alternating sweep and gold width from b1573a1 to the actual rings of the current fluted roots. Fine ends follow the waterline. The extra geometry costs 2,304 triangles in the pool view and zero additional draw calls. The fixed-camera daylight comparison against e942a9d flagged no views. Full evidence under evidence/eternal-refinement/codex/gilding. No global random draws or changes to the twelve suspension points.
+
+## The Mountain Falls · local
+
+The user paused the Tree and plaza. Scenery now has two unnamed worlds, eternal daylight without a visible solar disk and a rippling turquoise sea. The high falls were traced on the three existing panoramas. Flow accelerates down the ribbons, then spreads into mist with a faint spectrum. Coast backdrops remain artwork. The new geometry adds 4,656 triangles and at most one extra draw in the ten comparison views. The 50-second tour appears in Celestial Voyages. Tested Chrome on M4 and simulated touch, not a physical iPad. Baseline and captured frames are under evidence/eternal-refinement/codex/firmament.

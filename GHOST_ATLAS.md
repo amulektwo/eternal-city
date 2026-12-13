@@ -301,3 +301,7 @@ Eight banners centered at x ±3.59 and z 45.14, 57.14, 69.14, 81.14. Rails at y 
 ## 2026-12-12 · Root goldwork
 
 The existing twelve fluted roots carry tapered gold sweeps in the Tree’s gold batch. No new footprint or collision volumes. Preserve the pool, material settings and canopy.
+
+## Outer coast · The Mountain Falls
+
+Eight non-colliding water curtains follow painted crest bearings on the r900 panorama. Three extend to the sea with surface wakes. Five are high cliff falls. The combined mesh KOLOB.mountainFalls stays outside the walking band. Routes for tour key falls approach from r471 to r776 and leave all established roads, gates and Tree geometry unchanged. No new named cities or landing rights.
