@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f4033f760c51ef96c8aa609554c7ec2e872b951cc254e3dc376768e5c8359525';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'9231c0999393ac01d7ba071c62baa034535f3df4e48f623cdf43cbb7fe8c61b8';
 
 try {
 
@@ -15717,7 +15717,7 @@ let cinemaRegistry = null, cinemaGallery = null, cinemaRegPromise = null, cinema
 function loadCinemaRegistry(){
   if (cinemaRegistry) return Promise.resolve(cinemaRegistry);
   if (!cinemaRegPromise){
-    cinemaRegPromise = fetch(`data/cinema-registry.json?v=${DATA_VERSION}`)
+    cinemaRegPromise = fetch(`data/cinema-registry.json?v=15e`, { cache: 'no-store' })
       .then(r=> r.ok ? r.json() : null)
       .then(d=>{ cinemaRegistry = (d && d.scrolls) ? d.scrolls : {}; cinemaGallery = (d && d.gallery) ? d.gallery : {}; return cinemaRegistry; })
       .catch(()=>{ cinemaRegPromise = null; return {}; });

@@ -3,7 +3,7 @@
   "baseUrl": "https://lively-cyan-frog-87.hostingersite.com/media/cinema",
   "gallery": {
     "0": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-01-temple-court.mp4",
-    "1": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.mp4",
+    "1": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.mp4?v=white2",
     "2": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-03-living-waters.mp4",
     "3": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-04-golden-way.mp4",
     "4": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-05-pearl-gate.mp4",
@@ -93,8 +93,8 @@
       "kind": "cinema",
       "title": "The Allegory of the Olive Tree — Tree of Life Vision",
       "location": "Gate 4 — Eternal Law & Covenant",
-      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.mp4",
-      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.webp",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.mp4?v=white2",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.webp?v=white2",
       "status": "ready"
     },
     "0001C": {
