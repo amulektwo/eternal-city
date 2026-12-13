@@ -305,3 +305,7 @@ The existing twelve fluted roots carry tapered gold sweeps in the Tree’s gold 
 ## Outer coast · The Mountain Falls
 
 Eight non-colliding water curtains follow painted crest bearings on the r900 panorama. Three extend to the sea with surface wakes. Five are high cliff falls. The combined mesh KOLOB.mountainFalls stays outside the walking band. Routes for tour key falls approach from r471 to r776 and leave all established roads, gates and Tree geometry unchanged. No new named cities or landing rights.
+
+## 2026-12-13 · Phase XV · Beyond the Living Sea
+
+Reserve the waterfronts near bearings −0.96 and 2.00 radians, roughly r689–907. Western gold spires and eastern blue domes flank canals. These are flyby sets with no landing surfaces or colliders. Keep the shores tour paths open. Fine geometry cuts at 395 m. Water reflections use a separate skyline approximation.

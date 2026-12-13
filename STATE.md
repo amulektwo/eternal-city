@@ -1483,3 +1483,7 @@ Combined e942a9d with Leon’s root vein motif from b1573a1 on the existing Tree
 ## 2026-12-12 · The Mountain Falls · local checkpoint
 
 Based on e61b590. Jason redirected work from the Tree to the sky, living sea and mountain waterfalls. Preserve Leon’s Tree and root-waterline alignment. Removed the visible solar disk and concentrated sky flare, retaining the existing fixed architectural light and exposure. Two procedural worlds sit behind the clouds. Reflected color, shallow caustics, pearl spray, foam and streaming ribbons animate the outer water. The Mountain Falls tour lasts 50 seconds. See REFINEMENT_METRICS.json and local evidence/eternal-refinement/codex/firmament. No publication in this pass.
+
+## 2026-12-13 · Phase XV · Beyond the Living Sea
+
+Local candidate based on 214be1b. Celestial Voyages → Beyond the Living Sea visits two unnamed coastal cities in four shots over 72 seconds. Daylight now shows drifting constellations, spirals, auroral bands and planetary detail. The Tree, walking routes, scrolls and daylight settings stay unchanged.

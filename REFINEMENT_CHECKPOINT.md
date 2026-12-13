@@ -48,3 +48,7 @@ RUN is relative to evidence. Inspect logs for the candidate witness, zero errors
 ## Current override · The Mountain Falls
 
 The Tree and pool are on hold at Jason’s request. The prior 012 wayfinding and 013 plaza plan is paused. Preserve the Tree and daylight from e61b590 and review outer scenery first. The Mountain Falls is a local checkpoint. Recheck remote history before integration.
+
+## 2026-12-13 · Phase XV · Beyond the Living Sea
+
+Local only. Evidence under evidence/eternal-refinement/codex/xv includes review.html, Beyond-the-Living-Sea.mp4 and measurements.json. Check the shores tour in Celestial Voyages on physical iPad next. Hold publication for approval. Preserve the Tree and Mountain Falls.

@@ -34,3 +34,7 @@ Jason requested Leon’s root details on the published Tree with the lighting an
 ## The Mountain Falls · local
 
 The user paused the Tree and plaza. Scenery now has two unnamed worlds, eternal daylight without a visible solar disk and a rippling turquoise sea. The high falls were traced on the three existing panoramas. Flow accelerates down the ribbons, then spreads into mist with a faint spectrum. Coast backdrops remain artwork. The new geometry adds 4,656 triangles and at most one extra draw in the ten comparison views. The 50-second tour appears in Celestial Voyages. Tested Chrome on M4 and simulated touch, not a physical iPad. Baseline and captured frames are under evidence/eternal-refinement/codex/firmament.
+
+## 2026-12-13 · Phase XV · Beyond the Living Sea
+
+Replaced the first flat quays with arcades and steps, softened the grid in the aurora and broke up reflections. Metal median FPS across standard views reached at least 59.9 on both desktop and simulated touch. Gate 9 reached 676,483 triangles. All 300 doorway probes matched. Scroll 144 passed and no console errors were recorded. New flight sampled clearance 9.0 m (test capped at 25 m). No physical iPad test.

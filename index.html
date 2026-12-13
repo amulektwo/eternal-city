@@ -1067,7 +1067,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'8d54361cbc6e378bfaf48c5f21c707c751857f1a5067ea1829a9e9f81287bd96';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'16e6fd34151856ae5b5bcc98f603037c43b8351fca8d4b5f0f61a3685b8d6dd3';
 
 try {
 
@@ -2473,7 +2473,8 @@ const distantWorlds = `      // Distant worlds. The sky and the ocean share an a
         float aa=.009;
         if(r<1.015){
           vec3 n=vec3(p,sqrt(max(0.,1.-r*r)));
-          float b=p.y+.12*n.z+.017*sin(8.*p.x+3.*n.z)+.009*sin(p.x*19.-p.y*12.);
+          float b=p.y+.17*n.z+.017*sin(8.*p.x+3.*n.z)+.009*sin(p.x*19.-p.y*12.);
+          b+=.028*sin(12.*length((p-vec2(.26,-.2))*vec2(1.,2.)))*exp(-5.*length(p-vec2(.26,-.2)));
           float flow=.45*sin(b*19.)+.25*sin(b*41.+.35)+.2*sin(b*77.)+.1*sin(b*130.);
           float light=clamp(.55+.48*dot(n,normalize(vec3(-.82,.58,.22))),0.,1.);
           vec3 rock=rings ? mix(vec3(.17,.44,.67),vec3(.89,.88,.72),.49+.4*flow)
@@ -2498,7 +2499,50 @@ const distantWorlds = `      // Distant worlds. The sky and the ocean share an a
         return worldLight(sky,ray,normalize(vec3(.91,.49,-.415)),.098,false);
       }
 `;
+// Northern hemisphere in stereographic coordinates. One seeded plate for
+// distant stars, feathered diffraction spikes and two inclined spiral galaxies.
+const dayAtlas=canvasTex(2048,(g,w,h)=>{
+  const random=mulberry32(151530);
+  function light(x,y,r,color){
+    const grad=g.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,color);grad.addColorStop(1,'rgba(19,40,90,0)');
+    g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2);
+  }
+  g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
+  for(let i=0;i<2900;i++){
+    const x=w*random(), y=h*random(),r=1+random()**7*3;
+    light(x,y,r,'rgba(206,237,255,.85)');
+  }
+  for(const [x,y,rot,scale] of [[1084,733,-.52,1],[580,1210,.72,.54]]){
+    g.save();g.translate(x,y);g.rotate(rot);g.scale(scale,scale*.39);
+    light(0,0,195,'rgba(119,145,240,.6)');
+    for(let i=0;i<3800;i++){
+      const r=18+random()*196, a=r*.026+(i%2)*PI+random()*.88;
+      const px=r*Math.cos(a)+(random()-.5)*30,py=r*Math.sin(a)+(random()-.5)*38;
+      light(px,py,3+9*random(),'rgba(131,182,255,.13)');
+      if(i%9===0)light(px,py,2.8,'rgba(255,252,198,.77)');
+    }
+    light(0,0,78,'#ffd798');light(0,0,41,'#fff9de');g.restore();
+  }
+  for(let k=0;k<9;k++){
+    const a=k*TAU/9,r=380+random()*240;
+    let x=1024+r*Math.cos(a)-70,y=1024+r*Math.sin(a);
+    for(let i=0;i<6;i++){
+      const ox=x,oy=y;x+=27+random()*39;y+=(random()-.5)*110;
+      if(i){g.beginPath();g.moveTo(ox,oy);g.lineTo(x,y);
+        g.strokeStyle='rgba(205,230,255,.23)';g.lineWidth=1.6;g.stroke();}
+      light(x,y,13,'rgba(255,223,151,.42)');light(x,y,4.9,'white');
+      if(i===2||i===4){
+        g.fillStyle='rgba(255,251,212,.67)';
+        g.fillRect(x-1,y-9,2,18);g.fillRect(x-7,y-1,14,2);
+      }
+    }
+  }
+});
+dayAtlas.colorSpace=THREE.NoColorSpace;
+
 const skyUni = {
+  uDayAtlas:{ value:dayAtlas },
   uSunDir: { value: MEAN_SUN.clone() },
   uTime:   { value: 0 },
   uQual:   { value: TIER },
@@ -2516,7 +2560,7 @@ const skyUni = {
       }`,
     fragmentShader: `
       ${distantWorlds}
-      uniform vec3 uSunDir; uniform float uTime; uniform float uQual;
+      uniform sampler2D uDayAtlas; uniform vec3 uSunDir; uniform float uTime; uniform float uQual;
       uniform float uCoverBias; uniform float uVesp;
       varying vec3 vDir;
 
@@ -2583,7 +2627,7 @@ const skyUni = {
 
         /* the gradient of the boards: deep warm blue falling to white-gold.
            VESPERS: the zenith deepens to indigo, the horizon warms amber */
-        vec3 zenC = mix(vec3(0.25,0.41,0.73), vec3(0.10,0.12,0.36), uVesp);
+        vec3 zenC = mix(vec3(0.16,0.34,0.72), vec3(0.10,0.12,0.36), uVesp);
         vec3 midC = mix(vec3(0.86,0.87,0.92), vec3(0.72,0.62,0.66), uVesp*.8);
         vec3 horC = mix(vec3(0.98,0.88,0.66), vec3(1.02,0.72,0.44), uVesp*.85);
         vec3 col = mix(midC, zenC, smoothstep(0.10, 0.62, h));
@@ -2592,6 +2636,26 @@ const skyUni = {
         // Unbroken daylight across the vault. No luminous disk or central flare.
         col += vec3(1.,.91,.74)*(.086+.18*sd*sd);
         col = worlds(col,dir);
+
+        // Sky detail stays behind the drifting cloud layers. Rotation in
+        // the tangent plane keeps constellations intact across the seam.
+        if(h>.16){
+          vec2 chart=dir.xz/(1.+h);
+          float drift=.048*sin(uTime*.018);
+          chart=mat2(cos(drift),sin(drift),-sin(drift),cos(drift))*chart;
+          float haze=smoothstep(.16,.51,h);
+          vec3 stars=texture2D(uDayAtlas,chart*.5+.5).rgb;
+          vec3 detail=stars*(.52+1.24*stars.g);
+          float curl=sin(5.7*dir.x+2.8*dir.z+uTime*.053);
+          float fold=sin(dir.z*11.-dir.x*4.+uTime*.062);
+          float lat=h-.61-.113*curl-.052*fold;
+          float thread=dir.x*.76-dir.z*.64+.07*fold+.08*curl;
+          float filaments=.72+.22*sin(thread*64.+4.*curl+uTime*.22)
+                             +.06*sin(thread*169.+uTime*.51);
+          float veil=exp(-abs(lat)*12.)*(.54+.46*filaments);
+          vec3 silk=mix(vec3(.01,1.16,.88),vec3(.68,.31,1.24),smoothstep(-.04,.21,lat));
+          col+=haze*(detail+silk*(veil*.52+.33*exp(-abs(lat+.055)*63.))*filaments);
+        }
 
         /* two decks of living cloud, drifting slowly */
         float cover = 0.0;
@@ -2805,7 +2869,24 @@ const cloudSprites = [];
 
   add('sea',new THREE.CircleGeometry(R+3,192).rotateX(-PI/2),
     new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,vertexShader:vs,
-    fragmentShader:coast+distantWorlds+`
+    fragmentShader:coast+distantWorlds+`    uniform sampler2D eastLine,westLine;
+    // Project the harbor profile along the same displaced rays as the coast.
+    vec3 portReflection(vec3 original, vec2 p, vec2 d, float slope, vec2 ripple){
+      bool east=p.x>0.;
+      float a=east?2.:-.96;
+      vec2 axis=vec2(sin(a),cos(a));
+      float approach=dot(d,axis);
+      if(approach<.05)return original;
+      float depth=(723.-dot(p,axis))/approach;
+      if(depth<0. || depth>710.)return original;
+      float lateral=dot(p+d*depth,vec2(axis.y,-axis.x));
+      vec2 uv=vec2(.5+lateral/256.,(depth*slope-12.)*1.45/256.+38./256.);
+      uv+=ripple*vec2(.008,.023);
+      if(any(lessThan(uv,vec2(0.))) || any(greaterThan(uv,vec2(1.))))return original;
+      vec4 ink=east?texture2D(eastLine,uv):texture2D(westLine,uv);
+      return mix(original,ink.rgb,ink.a*.73*smoothstep(0.,.112,min(uv.x,1.-uv.x))*smoothstep(.015,.21,uv.y)*(1.-smoothstep(325.,710.,depth)));
+    }
+
       void main(){
         vec2 p=wp.xz;
         float t=clockSea;
@@ -2842,6 +2923,7 @@ const cloudSprites = [];
         float lace=1.-smoothstep(.01,.115,abs(flow.x-flow.y));
         float focus=(1.-smoothstep(24.,130.,range))*(.2+.8*shallow);
         water+=vec3(.22,.56,.43)*focus*(caustic*(.34+lace)+.085*lace);
+        reflected=portReflection(reflected,p,d,abs(eye.y)/max(.001,length(eye.xz)),waves);
         float glancing=pow(1.-abs(eye.y),3.);
         float f=clamp(.105+.72*glancing+.025*waves.y,0.,.88);
         vec3 c=mix(water,reflected,f);
@@ -3232,6 +3314,217 @@ const cloudSprites = [];
     add('spirework',safeMerge(finials),MAT.goldSt),
     add('azure',safeMerge(glass),new THREE.MeshStandardMaterial({map:lanternWindows,emissive:0x061625,roughness:.27}))];
   tickers.push(()=>{for(const m of galleryParts)m.visible=Math.hypot(camera.position.x,camera.position.z)>215;});
+
+  // Two independent shorelines, measured from the Tree. No street colliders.
+  // A repeated bay on each drum supplies layered marble ribs and jewel glass.
+  const baySkin=canvasTex(512,(c,w,h)=>{
+    const plaster=c.createLinearGradient(0,0,w,0);
+    for(const [v,tint] of [[0,'#9c6c34'],[.06,'#fff3c9'],[.13,'#d6b784'],[.58,'#fff9e9'],[.94,'#fae8cb'],[1,'#bb8746']])plaster.addColorStop(v,tint);
+    c.fillStyle=plaster;c.fillRect(0,0,w,h);
+    for(const y of [0,256]){
+      c.save();c.translate(0,y);
+      for(const x of [10,18,108,116]){c.fillStyle='#ae7433';c.fillRect(x,0,3,256);c.fillStyle='#ffefb2';c.fillRect(x+3,0,2,256);}
+      for(const [r,paint] of [[42,'#aa6821'],[38,'#ffdf82'],[34,'#fff1be'],[29,'#385a71']]){
+        c.beginPath();c.moveTo(64-r,223);c.lineTo(64-r,93);
+        c.quadraticCurveTo(64-r,65,64,81-r);c.quadraticCurveTo(64+r,65,64+r,93);
+        c.lineTo(64+r,223);c.closePath();c.fillStyle=paint;c.fill();
+      }
+      const glass=c.createLinearGradient(0,87,0,217);
+      glass.addColorStop(0,'#285667');glass.addColorStop(.65,'#f4bc63');glass.addColorStop(1,'#fff6cd');
+      for(let j=0;j<3;j++){c.fillStyle=glass;c.fillRect(38+j*18,103,15,112);}
+      c.strokeStyle='#ffe2a1';c.lineWidth=2;
+      for(let i=0;i<6;i++){
+        const a=i*PI/3;c.beginPath();c.arc(64+Math.sin(a)*11,80+Math.cos(a)*11,8,0,TAU);c.stroke();
+      }
+      for(const b of [5,23,224,246]){
+        c.fillStyle='#aa7332';c.fillRect(0,b,w,5);c.fillStyle='#ffe7a0';c.fillRect(0,b,w,2);
+      }
+      c.restore();
+    }
+  },128);
+  baySkin.wrapS=baySkin.wrapT=THREE.RepeatWrapping;
+  const facade=new THREE.MeshStandardMaterial({map:baySkin,roughness:.62,emissiveMap:baySkin,emissive:0x65543e});
+  const enamel=new THREE.MeshStandardMaterial({color:0x32748b,metalness:.28,roughness:.43,emissive:0x122c3c});
+  const bronze=new THREE.MeshStandardMaterial({color:0xce8029,roughness:.38,metalness:.52,emissive:0x61431a});
+  const pierStone=new THREE.MeshStandardMaterial({color:0xe9cf9d,roughness:.74,emissive:0x211809});
+  for(const [angle,east] of [[-.96,false],[2,true]]){
+    const rngBay=mulberry32(east?1503:1501);
+    const stone=[],bays=[],roofs=[],trim=[],lace=[],columns=[],arches=[];
+    const seaGlass=new THREE.MeshStandardMaterial({color:0x48727b,roughness:.62,emissive:0x123338});
+    const coastFace=canvasTex(256,(g,w,h)=>{
+      g.fillStyle='#5b7b7e';g.fillRect(0,223,w,33);
+      g.fillStyle='#efd191';g.fillRect(0,218,w,5);
+    },512);
+    const ctx=coastFace.image.getContext('2d');
+    const block=(list,x,z,y,w,d,h)=>list.push(new THREE.BoxGeometry(w,h,d).translate(x,y,z));
+    function drum(list,x,z,y,r,h,n=10,rt=r){
+      const g=new THREE.CylinderGeometry(rt,r,h,n,1,list===bays);
+      if(list===bays){
+        const uv=g.attributes.uv;
+        for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*n,uv.getY(i)*Math.max(1,Math.round(h/23)));
+      }
+      list.push(g.translate(x,y+h/2,z));
+    }
+    function tower(x,z,y,r,h,dome,hero=false){
+      const n=hero?16:8, top=y+h;
+      drum(bays,x,z,y,r,h,n);
+      drum(trim,x,z,top-.66,r*1.12,1.26,n);
+      drum(stone,x,z,y-.16,r*1.07,1.5,n);
+      // A low-resolution elevation profile for the reflected skyline.
+      ctx.save();ctx.translate(256+x*2,218-top*1.45);ctx.scale(2,1.45);
+      ctx.fillStyle='#ece2d6';ctx.fillRect(-r,0,r*2,h+1);
+      ctx.fillStyle='#637685';
+      for(let f=3;f<h;f+=6)for(let b=-r+1;b<r;b+=3)ctx.fillRect(b,f,1.6,3);
+      ctx.fillStyle=east?'#32748b':'#d7a159';ctx.beginPath();
+      ctx.moveTo(-r,0);ctx.lineTo(0,-r*(dome?1.1:2.68));ctx.lineTo(r,0);ctx.fill();ctx.restore();
+      const peak=top+(dome?r*1.13:r*2.68);
+      if(dome){
+        const cap=new THREE.SphereGeometry(r*1.025,n,5,0,TAU,0,PI/2);
+        roofs.push(cap.scale(1,1.1,1).translate(x,top+.44,z));
+      }else roofs.push(new THREE.ConeGeometry(r*1.06,r*2.68,n).translate(x,top+r*1.34,z));
+      drum(trim,x,z,peak-.4,r*.13,r*.85,6,.025);
+      for(let i=0;i<n;i++){
+        const a=i*TAU/n,dx=Math.sin(a),dz=Math.cos(a);
+        const px=x+dx*r,pz=z+dz*r;
+        drum(columns,px,pz,y,r*.052,h,4,r*.036);
+        if(i%2===0){
+          drum(lace,px,pz,top,r*.116,r*.69,5,.03);
+          if(!dome){
+            const rib=new THREE.CylinderGeometry(.045,r*.033,r*2.89,4);
+            rib.rotateX(-Math.atan(1.06/2.68)).translate(0,top+1.34*r,.53*r).rotateY(a);
+            lace.push(rib.translate(x,0,z));
+          }else{
+            const rib=new THREE.TorusGeometry(r*1.03,r*.025,3,6,PI/2);
+            lace.push(rib.scale(1,1.1,1).rotateY(a).translate(x,top+.44,z));
+          }
+        }
+      }
+      if(hero || h>40){
+        for(let i=0;i<8;i++){
+          const a=i*PI/4,mx=x+r*Math.sin(a),mz=z+r*Math.cos(a);
+          drum(columns,mx,mz,top-12,1.08,14,6);
+          drum(lace,mx,mz,top+2,1.24,hero?13:7,6,.02);
+        }
+      }
+      for(const v of [.19,.72])drum(lace,x,z,y+h*v,r*1.055,.48,n);
+    }
+    // Two stepped promenades with a channel on axis. The rear terrace
+    // reaches the cylindrical backdrop, so there is no detached island.
+    for(const side of [-1,1]){
+      for(let row=0;row<3;row++){
+        const front=714+row*53, deck=3+row*9, width=side<0&&!east?74:98;
+        const x=side*(width/2+14);
+        block(stone,x,front+27,deck-1.3,width,54,2.7);
+        block(arches,x,front+30,(deck-16)/2,width,48,deck+12);
+        for(let j=0;j<8;j++){
+          const zz=front+4+j*6.5;
+          block(columns,side*14,zz,(deck-14)*.5,1.6,1.25,deck+14);
+          block(lace,side*14,zz,deck+.6,1.9,1.5,1.25);
+        }
+        // Fluted water arcade: each bay has a recessed blue vault.
+        const baysN=side<0&&!east?7:9;
+        const step=width/baysN;
+        for(let k=0;k<=baysN;k++){
+          const xx=side*(14+step*k);
+          block(stone,xx,front+2,(deck-14)/2,1.95,8,deck+14);
+          block(trim,xx,front-1.8,deck-7,2.7,.95,1);
+          if(k<baysN){
+            const ax=xx+side*step/2;
+            stone.push(new THREE.TorusGeometry(step*.46,.95,4,10,PI).translate(ax,deck-7,front-1));
+            lace.push(new THREE.TorusGeometry(step*.46,.23,3,12,PI).translate(ax,deck-7,front-1.96));
+          }
+        }
+        block(trim,x,front+26.6,deck,width+.7,54,.82);
+        block(stone,x,front+26.6,deck+.65,width+.9,54,.73);
+        const count=side<0&&!east?4:5;
+        for(let i=0;i<count;i++){
+          const xx=side*(24+18*i);
+          const height=11+15*rngBay()+row*3+(i===2&&row===1?17:0);
+          if(row!==1||i!==0)tower(xx,front+11,deck+1,6.8,height,east?i%3!==1:i%3===1);
+          if(row===2&&i<3)continue;
+          tower(xx,front+34,deck+1,7.6,height+7+12*rngBay(),east?i%2===0:i%3===0);
+        }
+        // An inhabited silhouette between the towers, aligned to their axes.
+        if(row<2){
+          const w=(count-1)*18;
+          const g=new THREE.BoxGeometry(w,11,12);
+          for(let j=0;j<g.attributes.uv.count;j++)
+            g.attributes.uv.setX(j,g.attributes.uv.getX(j)*Math.round(w/4));
+          bays.push(g.translate(side*(24+w/2),deck+6,front+23));
+          block(trim,side*(24+w/2),front+23,deck+12,w+.5,13,1.1);
+        }
+      }
+      for(let step=0;step<16;step++)block(columns,side*42,690+step*1.53,-12.5+step,23,1.6,2.25);
+      for(const f of [28,56]){
+        drum(stone,side*f,693,-13,2.3,11,8);
+        drum(trim,side*f,693,-2,2.8,1.1,8);
+        drum(columns,side*f,693,-1,1.35,10,8);
+        drum(lace,side*f,693,9,1.78,7,6,0);
+      }
+      tower(side*32,862,22,10,55,!east);
+    }
+    block(stone,10,887,4,158,41,35);
+    // Vaulted crossing and central stepped sanctuary at the head of the canal.
+    for(const z of [743,795]){
+      block(stone,0,z,z===743?5:14,31,8,2);
+      block(trim,0,z,z===743?6:15,31,8.4,.45);
+      const y=z===743?6:15;
+      for(const face of [-4,4]){
+        block(lace,0,z+face,y+1.6,31,.35,.31);
+        for(let i=-7;i<=7;i++)block(columns,i*2,z+face,y+.84,.25, .25,1.68);
+      }
+      for(const face of [-4,4])stone.push(new THREE.TorusGeometry(14,1.1,5,16,PI).translate(0,z===743?-9:0,z+face));
+    }
+    block(stone,0,856,5,32,66,33);
+    for(let i=0;i<12;i++)block(stone,0,812+i,-5+i*.89,27,1.1,14+i*1.78);
+    tower(0,855,21,17,66,east,true);
+    for(const side of [-1,1]){
+      tower(side*23,839,22,7.6,east?48:62,false);
+      tower(side*55,856,22,9,east?34:50,east);
+      tower(side*25,773,13,9.5,47,!east);
+    }
+    // An entrance in the axis of the canal and a rose above the doors.
+    const rose=new THREE.CircleGeometry(5.5,24);
+    arches.push(rose.translate(0,48,837));
+    lace.push(new THREE.TorusGeometry(5.46,.39,5,28).translate(0,48,836.7));
+    for(let j=0;j<8;j++){
+      const a=j*PI/4;
+      lace.push(new THREE.TorusGeometry(1.44,.16,4,12).translate(3.08*Math.cos(a),48+3.08*Math.sin(a),836.6));
+    }
+    lace.push(new THREE.CylinderGeometry(1.3,1.3,.9,10).rotateX(PI/2).translate(0,48,836.1));
+    block(arches,0,836.7,29,10,2.3,15);
+    arches.push(new THREE.CircleGeometry(5,16,0,PI).translate(0,36.5,835.5));
+    for(const side of [-1,1]){
+      block(trim,side*5.55,836,29,1.1,3,15);
+      block(lace,side*2.45,835.5,28.75,.32,.3,14.5);
+    }
+    block(lace,0,835.45,31,.28,.25,19.2);
+    trim.push(new THREE.TorusGeometry(5.55,.67,5,16,PI).translate(0,36.5,835.4));
+    for(const side of [-1,1]){
+      const cap=side*42;
+      for(const off of [-11.65,11.65]){
+        for(let k=0;k<16;k++)block(lace,cap+off,690+k*1.53,-11.45+k,1.14,1.6,.52);
+      }
+    }
+    coastFace.needsUpdate=true;
+    const ocean=scene.getObjectByName('KOLOB.sea').material;
+    ocean.uniforms[east?'eastLine':'westLine']={value:coastFace};
+    const batches=[];
+    for(const [tag,parts,mat,detail] of [
+      ['quays',stone,pierStone,false],['vaults',arches,seaGlass,false],['palaces',bays,facade,false],
+      ['roofs',roofs,east?enamel:bronze,false],['crowns',trim,bronze,false],
+      ['ribs',lace,bronze,true],['arcade',columns,pierStone,true]]){
+      const body=add((east?'east.':'west.')+tag,safeMerge(parts),mat);
+      body.rotation.y=angle;
+      batches.push({body,detail});
+    }
+    tickers.push(()=>{
+      const c=camera.position;
+      const range=Math.hypot(c.x-795*Math.sin(angle),c.z-795*Math.cos(angle));
+      for(const {body,detail} of batches)
+        body.visible=!HALL.inside && range<(detail?395:scene.fog.far+65);
+    });
+  }
 
   // Paired spires sit on the existing arch piers. Nothing new in the walking lane.
   const stone=[],gold=[],mosaics=[];
@@ -12977,9 +13270,23 @@ const voyages=(()=>{
     const dur=shots.reduce((n,q)=>n+q.sec,0);
     return {key,name,line,dur,shots,pts:shots.flatMap(q=>q.eyes.points.map(v=>v.toArray()))};
   }
+  const west=(x,y,r)=>p(-.96*6/PI,r,y,x),east=(x,y,r)=>p(2*6/PI,r,y,x);
   const span=(k,r,y)=>[-31,-19,-8,0,9,19,31].map(x=>p(k,r,y,x));
   const arc=(k0,k1,r,y)=>Array.from({length:13},(_,i)=>p(k0+(k1-k0)*i/12,r,y));
   return [
+    film('shores','Beyond the Living Sea','Through the golden spires and over the blue domes',
+      shot(19,'The western shore','The gold towers beneath the rings',
+        [west(-58,20,390),west(-39,11,526),west(-15,8,605),west(0,19,680)],
+        [west(0,125,840),west(0,80,835),west(0,53,835),west(0,46,830)]),
+      shot(19,'The water road','Between the gilded arcades',
+        [west(0,19,680),west(0,20,734),west(0,36,776),west(-4,82,784),west(-46,149,752)],
+        [west(0,46,830),west(0,53,853),west(0,70,853),west(0,79,855),west(0,86,855)]),
+      shot(20,'The eastern shore','Above the roofs of blue and gold',
+        [east(112,45,584),east(80,48,676),east(39,74,735),east(-12,97,773),east(-86,122,790)],
+        [east(0,115,846),east(0,63,846),east(0,41,833),east(0,46,839),east(0,61,840)],.018),
+      shot(14,'The open heavens','Follow the pale threads of light',
+        [east(-86,122,790),east(-99,139,697),east(-65,145,575),east(-20,128,493)],
+        [east(0,61,840),east(0,155,849),east(0,306,836),east(166,680,745)])),
     film('falls','The Mountain Falls','Skim the mist and rise beside the distant cascades',
       shot(17,'The white cascade','Across the western bay to the falling waters',
         [p(-1.28,471,14,-83),p(-1.28,579,9,-54),p(-1.28,683,4,-21),p(-1.28,747,11,9)],
