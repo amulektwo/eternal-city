@@ -80,6 +80,13 @@
     opacity:0; transition:opacity .7s ease; }
   #toast.on::after { content:none; }
   #toast.on { opacity:1; }
+  @media (max-width: 960px){
+    #hud { top:72px; }
+    #toast { top:124px; }
+  }
+  @media (max-width: 520px){
+    #area { font-size:clamp(.74rem,3.1vw,.95rem); letter-spacing:.2em; text-indent:.2em; max-width:calc(100vw - 24px); }
+  }
   /* ---------- THE SEEK — the lamp of the city (transplanted from the elder temple) ---------- */
   #lampBtn { position:fixed; top:18px; right:18px; z-index:12; width:44px; height:44px;
     display:flex; align-items:center; justify-content:center; border-radius:50%;
@@ -109,7 +116,7 @@
     border-radius:22px; padding:.62rem 1.5rem .55rem; cursor:pointer; transition:all .3s; }
   #flightCtl button:hover { border-color:var(--gold); box-shadow:0 0 18px rgba(212,175,55,.35); }
   #flightCtl button.on { background:rgba(212,175,55,.88); color:#1a1206; }
-  @media (pointer:coarse){ #flightCtl { bottom:112px; } }
+  @media (pointer:coarse){ #flightCtl { bottom:162px; } }
   /* LOOP 20 — THE GRAND TOURS: the tour scroll + the herald's captions */
   #tourPanel { position:fixed; inset:0; z-index:32; display:flex; align-items:flex-start;
     justify-content:center; padding-top:11vh; }
@@ -1096,7 +1103,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'78f3a1e21ce847cbad7a255bc21550cfff64fe2229a0697bef768b93a84095d7';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'886977620146cd1074bf7de290616ecbd751dc73046e2062b2ba78f0d9dc185b';
 
 try {
 
@@ -15470,7 +15477,7 @@ function mountReaderCinema(id){
     v.playsInline = true;
     v.setAttribute('playsinline', '');
     v.setAttribute('webkit-playsinline', '');
-    v.preload = 'metadata';
+    v.preload = 'none';
     v.addEventListener('play', ()=>{ if (!paused){ paused = true; cinemaPausedCity = true; } duckCityBgm(true); });
     const resume = ()=>{ if (cinemaPausedCity){ paused = false; cinemaPausedCity = false; } duckCityBgm(false); };
     v.addEventListener('pause', resume);
