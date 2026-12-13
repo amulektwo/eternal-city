@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'44254857ca683b2a7a634b29f53a039de6e3be608fe557867ca518c20ddf1af3';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e1cb6eecbd3d213557db842341b2134771388fd6e611eb9e35d43b0725fff67c';
 
 try {
 
@@ -17259,7 +17259,7 @@ if (IS_TOUCH){
 const views = [[9, "Temple Court", "Tree of Life", 57, 50, 1], [4, "Tree of Life", "Living Waters", 80, 55, 2], [5, "Living Waters", "Golden Way", 72, 47, 3], [8, "Golden Way", "Pearl Gate", 65, 62, 4], [3, "Pearl Gate", "Sanctuary", 61, 50, 5], [7, "Sanctuary", "City Overlook", 50, 63, 6], [6, "City Overlook", "Temple Court", 69, 41, 0]];
 const gallery = document.getElementById('titleblock');
 const selectView = selector=>gallery.querySelector(selector);
-const photoPath = n=>'assets/entrance/'+n+'-Photo-'+n+'.jpg';
+const photoPath = n=>'assets/entrance/'+n+'-Photo-'+n+'.jpg'+(n===4?'?v=white2':'');
 let viewIndex=0;
 const thumbnails = views.map(([n,title],i)=>{
   const button=document.createElement('button'), img=new Image();
@@ -17287,12 +17287,15 @@ function syncGalleryVideo(idx){
     const v = document.createElement('video');
     v.dataset.src = url;
     v.src = url;
-    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('muted', ''); v.setAttribute('loop', ''); v.setAttribute('autoplay', '');
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
     v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;';
-    v.addEventListener('canplay', ()=>{ if (galleryVid === v){ v.style.opacity = '1'; v.play().catch(()=>{}); } }, {once:true});
+    const showVid = ()=>{ if (galleryVid === v){ v.style.opacity = '1'; v.play().catch(()=>{}); } };
+    v.addEventListener('loadeddata', showVid, {once:true});
+    v.addEventListener('canplay', showVid, {once:true});
     art.append(v);
+    v.load(); v.play().catch(()=>{});
     galleryVid = v;
   });
 }
