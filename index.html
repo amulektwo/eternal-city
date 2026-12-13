@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2320ffeef7ebf936cc95bd349a2c18df21d807152b8c5e5e6ec29aaf1b77ae2e';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ddfc2490c84955868151b5202c03b8d2a4d4cd52ab89b7700b3b0101b0cf4068';
 
 try {
 
@@ -1670,32 +1670,146 @@ const marbleTex = canvasTex(512, (g,w,h)=>{
 });
 marbleTex.wrapS = marbleTex.wrapT = THREE.RepeatWrapping;
 
-const pavingTex = canvasTex(1024, (g,w,h)=>{
-  g.fillStyle = '#f3ece0'; g.fillRect(0,0,w,h);
-  const cx=w/2, cy=h/2;
-  /* Phase 1 Sacred Materials: honed marble radial ashlar + double-bordered gold inlays (0 extra rng/rr) */
-  for (let r=26; r<w*.71; r+=34){
-    g.strokeStyle = 'rgba(204,170,96,.34)'; g.lineWidth = 2.6;
-    g.beginPath(); g.arc(cx,cy,r,0,TAU); g.stroke();
-    g.strokeStyle = 'rgba(246,232,196,.42)'; g.lineWidth = 1.1;
-    g.beginPath(); g.arc(cx,cy,r+3.5,0,TAU); g.stroke();
+/* Phase 18A: 2048x2048 Inlaid Mirror-Marble Plaza Pavement + Paired PBR Roughness/Metalness Maps.
+   Preserves the exact 900-step rng()/rr() consumption of pavingTex so city layout is 100% unchanged. */
+const pavingTex = canvasTex(2048, (g,w,h)=>{
+  const cx=w/2, cy=h/2, pxM=(w/2)/CITY_R;
+  const r18 = mulberry32(18001);
+  g.fillStyle = '#f4ecdc'; g.fillRect(0,0,w,h);
+
+  // 1. Alternating radial honed ivory & warm champagne marble ashlar wedges
+  const ringRadii = [17, 22, 27, 32, 37, 42, 48, 54, 59, 64, 71, 78, 86, 95, 104, 113, 120, 129];
+  for (let ri = 0; ri < ringRadii.length - 1; ri++){
+    const r0 = ringRadii[ri]*pxM, r1 = ringRadii[ri+1]*pxM;
+    const segs = ringRadii[ri] < 36 ? 48 : ringRadii[ri] < 64 ? 72 : 96;
+    for (let s = 0; s < segs; s++){
+      const a0 = s/segs*TAU, a1 = (s+1)/segs*TAU;
+      const alt = (ri + s) & 1;
+      // Grand Processional Ring (r=59..64) & Inner Plaza Accent (r=32..37) get rich slate-pearl contrast
+      let fill;
+      if (ri === 8) fill = alt ? '#e9dec8' : '#73859c';        // r=59..64 cathedral promenade
+      else if (ri === 3) fill = alt ? '#f7f0e2' : '#96a2b2';   // r=32..37 inner plaza ring
+      else if (ri < 9) fill = alt ? '#f8f2e4' : '#e7dac0';     // Plaza honed ivory / champagne checker
+      else fill = alt ? '#f4ecdc' : '#eadec6';                 // Outer district ashlar
+      g.fillStyle = fill;
+      g.beginPath();
+      g.arc(cx, cy, r1, a0, a1);
+      g.arc(cx, cy, r0, a1, a0, true);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = 'rgba(170,142,92,.26)';
+      g.lineWidth = 1.6;
+      g.stroke();
+    }
   }
-  for (let i=0;i<48;i++){
-    const a = i/48*TAU;
-    g.strokeStyle = i%4===0 ? 'rgba(208,174,98,.26)' : 'rgba(196,174,132,.14)';
-    g.lineWidth = i%4===0 ? 2.2 : 1.3;
-    g.beginPath(); g.moveTo(cx,cy);
-    g.lineTo(cx+Math.cos(a)*w, cy+Math.sin(a)*w); g.stroke();
+
+  // 2. Subtle Carrara marble veining across the entire plaza
+  g.strokeStyle = 'rgba(168,144,104,.13)'; g.lineWidth = 1.8;
+  for (let v = 0; v < 90; v++){
+    const x0 = r18()*w, y0 = r18()*h, ang = r18()*TAU, len = 90 + r18()*220;
+    g.beginPath(); g.moveTo(x0, y0);
+    g.quadraticCurveTo(x0 + Math.cos(ang+.4)*len*.5, y0 + Math.sin(ang+.4)*len*.5, x0 + Math.cos(ang)*len, y0 + Math.sin(ang)*len);
+    g.stroke();
   }
-  g.strokeStyle = 'rgba(218,178,66,.64)'; g.lineWidth = 7;
-  g.beginPath(); g.arc(cx,cy,60,0,TAU); g.stroke();
-  g.strokeStyle = 'rgba(244,218,136,.48)'; g.lineWidth = 2.2;
-  g.beginPath(); g.arc(cx,cy,68,0,TAU); g.stroke();
+
+  // 3. Twelve Radiant Gate Processional Avenues (every 30 deg: Tree -> 12 Gates, Sanctuary, Fountain, Causeway)
+  for (let k = 0; k < 12; k++){
+    const a = k * PI / 6;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(a);
+    const avW = 5.4 * pxM, rStart = 18 * pxM, rEnd = 118 * pxM;
+    // Checkered ivory & slate-gold runner along each avenue
+    const step = 3.2 * pxM;
+    for (let d = rStart; d < rEnd; d += step){
+      const even = Math.floor(d / step) % 2 === 0;
+      g.fillStyle = even ? '#f9f3e6' : '#ddd0b4';
+      g.fillRect(d, -avW*.42, step, avW*.84);
+      // Inlaid slate-sapphire diamond centerpiece in every other slab
+      if (even){
+        g.fillStyle = '#536c8a';
+        g.beginPath();
+        g.moveTo(d + step*.5, -avW*.22);
+        g.lineTo(d + step*.76, 0);
+        g.lineTo(d + step*.5, avW*.22);
+        g.lineTo(d + step*.24, 0);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = '#e5b854'; g.lineWidth = 1.6; g.stroke();
+      }
+    }
+    // Twin 24k golden inlaid rails framing each avenue
+    g.fillStyle = '#e4b347';
+    g.fillRect(rStart, -avW*.5, rEnd - rStart, 3.6);
+    g.fillRect(rStart, avW*.5 - 3.6, rEnd - rStart, 3.6);
+    g.fillStyle = '#fff5cc';
+    g.fillRect(rStart, -avW*.5 + 1, rEnd - rStart, 1.4);
+    g.fillRect(rStart, avW*.5 - 2.4, rEnd - rStart, 1.4);
+    g.restore();
+  }
+
+  // 4. Major Concentric 24k Gold & Sapphire-Slate Plaza Border Rings
+  for (const [rm, lw, col] of [
+    [17.5, 9, '#e4b347'], [22.0, 6, '#ebc05c'], [32.0, 5.5, '#e4b347'],
+    [37.0, 7.5, '#e4b347'], [54.0, 5, '#e4b347'], [59.0, 9.5, '#e4b347'],
+    [64.0, 9.5, '#e4b347'], [78.0, 5.5, '#deb04c'], [95.0, 5, '#d8ae52'], [113.0, 6, '#e4b347']
+  ]){
+    g.strokeStyle = col; g.lineWidth = lw;
+    g.beginPath(); g.arc(cx, cy, rm*pxM, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(255,248,214,.84)'; g.lineWidth = Math.max(1.5, lw*.30);
+    g.beginPath(); g.arc(cx, cy, rm*pxM, 0, TAU); g.stroke();
+  }
+
+  // 5. Preserve exact 900 rng()/rr() consumption so city layout/buildings/Tree never shift
   for (let i=0;i<900;i++){
-    g.fillStyle = `rgba(190,168,120,${rng()*.05})`;
+    g.fillStyle = `rgba(190,168,120,${rng()*.04})`;
     g.fillRect(rng()*w, rng()*h, rr(3,14), rr(3,14));
   }
 });
+pavingTex.anisotropy = 8;
+
+// Paired PBR Roughness & Metalness maps for satin-honed cathedral marble + gleaming 24k gold inlays
+const pavingRoughTex = canvasTex(1024, (g,w,h)=>{
+  const cx=w/2, cy=h/2, pxM=(w/2)/CITY_R;
+  // Satin-honed marble (~0.36) avoids sun-glare bloom blow-out while preserving warm architectural sheen
+  g.fillStyle = '#5c5c5c'; g.fillRect(0,0,w,h);
+  // Polished processional avenues (~0.28)
+  for (let k = 0; k < 12; k++){
+    const a = k * PI / 6;
+    g.save(); g.translate(cx, cy); g.rotate(a);
+    g.fillStyle = '#484848';
+    g.fillRect(18*pxM, -2.7*pxM, 100*pxM, 5.4*pxM);
+    g.restore();
+  }
+  // Gleaming 24k golden rings (~0.24)
+  for (const rm of [17.5, 22, 32, 37, 54, 59, 64, 78, 95, 113]){
+    g.strokeStyle = '#3d3d3d'; g.lineWidth = 4.2;
+    g.beginPath(); g.arc(cx, cy, rm*pxM, 0, TAU); g.stroke();
+  }
+});
+pavingRoughTex.colorSpace = THREE.NoColorSpace;
+pavingRoughTex.anisotropy = 8;
+
+const pavingMetalTex = canvasTex(1024, (g,w,h)=>{
+  const cx=w/2, cy=h/2, pxM=(w/2)/CITY_R;
+  // Marble is non-metallic (0.04); inlaid gold rings & avenue rails gleam warmly at ~0.68 metalness
+  g.fillStyle = '#0a0a0a'; g.fillRect(0,0,w,h);
+  for (const [rm, lw] of [[17.5,4.5],[22,3.2],[32,2.8],[37,3.8],[54,2.8],[59,4.8],[64,4.8],[78,3.0],[95,2.8],[113,3.2]]){
+    g.strokeStyle = '#aeaeae'; g.lineWidth = lw;
+    g.beginPath(); g.arc(cx, cy, rm*pxM, 0, TAU); g.stroke();
+  }
+  for (let k = 0; k < 12; k++){
+    const a = k * PI / 6;
+    g.save(); g.translate(cx, cy); g.rotate(a);
+    const avW = 5.4*pxM, rS = 18*pxM, rE = 118*pxM;
+    g.fillStyle = '#aeaeae';
+    g.fillRect(rS, -avW*.5, rE - rS, 2.0);
+    g.fillRect(rS, avW*.5 - 2.0, rE - rS, 2.0);
+    g.restore();
+  }
+});
+pavingMetalTex.colorSpace = THREE.NoColorSpace;
+pavingMetalTex.anisotropy = 8;
 
 const cloudTexSprite = canvasTex(256, (g,w,h)=>{
   /* cumulus: dense flat-bottomed core, soft top */
@@ -5572,7 +5686,12 @@ async function initTransfiguration(){
 ================================================================ */
 let groundMat = null;
 {
-  groundMat = new THREE.MeshStandardMaterial({ color:0xf6efe0, map:pavingTex, roughness:.44, metalness:.07, envMapIntensity:.48 });
+  groundMat = new THREE.MeshStandardMaterial({
+    color:0xfbf5e9, map:pavingTex,
+    roughness:1.0, roughnessMap:pavingRoughTex,
+    metalness:1.0, metalnessMap:pavingMetalTex,
+    envMapIntensity:.56
+  });
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(CITY_R, 96).rotateX(-PI/2),
     groundMat);
