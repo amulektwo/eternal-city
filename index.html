@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'9231c0999393ac01d7ba071c62baa034535f3df4e48f623cdf43cbb7fe8c61b8';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'44254857ca683b2a7a634b29f53a039de6e3be608fe557867ca518c20ddf1af3';
 
 try {
 
@@ -9811,17 +9811,76 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     pedGlory.userData.extOnly = true;
     scene.add(pedGlory);
   }
-  /* flying buttresses — piers + slanted struts */
+  /* flying buttresses — preserve exact collision circles; geometry upgraded in Phase 18B Sculta kit */
+  const buttressPlacements = [];
   for (const s of [-1,1]) for (let bx=50; bx<=80; bx+=7.5){
     const pz = s<0 ? Z0-3.4 : Z1+3.4;
-    const wz = s<0 ? Z0-.6 : Z1+.6;
-    P.white.push(xf(new THREE.BoxGeometry(1.3, 11, 1.3), bx, 5.5, pz));
-    P.gold.push(xf(new THREE.ConeGeometry(.85,2.2,4), bx, 12.1, pz));
-    const ang = Math.atan2(4, Math.abs(pz-wz));
-    const strut = new THREE.BoxGeometry(.8, .8, 5.2);
-    xf(strut, bx, 12.6, (pz+wz)/2, 0, 1,1,1, s<0 ? -ang : ang, 0);
-    P.white.push(strut);
+    const wz = s<0 ? Z0-1.0 : Z1+1.0;
+    buttressPlacements.push({ bx, wz, ry: s<0 ? 0 : PI });
     addCircle(bx, pz, 1.1);
+  }
+  /* PHASE 18B — Great Sanctuary Bespoke Sculta Gothic Portal Facade + 10x Instanced Flying Buttresses
+     (extOnly = true -> 0 interior tris at dais; +5 draw calls; preserves doorway, rose window & statues) */
+  {
+    const sancKit = new THREE.Group();
+    sancKit.name = 'SANCTUARY.phase18bKit';
+    scene.add(sancKit);
+    window.__SANCTUARY_KIT = { group: sancKit, loaded: false };
+    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
+      const gl = new GLTFLoader();
+      // Rich Chartres sapphire-gold stained glass so the 8 Gothic lancets harmonize with the Rose Window
+      const sancGlass = new THREE.MeshStandardMaterial({
+        color:0x4b7bb8, emissive:0x3a6ca8, emissiveIntensity:.48, roughness:.18, metalness:.14
+      });
+      const loadPortal = new Promise(resolve => {
+        gl.load('assets/models/sanctuary-portal-facade.glb', gltf => {
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse(o => {
+            if (!o.isMesh) return;
+            const nm = (o.name || o.material?.name || '').toLowerCase();
+            const mat = nm.includes('gold') ? MAT.gold : nm.includes('glass') ? sancGlass : MAT.white;
+            const geom = o.geometry.clone();
+            geom.applyMatrix4(o.matrixWorld);
+            const m = new THREE.Mesh(geom, mat);
+            m.position.set(X0 - 1.15, 0, CZ);
+            m.rotation.set(0, PI/2, 0);
+            m.castShadow = m.receiveShadow = false;
+            m.userData.extOnly = true;
+            sancKit.add(m);
+          });
+          resolve();
+        }, undefined, err => { console.warn('Phase 18B portal GLB error:', err); resolve(); });
+      });
+      const loadButtresses = new Promise(resolve => {
+        gl.load('assets/models/sanctuary-buttress.glb', gltf => {
+          const dummy = new THREE.Object3D();
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse(o => {
+            if (!o.isMesh) return;
+            const nm = (o.name || o.material?.name || '').toLowerCase();
+            const mat = nm.includes('gold') ? MAT.gold : MAT.white;
+            const geom = o.geometry.clone();
+            geom.applyMatrix4(o.matrixWorld);
+            const im = new THREE.InstancedMesh(geom, mat, buttressPlacements.length);
+            im.castShadow = im.receiveShadow = false;
+            im.userData.extOnly = true;
+            im.frustumCulled = false;
+            for (let i = 0; i < buttressPlacements.length; i++){
+              const bp = buttressPlacements[i];
+              dummy.position.set(bp.bx, 0, bp.wz);
+              dummy.rotation.set(0, bp.ry, 0);
+              dummy.scale.set(1, 1, 1);
+              dummy.updateMatrix();
+              im.setMatrixAt(i, dummy.matrix);
+            }
+            im.instanceMatrix.needsUpdate = true;
+            sancKit.add(im);
+          });
+          resolve();
+        }, undefined, err => { console.warn('Phase 18B buttress GLB error:', err); resolve(); });
+      });
+      Promise.all([loadPortal, loadButtresses]).then(()=>{ window.__SANCTUARY_KIT.loaded = true; });
+    });
   }
   /* clerestory windows seated on both true faces of the long walls,
      each pane framed in gold tracery */
