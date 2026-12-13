@@ -1103,7 +1103,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'886977620146cd1074bf7de290616ecbd751dc73046e2062b2ba78f0d9dc185b';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'fcde76ee2b8a0f4f9bfa11583029569b6b6bb63f9be2126643f91803e72dd917';
 
 try {
 
@@ -1145,10 +1145,27 @@ function xf(geo, px=0,py=0,pz=0, ry=0, sx=1,sy=null,sz=null, rx=0, rz=0){
   _v3.set(px,py,pz);
   _m4.compose(_v3,_q,_s3); geo.applyMatrix4(_m4); return geo;
 }
-function canvasTex(size, fn, w){
-  const c = document.createElement('canvas'); c.width = w||size; c.height = size;
-  fn(c.getContext('2d'), c.width, c.height);
-  const t = new THREE.CanvasTexture(c);
+const _texScratch = document.createElement('canvas');
+function canvasTex(size, fn, w, keepCanvas=false){
+  const W = w||size, H = size;
+  const c = keepCanvas ? document.createElement('canvas') : _texScratch;
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: !keepCanvas });
+  ctx.clearRect(0, 0, W, H);
+  fn(ctx, W, H);
+  let t;
+  if (keepCanvas){
+    t = new THREE.CanvasTexture(c);
+  } else {
+    const px = new Uint8Array(ctx.getImageData(0, 0, W, H).data);
+    t = new THREE.DataTexture(px, W, H, THREE.RGBAFormat);
+    t.flipY = true;
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    c.width = 1; c.height = 1;
+  }
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 /* two-centre gothic arch: pushes both arcs (local XY, apex up +Y at local x=0) */
@@ -3584,7 +3601,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
     const coastFace=canvasTex(256,(g,w,h)=>{
       g.fillStyle='#5b7b7e';g.fillRect(0,223,w,33);
       g.fillStyle='#efd191';g.fillRect(0,218,w,5);
-    },512);
+    },512,true);
     const ctx=coastFace.image.getContext('2d');
     const block=(list,x,z,y,w,d,h)=>{
       const g=new THREE.BoxGeometry(w,h,d);
@@ -8671,7 +8688,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     g.lineWidth=2.4;g.strokeStyle='#fff9dc';
     g.beginPath();g.moveTo(64,5);g.quadraticCurveTo(62,70,64,126);g.stroke();
     g.restore();
-  });
+  },undefined,true);
   // Preserve the 620 original clusters' seven layout draws each.
   for(let i=0;i<620*7;i++)rng();
   // Foliage is carried on paired leaflets along a fine gold rachis.
@@ -16967,12 +16984,13 @@ fullButton.onclick=()=> (document.fullscreenElement ? document.exitFullscreen() 
 const cityBgm = document.createElement('audio');
 cityBgm.id = 'cityBgm'; cityBgm.hidden = true;
 cityBgm.src = 'https://lively-cyan-frog-87.hostingersite.com/media/cinema/soundtrack.mp3';
-cityBgm.loop = true; cityBgm.preload = 'none'; cityBgm.volume = 0.55;
+cityBgm.loop = true; cityBgm.preload = 'auto'; cityBgm.volume = 0.72;
+cityBgm.setAttribute('playsinline', ''); cityBgm.setAttribute('webkit-playsinline', '');
 document.body.append(cityBgm);
 let bgmWanted = false, bgmDucked = false;
 const soundBtns = [selectView('#citySound'), document.getElementById('soundBtn')].filter(Boolean);
 function renderSoundBtns(){
-  const active = bgmWanted && !cityBgm.paused;
+  const active = bgmWanted && !bgmDucked;
   for (const b of soundBtns){
     b.classList.toggle('on', active);
     b.setAttribute('aria-pressed', String(active));
@@ -16982,15 +17000,19 @@ function renderSoundBtns(){
   }
 }
 function toggleCityBgm(){
-  if (bgmWanted && !cityBgm.paused){
+  if (bgmWanted){
     bgmWanted = false; bgmDucked = false;
     cityBgm.pause(); renderSoundBtns();
   } else {
     bgmWanted = true; bgmDucked = false;
-    cityBgm.volume = 0.55;
-    cityBgm.play().then(renderSoundBtns).catch(()=>{ bgmWanted = false; renderSoundBtns(); });
+    cityBgm.muted = false; cityBgm.volume = 0.72;
+    renderSoundBtns();
+    const p = cityBgm.play();
+    if (p && p.catch) p.catch(()=>{ bgmWanted = false; renderSoundBtns(); });
   }
 }
+cityBgm.addEventListener('playing', renderSoundBtns);
+cityBgm.addEventListener('pause', ()=>{ if (!bgmDucked) renderSoundBtns(); });
 function duckCityBgm(duck){
   if (duck){
     if (bgmWanted && !cityBgm.paused){ bgmDucked = true; cityBgm.pause(); renderSoundBtns(); }
