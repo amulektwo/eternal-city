@@ -297,3 +297,7 @@ The center remains occupied and sacred. The existing Tree has twelve root flares
 ## 2026-12-12 · Street of Gold standards · 011
 
 Eight banners centered at x ±3.59 and z 45.14, 57.14, 69.14, 81.14. Rails at y 5.25 are attached to the market awnings. The centerline is free of cloth and ropes. Existing stalls, lanterns and floor colliders remain occupied as before.
+
+## 2026-12-12 · Root goldwork
+
+The existing twelve fluted roots carry tapered gold sweeps in the Tree’s gold batch. No new footprint or collision volumes. Preserve the pool, material settings and canopy.

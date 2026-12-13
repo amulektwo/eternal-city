@@ -26,3 +26,7 @@ Rejected trial A. The non-indexed octahedral finial broke the indexed gold merge
 The street camera flagged a p05 luminance decline from 135 to 100 with larger sapphire fabric in the foreground. Excluding the union of sapphire pixels plus a two-pixel margin, 90.69% of the frame remained. Its p05 was 139→135, median 188→188 and p95 225→223. Gold paving held detail. Keep the new composition without changing exposure. The other ten daylight comparisons did not trigger review.
 
 Local evidence in evidence/eternal-refinement/codex/cycle-011. Use review.html for matched views, measurements.json for the camera poses and tier results, and daylight.json for luminance changes. The camera captures use Chrome on M4 with touch emulation for the mobile battery.
+
+## 011 follow-up · Golden roots
+
+Jason requested Leon’s root details on the published Tree with the lighting and canopy preserved. Adapted the alternating sweep and gold width from b1573a1 to the actual rings of the current fluted roots. Fine ends follow the waterline. The extra geometry costs 2,304 triangles in the pool view and zero additional draw calls. The fixed-camera daylight comparison against e942a9d flagged no views. Full evidence under evidence/eternal-refinement/codex/gilding. No global random draws or changes to the twelve suspension points.

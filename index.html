@@ -1067,7 +1067,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1d1d23e4df3fb47373b016f8dd850dc9245af21a7f9ad67b9690bb1a03c5cb9a';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'4eace6151bb3dc5c5af342daf4323554940d995883efa089b7841b22e9170af6';
 
 try {
 
@@ -7017,6 +7017,27 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const c=limb(trunkParts,root,[.05,.42,.87,.82,.66,.69,.94,.76,.54,.38],39,9,.09);
     const vein=root.map((q,i)=>q.clone().add(radial(a-1.9+i*.2,[0,.35,.79,.74,.62,.64,.85,.67,.48,.3][i],0)));
     limb(goldParts,vein,[.02,.06,.105,.14,.07,.12,.095,.08,.04,.018],30,5);
+    // Leon's alternating gold root sweep, fitted to the actual fluted
+    // buttress surface. Sample the nine-sided rings from pool to trunk.
+    const bark=trunkParts[trunkParts.length-1].attributes.position;
+    const gilding=[], widths=[];
+    for(let row=1;row<=9;row++){
+      const u=row/39, center=c.getPointAt(u), tangent=c.getTangentAt(u);
+      const yaw=Math.atan2(center.x,center.z);
+      const face=radial(yaw,1,1).projectOnPlane(tangent).normalize();
+      const sway=(j%2 ? 1 : -1)*.16;
+      face.applyAxisAngle(tangent,3*sway*Math.sin((row-1)*.94)+.14);
+      // Locate the face between adjacent spokes, including the seam.
+      const spoke=k=>new V().fromBufferAttribute(bark,row*10+k).sub(center);
+      const start=spoke(0).normalize(), across=spoke(2).projectOnPlane(start).normalize();
+      const angle=Math.atan2(face.dot(across),face.dot(start));
+      const slot=((angle+TAU)%TAU)*9/TAU, edge=Math.min(8,Math.floor(slot));
+      const anchor=spoke(edge).lerp(spoke(edge+1),slot-edge);
+      const width=[0,.008,.052,.088,.11,.12,.11,.09,.055,.006][row];
+      gilding.push(center.add(anchor).addScaledVector(face,width*.24));
+      widths.push(width);
+    }
+    limb(goldParts,gilding,widths,16,6,0);
     const fork=c.getPoint(.18);
     limb(trunkParts,[fork,radial(a-1.5,3.8,.84),radial(a-1.32,5.4,.19),radial(a-1.24,6.6,-.12)],[.46,.34,.18,.025],9,6);
     lower.push(limb(trunkParts,[root[9],radial(a-.03,13.4,26+s),radial(a-.07,17.8,27.3+s),radial(a-.10,20+garden()*2,26.8+s)],[.395,.29,.135,.018],11,6));

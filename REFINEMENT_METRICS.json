@@ -1201,5 +1201,201 @@
         "street"
       ]
     }
-  ]
+  ],
+  "root_integration": {
+    "baseline": "e942a9d",
+    "witness": "4eace6151bb3dc5c5af342daf4323554940d995883efa089b7841b22e9170af6",
+    "root_triangles": 2304,
+    "extra_draws": 0,
+    "camera_count": 38,
+    "desktop": {
+      "plaza": {
+        "triangles": 428673,
+        "draws": 261,
+        "median_fps": 60.0
+      },
+      "tree": {
+        "triangles": 433282,
+        "draws": 265,
+        "median_fps": 60.0
+      },
+      "street": {
+        "triangles": 290526,
+        "draws": 220,
+        "median_fps": 60.0
+      },
+      "nave": {
+        "triangles": 126278,
+        "draws": 227,
+        "median_fps": 60.0
+      },
+      "hall": {
+        "triangles": 74609,
+        "draws": 140,
+        "median_fps": 60.0
+      },
+      "dais": {
+        "triangles": 165726,
+        "draws": 253,
+        "median_fps": 60.0
+      },
+      "approach": {
+        "triangles": 644421,
+        "draws": 397,
+        "median_fps": 60.0
+      },
+      "vespers": {
+        "triangles": 428671,
+        "draws": 262,
+        "median_fps": 60.1
+      },
+      "noon": {
+        "triangles": 428671,
+        "draws": 260,
+        "median_fps": 60.0
+      },
+      "sanctuary": {
+        "triangles": 131434,
+        "draws": 222,
+        "median_fps": 60.0
+      },
+      "ring": {
+        "triangles": 473412,
+        "draws": 277,
+        "median_fps": 60.0
+      },
+      "causeway": {
+        "triangles": 642980,
+        "draws": 396,
+        "median_fps": 60.0
+      },
+      "court": {
+        "triangles": 353188,
+        "draws": 272,
+        "median_fps": 60.0
+      },
+      "gate": {
+        "triangles": 220483,
+        "draws": 149,
+        "median_fps": 60.0
+      },
+      "terrace": {
+        "triangles": 631399,
+        "draws": 407,
+        "median_fps": 60.0
+      },
+      "rampart": {
+        "triangles": 183254,
+        "draws": 118,
+        "median_fps": 60.0
+      }
+    },
+    "mobile": {
+      "plaza": {
+        "triangles": 400815,
+        "draws": 238,
+        "median_fps": 60.0
+      },
+      "tree": {
+        "triangles": 397456,
+        "draws": 235,
+        "median_fps": 60.0
+      },
+      "street": {
+        "triangles": 274315,
+        "draws": 198,
+        "median_fps": 60.0
+      },
+      "nave": {
+        "triangles": 110344,
+        "draws": 201,
+        "median_fps": 60.0
+      },
+      "hall": {
+        "triangles": 73168,
+        "draws": 134,
+        "median_fps": 60.0
+      },
+      "dais": {
+        "triangles": 152685,
+        "draws": 251,
+        "median_fps": 60.0
+      },
+      "approach": {
+        "triangles": 633501,
+        "draws": 395,
+        "median_fps": 60.0
+      },
+      "vespers": {
+        "triangles": 400813,
+        "draws": 238,
+        "median_fps": 60.0
+      },
+      "noon": {
+        "triangles": 400811,
+        "draws": 236,
+        "median_fps": 60.0
+      },
+      "sanctuary": {
+        "triangles": 110937,
+        "draws": 198,
+        "median_fps": 60.0
+      },
+      "ring": {
+        "triangles": 411133,
+        "draws": 238,
+        "median_fps": 60.0
+      },
+      "causeway": {
+        "triangles": 609082,
+        "draws": 385,
+        "median_fps": 60.0
+      },
+      "court": {
+        "triangles": 330667,
+        "draws": 250,
+        "median_fps": 60.0
+      },
+      "gate": {
+        "triangles": 220026,
+        "draws": 149,
+        "median_fps": 60.0
+      },
+      "terrace": {
+        "triangles": 620481,
+        "draws": 407,
+        "median_fps": 60.0
+      },
+      "rampart": {
+        "triangles": 181893,
+        "draws": 116,
+        "median_fps": 60.0
+      }
+    },
+    "gates": {
+      "gate0": 641842,
+      "gate1": 644370,
+      "gate2": 638543,
+      "gate3": 645195,
+      "gate4": 632567,
+      "gate5": 607526,
+      "gate6": 651799,
+      "gate7": 633166,
+      "gate8": 643839,
+      "gate9": 650791,
+      "gate10": 648226,
+      "gate11": 643837,
+      "dome": 36045,
+      "dais": 164085,
+      "arcade": 294240,
+      "highway": 154081,
+      "sky": 595268,
+      "north": 622510
+    },
+    "door_probes_unchanged": 300,
+    "errors": 0,
+    "red_tree_pixels": 0,
+    "scroll144": "bc797d33ac634674",
+    "fruit_taps": 12
+  }
 }

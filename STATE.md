@@ -1475,3 +1475,7 @@ Based on 6bb1075. The Seer requested an expanded golden Tree with abundant white
 ## 2026-12-12 · 011 · Street of Gold
 
 Kept locally over 8af0ae4. Paired sapphire banners clear the Tree sightline. See ETERNAL_REFINEMENT_LEDGER.md and REFINEMENT_METRICS.json for costs and acceptance. Leon's Tree branch remains separate. Next review is plaza wayfinding.
+
+## 2026-12-12 · Street of Gold and Tree root integration
+
+Combined e942a9d with Leon’s root vein motif from b1573a1 on the existing Tree at 8af0ae4. No lighting, canopy, binding or collider changes. Two Metal tiers, 300 doorway probes, twelve touch targets, 144 checksum, twelve gates and six supplementary views passed. See REFINEMENT_METRICS.json under root_integration. Physical iPad pending.
