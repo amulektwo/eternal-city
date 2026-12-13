@@ -309,3 +309,7 @@ Eight non-colliding water curtains follow painted crest bearings on the r900 pan
 ## 2026-12-13 · Phase XV · Beyond the Living Sea
 
 Reserve the waterfronts near bearings −0.96 and 2.00 radians, roughly r689–907. Western gold spires and eastern blue domes flank canals. These are flyby sets with no landing surfaces or colliders. Keep the shores tour paths open. Fine geometry cuts at 395 m. Water reflections use a separate skyline approximation.
+
+## 2026-12-13 · Phase XVI · Walking the two shores
+
+The Phase XV flyby-only designation is superseded for the two canal districts. In local coordinates rotated by −0.96 or 2 radians, reserve both promenades at |x| 9–15 from z714 to z865, bridge axes z743 and 795, the upper crossing z824–834 and the two stair runs z749–766.6 and 800.5–819.6. Walk surfaces are y4.015, 13.015 and 22.015. The camera follows shoreFloor and advanceShore with shoreSafe checking tower and gallery footprints. Preserve deck clearance, stair entrances and the edge limits. The sea stairs at the front and rear scenery remain outside the walks.

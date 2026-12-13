@@ -1487,3 +1487,7 @@ Based on e61b590. Jason redirected work from the Tree to the sky, living sea and
 ## 2026-12-13 · Phase XV · Beyond the Living Sea
 
 Local candidate based on 214be1b. Celestial Voyages → Beyond the Living Sea visits two unnamed coastal cities in four shots over 72 seconds. Daylight now shows drifting constellations, spirals, auroral bands and planetary detail. The Tree, walking routes, scrolls and daylight settings stay unchanged.
+
+## 2026-12-13 · Phase XVI · Walking the two shores
+
+Local checkpoint on 8e708e4. Celestial Voyages now offers Land west and Land east. Beyond the Living Sea offers the current shore. Use the walking controls on either shore, Visit east or Visit west to cross the sea, and Return to restore the original home pose. These are exterior walks. The central city physics and scrolls are unchanged.

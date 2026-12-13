@@ -52,3 +52,7 @@ The Tree and pool are on hold at Jason’s request. The prior 012 wayfinding and
 ## 2026-12-13 · Phase XV · Beyond the Living Sea
 
 Local only. Evidence under evidence/eternal-refinement/codex/xv includes review.html, Beyond-the-Living-Sea.mp4 and measurements.json. Check the shores tour in Celestial Voyages on physical iPad next. Hold publication for approval. Preserve the Tree and Mountain Falls.
+
+## 2026-12-13 · Phase XVI · Walking the two shores
+
+Local only. See evidence/eternal-refinement/codex/xvi/review.html and measurements.json. Integrate Leon’s façade work separately. Preserve the landing routes and test both touch controls and the return pose. Keep the Tree on hold.

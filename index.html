@@ -851,6 +851,15 @@
 #tourBox time{float:right;color:#d8be8b;font:14px Georgia}
 #tourBox button:focus-visible{outline:2px solid #ffda85;outline-offset:-3px}
 #tourClose{float:right;width:42px;height:42px;font-size:24px;color:#efd691;background:none;border:0;cursor:pointer;margin:9px}
+#shorePick{display:flex;border-block:1px solid #ecc67844}
+#shorePick button{flex:1;font:16px Cinzel,serif;color:#ffe4a3;cursor:pointer;padding:12px 0;background:#bc813123;border:none}
+#shorePick button+button{border-left:1px solid #ecc67844;background:#417db338}
+#shorePick button:hover{background:#d1af6140}
+#shorePick small{display:block;color:#f4edd7;font:italic 16px 'EB Garamond',serif}
+#flightCtl #shoreLand,#flightCtl #shoreOther{background:#ffde91;color:#231809;letter-spacing:.05em}
+#shoreFoot{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);color:#ffe7ad;font:13px Cinzel,serif;white-space:nowrap;padding:5px 14px;background:#102531e8;border-radius:15px;margin-bottom:6px}
+.ashore #flightCtl button{white-space:nowrap;padding:12px 14px;letter-spacing:.06em}
+@media(max-width:740px){.ashore #flightCtl{bottom:165px}.onRide #flightCtl{flex-wrap:wrap;width:94vw;justify-content:center}}
 #freeSea{width:100%;font:16px Georgia;color:#fff4cf;background:#22757a66;border:0;border-bottom:1px solid #eacd8844;text-align:left;padding:14px 22px;cursor:pointer}
 #tourFoot{color:#dfcea8}
 #voyageShade{position:fixed;inset:0;z-index:9;background:#fff4d9;pointer-events:none;opacity:0}
@@ -947,7 +956,7 @@
     <button id="voyageSpeed" aria-label="Playback speed">1×</button><button id="voyageWalk" hidden>Walk freely</button>
     <span id="voyageProgress"></span>
   </div>
-  <button id="flyTour">TOUR</button>
+  <span id="shoreFoot" hidden></span><button id="shoreOther" hidden></button><button id="shoreLand" hidden>Land west</button><button id="flyTour">TOUR</button>
   <button id="flyOrbit">ORBIT</button>
   <button id="flyReturn">RETURN</button>
 </div>
@@ -963,6 +972,7 @@
   <div id="tourVeil"></div>
   <div id="tourBox">
     <button id="tourClose" aria-label="Close tours">×</button><h3>Celestial Voyages</h3>
+    <div id="shorePick"><button data-shore="west">Land west<small>Golden spires</small></button><button data-shore="east">Land east<small>Blue domes</small></button></div>
     <button id="freeSea">✧　Walk freely on the water　→</button>
     <div id="tourList"></div>
     <div id="tourFoot">Tap the sky to pause · Return brings you home</div>
@@ -1067,7 +1077,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'16e6fd34151856ae5b5bcc98f603037c43b8351fca8d4b5f0f61a3685b8d6dd3';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'4c660833517a0533ef7a0e22945f182a6a1dc3e7add25a0414a1c21c88a1db3e';
 
 try {
 
@@ -2802,6 +2812,8 @@ const cloudSprites = [];
   }
 }
 
+const shorePorts=[],shoreUp=new THREE.Vector3(0,1,0);
+const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
 /* XI · Kolob. Metres relative to the street. The coast and its reflected
    rays share a world cylinder so the horizon tracks the camera in flight. */
 {
@@ -3315,7 +3327,7 @@ const cloudSprites = [];
     add('azure',safeMerge(glass),new THREE.MeshStandardMaterial({map:lanternWindows,emissive:0x061625,roughness:.27}))];
   tickers.push(()=>{for(const m of galleryParts)m.visible=Math.hypot(camera.position.x,camera.position.z)>215;});
 
-  // Two independent shorelines, measured from the Tree. No street colliders.
+  // Two independent shorelines, measured from the Tree. Share tower and gallery footprints with the pedestrian paths.
   // A repeated bay on each drum supplies layered marble ribs and jewel glass.
   const baySkin=canvasTex(512,(c,w,h)=>{
     const plaster=c.createLinearGradient(0,0,w,0);
@@ -3348,6 +3360,8 @@ const cloudSprites = [];
   const bronze=new THREE.MeshStandardMaterial({color:0xce8029,roughness:.38,metalness:.52,emissive:0x61431a});
   const pierStone=new THREE.MeshStandardMaterial({color:0xe9cf9d,roughness:.74,emissive:0x211809});
   for(const [angle,east] of [[-.96,false],[2,true]]){
+    const port={angle,east,towers:[],blocks:[]};
+    shorePorts.push(port);
     const rngBay=mulberry32(east?1503:1501);
     const stone=[],bays=[],roofs=[],trim=[],lace=[],columns=[],arches=[];
     const seaGlass=new THREE.MeshStandardMaterial({color:0x48727b,roughness:.62,emissive:0x123338});
@@ -3366,6 +3380,7 @@ const cloudSprites = [];
       list.push(g.translate(x,y+h/2,z));
     }
     function tower(x,z,y,r,h,dome,hero=false){
+      port.towers.push({x,z,r2:(r*1.07+.46)**2});
       const n=hero?16:8, top=y+h;
       drum(bays,x,z,y,r,h,n);
       drum(trim,x,z,top-.66,r*1.12,1.26,n);
@@ -3416,10 +3431,42 @@ const cloudSprites = [];
         const x=side*(width/2+14);
         block(stone,x,front+27,deck-1.3,width,54,2.7);
         block(arches,x,front+30,(deck-16)/2,width,48,deck+12);
+        // Continuous marble quay. Keep the trim below the sole plane.
+        const surface=deck+1.015;
+        block(stone,side*11.25,front+26.6,surface-1.46,4.6,54,2.92);
+        block(trim,side*9,front+26.6,surface-.5,.18,54,.32);
+        // Follow the twin gold lines from each bridge to its stair.
+        const end=row<2?shoreStairs[row].from:865;
+        for(const xLine of [10.25,13.75]){
+          block(trim,side*xLine,(front+end)/2,surface+.006,.092,end-front,.012);
+        }
+        for(let z=front+2;z<end-1;z+=4){
+          for(const xLine of [10.25,13.75]){
+            trim.push(new THREE.BoxGeometry(.39,.018,.39).rotateY(PI/4).translate(side*xLine,surface+.01,z));
+          }
+        }
+        const crossing=[743,795,827][row];
+        const stop=row<2?shoreStairs[row].from:823;
+        for(const [a,b] of [[front-.4,Math.min(stop,crossing-4)],[crossing+4,stop]]){
+          if(b<=a)continue;
+          block(stone,side*9.16,(a+b)/2,surface+.38,.38,b-a,.76);
+          block(trim,side*9.16,(a+b)/2,surface+.8,.45,b-a,.1);
+        }
+        if(row<2){
+          const {from,to,y}=shoreStairs[row],run=(to-from)/36;
+          for(let n=0;n<36;n++){
+            const z=from+(n+.5)*run;
+            block(stone,side*12,z,y+(n+1)*.125-.03,6,run+.005,(n+1)*.25+.06);
+            block(trim,side*12,z-run/2+.028,y+(n+1)*.25,5.34,.058,.018);
+            for(const edge of [9.15,14.85]){
+              block(stone,side*edge,z,y+(n+1)*.25+.4,.36,run,.84);
+              block(trim,side*edge,z,y+(n+1)*.25+.87,.42,run,.1);
+            }
+          }
+        }
         for(let j=0;j<8;j++){
           const zz=front+4+j*6.5;
-          block(columns,side*14,zz,(deck-14)*.5,1.6,1.25,deck+14);
-          block(lace,side*14,zz,deck+.6,1.9,1.5,1.25);
+          block(columns,side*10,zz,(deck-14)*.5,1.6,1.25,deck+14);
         }
         // Fluted water arcade: each bay has a recessed blue vault.
         const baysN=side<0&&!east?7:9;
@@ -3447,6 +3494,7 @@ const cloudSprites = [];
         // An inhabited silhouette between the towers, aligned to their axes.
         if(row<2){
           const w=(count-1)*18;
+          port.blocks.push({x:side*(24+w/2),z:front+23,w:w/2+.46,d:6.46});
           const g=new THREE.BoxGeometry(w,11,12);
           for(let j=0;j<g.attributes.uv.count;j++)
             g.attributes.uv.setX(j,g.attributes.uv.getX(j)*Math.round(w/4));
@@ -3466,15 +3514,17 @@ const cloudSprites = [];
     block(stone,10,887,4,158,41,35);
     // Vaulted crossing and central stepped sanctuary at the head of the canal.
     for(const z of [743,795]){
-      block(stone,0,z,z===743?5:14,31,8,2);
-      block(trim,0,z,z===743?6:15,31,8.4,.45);
-      const y=z===743?6:15;
+      const y=z===743?4.015:13.015;
+      block(stone,0,z,y-1.1,18.2,8,2);
+      block(trim,0,z,y-.12,18.2,8.04,.24);
+      for(const edge of [-3.1,3.1])block(lace,0,z+edge,y+.008,18,.1,.016);
       for(const face of [-4,4]){
-        block(lace,0,z+face,y+1.6,31,.35,.31);
-        for(let i=-7;i<=7;i++)block(columns,i*2,z+face,y+.84,.25, .25,1.68);
+        block(lace,0,z+face,y+1.12,18.4,.3,.22);
+        for(let i=-6;i<=6;i++)block(columns,i*1.5,z+face,y+.56,.25,.25,1.12);
+        stone.push(new THREE.TorusGeometry(9,.85,5,16,PI).translate(0,y-10,z+face));
       }
-      for(const face of [-4,4])stone.push(new THREE.TorusGeometry(14,1.1,5,16,PI).translate(0,z===743?-9:0,z+face));
     }
+    block(stone,0,829.5,21.75,19,13,.53);
     block(stone,0,856,5,32,66,33);
     for(let i=0;i<12;i++)block(stone,0,812+i,-5+i*.89,27,1.1,14+i*1.78);
     tower(0,855,21,17,66,east,true);
@@ -13399,10 +13449,16 @@ let voyageRate=1, held=false, voyageEnd=false;
 function syncVoyage(){
   const ride=FLIGHT.tour && (FLIGHT.mode==='tour'||FLIGHT.next==='tour');
   const free=FLIGHT.mode==='water';
+  const ashore=FLIGHT.mode==='shore';
+  shoreLand.hidden=!(ride&&FLIGHT.tour.key==='shores');
+  shoreOther.hidden=shoreFoot.hidden=!ashore;
+  if(ashore)shoreOther.textContent=shoreWalk.port.east?'Visit west':'Visit east';
+  flyOrbitBtn.hidden=ashore;
+  document.body.classList.toggle('ashore',ashore);
   voyageCtl.hidden=!ride;
   voyageWalk.hidden=!(ride && FLIGHT.tour.key==='walking');
   voyagePause.textContent=voyageEnd?'Replay':held?'Resume':'Pause';
-  document.body.classList.toggle('onSea',free);
+  document.body.classList.toggle('onSea',free||ashore);
   document.body.classList.toggle('onRide',!!ride);
   if(!ride){held=false;voyageEnd=false;voyageShade.style.opacity='0';}
 }
@@ -13422,6 +13478,10 @@ function showShot(T,u){
     q=chapter;
     if(elapsed<=q.sec)break;
     elapsed-=q.sec;
+  }
+  if(T.key==='shores'){
+    const label=u*T.dur>=38?'Land east':'Land west';
+    if(shoreLand.textContent!==label)shoreLand.textContent=label;
   }
   const f=Math.min(1,elapsed/q.sec);
   const w=f-Math.sin(TAU*f)*(q.sec>40?.14:.46)/TAU;
@@ -13456,6 +13516,82 @@ function freeSea(){
 }
 voyageWalk.onclick=freeSea;
 document.getElementById('freeSea').onclick=freeSea;
+// A shore walk owns the camera just like walking on water. Home stays parked
+// in the main physics world, even when switching banks, cities or voyages.
+const shoreWalk={port:null,x:0,z:0,arrival:0};
+const shorePick=document.getElementById('shorePick');
+const shoreLand=document.getElementById('shoreLand');
+const shoreOther=document.getElementById('shoreOther');
+const shoreFoot=document.getElementById('shoreFoot');
+function shoreFloor(x,z){
+  const a=Math.abs(x);
+  if(a<=14.75)for(const stair of shoreStairs){
+    if(z>=stair.from && z<stair.to)
+      return stair.y+9*(z-stair.from)/(stair.to-stair.from);
+  }
+  return z>=819.6?22.015:z>=766.6?13.015:4.015;
+}
+function shoreSafe(port,x,z){
+  const a=Math.abs(x);
+  if(z<714.35||z>865.5||a>(!port.east&&x<0?87.55:111.55))return false;
+  if(a<9.65 && !(Math.abs(z-743)<=3.35||Math.abs(z-795)<=3.35||z>=823.75))return false;
+  for(const stair of shoreStairs){
+    if(z>stair.from-.35 && z<stair.to+.35 && a>14.25 && a<15.35)return false;
+    if(Math.abs(z-stair.to)<.54 && a>=14.25)return false;
+  }
+  if(a<6.7&&z>=834)return false;
+  for(const b of port.blocks){
+    if(Math.abs(x-b.x)<b.w && Math.abs(z-b.z)<b.d)return false;
+  }
+  for(const b of port.towers){
+    if((x-b.x)**2+(z-b.z)**2<b.r2)return false;
+  }
+  return true;
+}
+function advanceShore(p,dx,dz){
+  const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.16));
+  for(let i=0;i<n;i++){
+    if(shoreSafe(p.port,p.x+dx/n,p.z))p.x+=dx/n;
+    if(shoreSafe(p.port,p.x,p.z+dz/n))p.z+=dz/n;
+  }
+}
+function walkShore(dt){
+  const p=shoreWalk,port=p.port;
+  if(p.arrival>0)p.arrival=Math.max(0,p.arrival-dt/1.7);
+  else if(!readerOpen && !seekOpen){
+    const mx=touchMove.x+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft));
+    const mz=touchMove.y+Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp));
+    const d=dt*(keys.ShiftLeft||keys.ShiftRight?11:5.6)/Math.max(1,Math.hypot(mx,mz));
+    const a=player.yaw-port.angle;
+    advanceShore(p,d*(mx*Math.cos(a)+mz*Math.sin(a)),d*(mz*Math.cos(a)-mx*Math.sin(a)));
+  }
+  const f=p.arrival*p.arrival*(3-2*p.arrival);
+  camera.position.set(p.x,shoreFloor(p.x,p.z)+1.7+f*13,p.z-f*36).applyAxisAngle(shoreUp,port.angle);
+  camera.rotation.set(player.pitch-.38*f,player.yaw,0,'YXZ');
+  const label=(port.east?'East · ':'West · ')+(p.z>=819.6?'Upper court':p.z>=766.6?'Middle terrace':'Waterfront');
+  if(shoreFoot.textContent!==label)shoreFoot.textContent=label;
+}
+function landShore(east){
+  if(!started||readerOpen||seekOpen||glide.active||paused)return;
+  const port=shorePorts[+east];
+  if(FLIGHT.mode==='none'){
+    FLIGHT.savedYaw=player.yaw;FLIGHT.savedPitch=player.pitch;
+  }
+  closeTourScroll();closeGatePanel();
+  WAYWALK.active=false;FLIGHT.mode='shore';FLIGHT.next=null;FLIGHT.tour=null;
+  Object.assign(shoreWalk,{port,x:east?-12:12,z:718,arrival:PREFERS_STATIC?0:1});
+  player.yaw=port.angle+PI;player.pitch=.12;
+  setTourCap(null);setFlightChips();walkShore(0);
+  aerialBtnEl.classList.add('on');dotEl.style.display='none';
+  if(document.pointerLockElement)document.exitPointerLock();
+}
+shorePick.onclick=e=>{
+  const b=e.target.closest('[data-shore]');
+  if(b)landShore(b.dataset.shore==='east');
+};
+shoreOther.onclick=()=>landShore(!shoreWalk.port.east);
+shoreLand.onclick=()=>landShore(FLIGHT.tourU*FLIGHT.tour.dur>=38);
+
 function walkSea(dt){
   const mx=touchMove.x+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft));
   const mz=touchMove.y+Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp));
@@ -13497,7 +13633,7 @@ function enterAerial(){
 }
 function startFlightReturn(){
   if (FLIGHT.mode === 'none') return;
-  if(FLIGHT.mode==='water'||FLIGHT.tour?.shots){
+  if(FLIGHT.mode==='shore'||FLIGHT.mode==='water'||FLIGHT.tour?.shots){
     camera.position.copy(player.pos);camera.rotation.set(FLIGHT.savedPitch,FLIGHT.savedYaw,0,'YXZ');
     aerialBtnEl.classList.remove('on');landFlight();return;
   }
@@ -13536,6 +13672,7 @@ function applyFlight(t, dt){
     Math.hypot(touchMove.x, touchMove.y) > .08;
   if (userIn && FLIGHT.mode==='tour' && !held) toggleVoyage();
   else if(userIn && FLIGHT.mode==='orbit')flightPauseHere();
+  if(FLIGHT.mode==='shore'){if(tourPanelEl.hidden && gatePanelEl.hidden)walkShore(dt);return;}
   if(FLIGHT.mode==='water'){if(tourPanelEl.hidden && gatePanelEl.hidden)walkSea(dt);return;}
   if(FLIGHT.mode==='tour' && (!tourPanelEl.hidden || !gatePanelEl.hidden || held))return;                        /* the pilgrim's hand is sovereign */
   switch (FLIGHT.mode){
@@ -16197,6 +16334,9 @@ function watchdog(t, dt){
   wdCooldownUntil = t + 6;
 }
 
+// From the far shores keep the central silhouette but omit fine applied trim.
+const distantTrim=scene.children.filter(o=>/^(CITY[.]arch|LACE[.]|GATES[.]monument|TREE[.]plazaCraft|SKYLINE[.]crownCraft)/.test(o.name));
+const shoreHidden=[];
 const _sd = new THREE.Vector3();
 let frameI = 0;
 function animate(){
@@ -16326,12 +16466,16 @@ function animate(){
   }
   RIVER.mirAmp.value += (((MIRROR.on && MIRROR.near) ? 1 : 0) - RIVER.mirAmp.value) * Math.min(1, dt*3);
 
+  if(FLIGHT.mode==='shore'){
+    for(const o of distantTrim)if(o.visible){shoreHidden.push(o);o.visible=false;}
+  }
   const eye=camera.position;
   if (_inSanct && eye.x>42.5 && eye.x<85.9 && eye.z>-20.9 && eye.z<8.9 && eye.y>.4)
     renderPortal();
   else if(inDistrictRoom(eye)) renderPortal(true,true);
   else if(HALL.inside) renderPortal(true); // no doorway clip inside the rotunda
   else renderPortal(true,false,true);
+  while(shoreHidden.length)shoreHidden.pop().visible=true;
 }
 
 addEventListener('resize', ()=>{
@@ -16350,6 +16494,7 @@ renderer.setAnimationLoop(animate);
 ================================================================ */
 window.__CITY = {
   THREE, scene, camera, player, keys, fruits,
+  shoreWalk, shoreSafe, shoreFloor, advanceShore, shorePorts,
   flight: FLIGHT, enterAerial, startFlightReturn, flyToGate,   /* THE SEER'S WINGS — test handles */
   get flightMode(){ return FLIGHT.mode + (FLIGHT.next ? '→'+FLIGHT.next : ''); },
   /* P-C — THE PREPARED HOUSES: every figure-slot, its status, its anchors */

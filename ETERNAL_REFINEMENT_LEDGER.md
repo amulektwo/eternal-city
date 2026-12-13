@@ -38,3 +38,7 @@ The user paused the Tree and plaza. Scenery now has two unnamed worlds, eternal 
 ## 2026-12-13 · Phase XV · Beyond the Living Sea
 
 Replaced the first flat quays with arcades and steps, softened the grid in the aurora and broke up reflections. Metal median FPS across standard views reached at least 59.9 on both desktop and simulated touch. Gate 9 reached 676,483 triangles. All 300 doorway probes matched. Scroll 144 passed and no console errors were recorded. New flight sampled clearance 9.0 m (test capped at 25 m). No physical iPad test.
+
+## 2026-12-13 · Phase XVI · Walking the two shores
+
+Lowered both crossings per port, added stone quays with twin gold guides, stair flights and upper court crossings. Fine central trims are skipped during shore walks. Desktop walk samples reached a low of 56.0 FPS and emulated touch 57.1 on M4. Tested direct landings, both banks and bridges, route to the upper courts, water and tower boundaries, city transfer, return, scroll 144 and 300 doorway probes. No physical iPad run.
