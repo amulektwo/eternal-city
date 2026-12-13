@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ddfc2490c84955868151b5202c03b8d2a4d4cd52ab89b7700b3b0101b0cf4068';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f4033f760c51ef96c8aa609554c7ec2e872b951cc254e3dc376768e5c8359525';
 
 try {
 
@@ -2846,7 +2846,8 @@ const skyUni = {
       varying vec3 vDir;
       void main(){
         vDir = position;
-        gl_Position = projectionMatrix * vec4(mat3(viewMatrix)*position,1.0);
+        vec4 p = projectionMatrix * vec4(mat3(viewMatrix)*position,1.0);
+        gl_Position = vec4(p.xy, p.w * 0.999999, p.w);
       }`,
     fragmentShader: `
       ${distantWorlds}
@@ -11331,74 +11332,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const r = Math.hypot(x,z), a = angOf(x,z);
     return (r>=117 && r<=138.5 && angDiff(a,TERR_A)<=TERR_HALF) ? .25 : -Infinity;
   });
-  /* gold filigree railing — split cleanly around Gate 7 (210° ASHER) & Gate 8 (240° ISSACHAR) bridge mouths */
-  const g7 = 7*PI/6, g8 = 8*PI/6, brGap = .036;
-  const terrSpans = [[th0, g7 - brGap], [g7 + brGap, g8 - brGap], [g8 + brGap, th1]];
-  const railArc = (a0, a1, rad, y, segs)=>{
-    const pts = [];
-    for (let i=0;i<=segs;i++){
-      const a = a0 + (a1-a0)*i/segs;
-      pts.push(new THREE.Vector3(Math.sin(a)*rad, y, Math.cos(a)*rad));
-    }
-    return new THREE.CatmullRomCurve3(pts);
-  };
-  const posts = [], railSegs = [];
-  for (const [a0, a1] of terrSpans){
-    const arcN = Math.max(4, Math.round((a1 - a0) / .028));
-    P.gold.push(new THREE.TubeGeometry(railArc(a0, a1, TERR_RAIL, 1.45, arcN), arcN*2, .09, 6));
-    P.gold.push(new THREE.TubeGeometry(railArc(a0, a1, TERR_RAIL, .85, arcN), arcN*2, .07, 6));
-    const startIdx = posts.length;
-    const postN = Math.max(1, Math.round((a1 - a0) / .034));
-    for (let i=0;i<=postN;i++){
-      const a = a0 + (a1-a0)*i/postN;
-      posts.push([Math.sin(a)*TERR_RAIL, Math.cos(a)*TERR_RAIL]);
-    }
-    for (let i=startIdx; i<posts.length-1; i++) railSegs.push([posts[i], posts[i+1]]);
-  }
-  const dd = new THREE.Object3D();
-  const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(.08,.11,1.5,6), MAT.gold, posts.length);
-  posts.forEach(([x,z],i)=>{ dd.position.set(x,1.0,z); dd.updateMatrix(); postI.setMatrixAt(i,dd.matrix); });
-  postI.frustumCulled = false;
-  scene.add(postI);
-  /* Phase 10D: Waterfall Terrace openwork golden filigree balustrade panels + pearl post finials (extOnly) */
-  {
-    const tRail = [], tPearl = [];
-    for (const [[ax, az], [bx, bz]] of railSegs){
-      const len = Math.hypot(bx - ax, bz - az);
-      const yaw = Math.atan2(bx - ax, bz - az) + PI/2;
-      tRail.push(xf(new THREE.PlaneGeometry(len, 1.06), (ax+bx)*.5, .90, (az+bz)*.5, yaw));
-    }
-    for (const [px, pz] of posts){
-      tPearl.push(xf(new THREE.SphereGeometry(.12, 6, 5), px, 1.80, pz));
-    }
-    const trM = new THREE.Mesh(safeMerge(tRail), P9_MAT.balconyRail);
-    const tpM = new THREE.Mesh(safeMerge(tPearl), INT_MAT.pearlStone);
-    trM.name = 'TERRACE.balustradeFiligree'; tpM.name = 'TERRACE.balustradeFinials';
-    trM.userData.extOnly = true; tpM.userData.extOnly = true;
-    scene.add(trM, tpM);
-  }
-  const ringAngles = [];
-  for (const [a0, a1] of terrSpans){
-    const cnt = Math.max(1, Math.round((a1 - a0) / .022));
-    for (let i=0;i<cnt;i++) ringAngles.push(a0 + (a1 - a0)*(i + .5)/cnt);
-  }
-  const ringI = new THREE.InstancedMesh(new THREE.TorusGeometry(.16,.035,5,10), MAT.gold, ringAngles.length);
-  ringAngles.forEach((a, i)=>{
-    dd.position.set(Math.sin(a)*TERR_RAIL, 1.15, Math.cos(a)*TERR_RAIL);
-    dd.rotation.set(0, a, 0); dd.updateMatrix();
-    ringI.setMatrixAt(i, dd.matrix);
-  });
-  dd.rotation.set(0,0,0);
-  ringI.frustumCulled = false;
-  scene.add(ringI);
-  /* radial side rails + colliders */
-  for (const a of [th0, th1]){
-    const ax = Math.sin(a)*119, az = Math.cos(a)*119;
-    const bx = Math.sin(a)*TERR_RAIL, bz = Math.cos(a)*TERR_RAIL;
-    const pts = [new THREE.Vector3(ax,1.45,az), new THREE.Vector3(bx,1.45,bz)];
-    P.gold.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 4, .09, 6));
-    addSeg(ax,az,bx,bz,.35);
-  }
+  /* Waterfall Terrace outer perimeter kept clean and open (invisible TERR_RAIL clamp at L14006 preserves walking safety) */
   /* braziers */
   for (const a of [TERR_A-.22, TERR_A+.22]){
     const x = Math.sin(a)*126, z = Math.cos(a)*126;
