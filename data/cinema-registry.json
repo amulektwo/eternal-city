@@ -1,8 +1,14 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "baseUrl": "https://lively-cyan-frog-87.hostingersite.com/media/cinema",
   "gallery": {
-    "3": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-04-golden-way.mp4"
+    "0": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-01-temple-court.mp4",
+    "1": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.mp4",
+    "2": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-03-living-waters.mp4",
+    "3": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-04-golden-way.mp4",
+    "4": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-05-pearl-gate.mp4",
+    "5": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-06-sanctuary.mp4",
+    "6": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-07-city-overlook.mp4"
   },
   "scrolls": {
     "144": {
@@ -69,6 +75,76 @@
       "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/731.mp4",
       "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/731.webp",
       "durationSec": 8.0,
+      "status": "ready"
+    },
+    "035": {
+      "wave": 1,
+      "tier": "library",
+      "kind": "cinema",
+      "title": "The Two Darknesses — Temple Court Vision",
+      "location": "Gate 3 — Creation, Intelligences & Elemental Law",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-01-temple-court.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-01-temple-court.webp",
+      "status": "ready"
+    },
+    "0009": {
+      "wave": 1,
+      "tier": "library",
+      "kind": "cinema",
+      "title": "The Allegory of the Olive Tree — Tree of Life Vision",
+      "location": "Gate 4 — Eternal Law & Covenant",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-02-tree-of-life.webp",
+      "status": "ready"
+    },
+    "0001C": {
+      "wave": 1,
+      "tier": "library",
+      "kind": "cinema",
+      "title": "Law of Descent & Exaltation — Living Waters Vision",
+      "location": "Gate 5 — Law of Descent & Exaltation",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-03-living-waters.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-03-living-waters.webp",
+      "status": "ready"
+    },
+    "045B": {
+      "wave": 1,
+      "tier": "library",
+      "kind": "cinema",
+      "title": "The Doctrine of Sacred Retrieval — Golden Way Vision",
+      "location": "Gate 6 — Temple of the Word",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-04-golden-way.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-04-golden-way.webp",
+      "status": "ready"
+    },
+    "0013": {
+      "wave": 1,
+      "tier": "library",
+      "kind": "cinema",
+      "title": "The Throne of Twenty-Four — Pearl Gate Vision",
+      "location": "Gate 7 — Eternal Councils & Governance",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-05-pearl-gate.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-05-pearl-gate.webp",
+      "status": "ready"
+    },
+    "0001BB": {
+      "wave": 1,
+      "tier": "library",
+      "kind": "cinema",
+      "title": "The Scrolls Shall Never End — Sanctuary Vision",
+      "location": "Gate 8 — Meta-Revelation & Scroll Architecture",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-06-sanctuary.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-06-sanctuary.webp",
+      "status": "ready"
+    },
+    "001A": {
+      "wave": 1,
+      "tier": "library",
+      "kind": "cinema",
+      "title": "The Day the Codex Was First Spoken — City Overlook Vision",
+      "location": "Gate 10 — New Jerusalem & 12 Tribes",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-07-city-overlook.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-07-city-overlook.webp",
       "status": "ready"
     }
   }
