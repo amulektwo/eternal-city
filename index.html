@@ -80,7 +80,7 @@
     opacity:0; transition:opacity .7s ease; }
   #toast.on::after { content:none; }
   #toast.on { opacity:1; }
-  @media (max-width: 1180px){
+  @media (max-width: 1400px){
     #hud { top:68px; }
     #toast { top:118px; }
   }
@@ -1021,6 +1021,8 @@
 #tourCap .cl { color:#1f1506 !important; text-shadow:none !important; }
 .onRide #tourCap { bottom:92px !important; }
 @media (pointer:coarse){ .onRide #tourCap { bottom:108px !important; } }
+/* Force WebGL canvas full-viewport even when iPad Safari changes DPR or tier */
+canvas { position:fixed; inset:0; width:100vw !important; height:100vh !important; display:block; }
 </style>
 </head>
 <body>
@@ -1223,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a88687cee940d79133556ef82d83cd7d48087597138f8697fb9028d10905db2b';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a1cc41e1fdb3e486d437692570d9adfc379ce8c5201b9f0d898969bec9c3d8e4';
 
 try {
 
@@ -1626,6 +1628,7 @@ function applyTier(t){
   /* pixel ratio */
   renderer.setPixelRatio(t===2 ? Math.min(devicePixelRatio, 2)
                        : t===1 ? Math.min(devicePixelRatio, 1.5) : 1);
+  renderer.setSize(innerWidth, innerHeight, false);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(innerWidth, innerHeight);
   applyPostSizes();
@@ -11148,21 +11151,28 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const r = Math.hypot(x,z), a = angOf(x,z);
     return (r>=117 && r<=138.5 && angDiff(a,TERR_A)<=TERR_HALF) ? .25 : -Infinity;
   });
-  /* gold filigree railing */
-  const railCurve = (rad, y)=>{
+  /* gold filigree railing — split cleanly at the bridge mouth (TERR_A ± gap) so the walkway is unobstructed */
+  const terrGap = .044;
+  const railArc = (a0, a1, rad, y)=>{
     const pts = [];
-    for (let i=0;i<=32;i++){
-      const a = th0 + (th1-th0)*i/32;
+    for (let i=0;i<=16;i++){
+      const a = a0 + (a1-a0)*i/16;
       pts.push(new THREE.Vector3(Math.sin(a)*rad, y, Math.cos(a)*rad));
     }
     return new THREE.CatmullRomCurve3(pts);
   };
-  P.gold.push(new THREE.TubeGeometry(railCurve(TERR_RAIL, 1.45), 48, .09, 6));
-  P.gold.push(new THREE.TubeGeometry(railCurve(TERR_RAIL, .85), 48, .07, 6));
-  const posts = [];
-  for (let i=0;i<=18;i++){
-    const a = th0 + (th1-th0)*i/18;
-    posts.push([Math.sin(a)*TERR_RAIL, Math.cos(a)*TERR_RAIL]);
+  for (const [a0, a1] of [[th0, TERR_A - terrGap], [TERR_A + terrGap, th1]]){
+    P.gold.push(new THREE.TubeGeometry(railArc(a0, a1, TERR_RAIL, 1.45), 24, .09, 6));
+    P.gold.push(new THREE.TubeGeometry(railArc(a0, a1, TERR_RAIL, .85), 24, .07, 6));
+  }
+  const posts = [], railSegs = [];
+  for (const [a0, a1] of [[th0, TERR_A - terrGap], [TERR_A + terrGap, th1]]){
+    const startIdx = posts.length;
+    for (let i=0;i<=8;i++){
+      const a = a0 + (a1-a0)*i/8;
+      posts.push([Math.sin(a)*TERR_RAIL, Math.cos(a)*TERR_RAIL]);
+    }
+    for (let i=startIdx; i<posts.length-1; i++) railSegs.push([posts[i], posts[i+1]]);
   }
   const dd = new THREE.Object3D();
   const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(.08,.11,1.5,6), MAT.gold, posts.length);
@@ -11172,8 +11182,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   /* Phase 10D: Waterfall Terrace openwork golden filigree balustrade panels + pearl post finials (extOnly) */
   {
     const tRail = [], tPearl = [];
-    for (let i = 0; i < posts.length - 1; i++){
-      const [ax, az] = posts[i], [bx, bz] = posts[i + 1];
+    for (const [[ax, az], [bx, bz]] of railSegs){
       const len = Math.hypot(bx - ax, bz - az);
       const yaw = Math.atan2(bx - ax, bz - az) + PI/2;
       tRail.push(xf(new THREE.PlaneGeometry(len, 1.06), (ax+bx)*.5, .90, (az+bz)*.5, yaw));
@@ -11189,7 +11198,9 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   }
   const nR = 30, ringI = new THREE.InstancedMesh(new THREE.TorusGeometry(.16,.035,5,10), MAT.gold, nR);
   for (let i=0;i<nR;i++){
-    const a = th0 + (th1-th0)*(i+.5)/nR;
+    const half = nR/2, side = i < half ? 0 : 1, k = side ? i - half : i;
+    const a0 = side ? TERR_A + terrGap : th0, a1 = side ? th1 : TERR_A - terrGap;
+    const a = a0 + (a1 - a0)*(k + .5)/half;
     dd.position.set(Math.sin(a)*TERR_RAIL, 1.15, Math.cos(a)*TERR_RAIL);
     dd.rotation.set(0, a, 0); dd.updateMatrix();
     ringI.setMatrixAt(i, dd.matrix);
