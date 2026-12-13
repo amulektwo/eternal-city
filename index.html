@@ -1230,7 +1230,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'4fe21266f836e60340ba9664e2cf639afc9eb848a17cadc38a2077feecf52577';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e9bfa0505b2f87bd05be2f9869685924fe91e2a20457730333e4cfd0c44c98ad';
 
 try {
 
@@ -13909,6 +13909,116 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
     hbG.add(mR, mG, mP);
     scene.add(hbG);
   }
+}
+
+/* ================================================================
+   GATE 00 · NW PLAZA — THE CEREMONIAL REFLECTING BASIN
+   The Stair Tower once stood here; its footprint at (−18.5, 112.3) was
+   cleared and read as bare stone. It now carries a low reflecting
+   basin: stepped alabaster coping over a brushed-gold foot band, a thin
+   brushed-gold inner rim inlay, a calm azure-gold water plane with
+   sunlit shimmer, and a low gold-ringed plinth crowned by a soft
+   white-gold finial.
+   SIGHTLINES: the curb tops out at 0.47 m — Gate 00 and the Cathedral
+   stay fully open. The wall's inner footing sits at z ≈ 115.1 at this
+   latitude, so the 4.4 m depth (110.1 → 114.5) clears it by 0.6 m.
+   LAWS: no RNG is consumed (every other building, tree and gate keeps
+   its exact stream), no caster is introduced, perpetual white-gold
+   daylight only, no red anywhere. ~422 triangles, +0 merged draws.
+   ================================================================ */
+{
+  const BX = -18.5, BZ = 112.3;         /* basin centre — the old Stair Tower */
+  const HX = 3.5,  HZ = 2.2;            /* half extents → 7.0 × 4.4 m */
+
+  /* stepped courses: 4 boxes per course form a hollow rectangular ring */
+  const copingRing = (list, outW, outD, thick, yc, hh)=>{
+    const zN = BZ - outD/2 + thick/2, zS = BZ + outD/2 - thick/2;
+    const xW = BX - outW/2 + thick/2, xE = BX + outW/2 - thick/2;
+    const lenZ = outD - thick*2;
+    list.push(xf(new THREE.BoxGeometry(outW, hh, thick), BX, yc, zN));
+    list.push(xf(new THREE.BoxGeometry(outW, hh, thick), BX, yc, zS));
+    list.push(xf(new THREE.BoxGeometry(thick, hh, lenZ), xW, yc, BZ));
+    list.push(xf(new THREE.BoxGeometry(thick, hh, lenZ), xE, yc, BZ));
+  };
+
+  /* the brushed-gold foot band, seated flush on the plaza pavement —
+     its 0.1 m reveal is what draws the basin's edge in all-white light */
+  P.goldSt.push(xf(new THREE.BoxGeometry(HX*2, .12, HZ*2), BX, .062, BZ));
+  /* course 1 — alabaster base ring    (0.12 → 0.32) */
+  copingRing(P.white, HX*2-.20, HZ*2-.20, .40, .22, .20);
+  /* course 2 — alabaster coping       (0.32 → 0.47) */
+  copingRing(P.white, HX*2-.50, HZ*2-.50, .32, .395, .15);
+  /* the thin brushed-gold inner rim inlay, set proud a bare 15 mm */
+  copingRing(P.goldSt, HX*2-.80, HZ*2-.80, .09, .4725, .035);
+
+  /* calm azure-gold water. Deterministic shimmer: sine ripples only,
+     no random source, so the city's RNG streams never move. */
+  const waterTex = canvasTex(256, (g, w, h)=>{
+    const vg = g.createLinearGradient(0, 0, 0, h);
+    vg.addColorStop(0,   '#2c7f96');
+    vg.addColorStop(.42, '#57a8b1');
+    vg.addColorStop(1,   '#1e5f80');
+    g.fillStyle = vg; g.fillRect(0, 0, w, h);
+    /* sunlit ripple lines */
+    for (let i = 0; i < 26; i++){
+      g.beginPath();
+      for (let x = 0; x <= w; x += 4){
+        const y = h*(i/26) + Math.sin(x*.045 + i*1.7)*2.4;
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.strokeStyle = 'rgba(255,236,182,' + (.05 + .10*Math.abs(Math.sin(i*2.1))).toFixed(3) + ')';
+      g.lineWidth = 1.1; g.stroke();
+    }
+    /* the sun's path, gathered at the plinth */
+    const rg = g.createRadialGradient(w*.5, h*.46, 4, w*.5, h*.46, w*.60);
+    rg.addColorStop(0,   'rgba(255,244,210,.44)');
+    rg.addColorStop(.5,  'rgba(255,226,156,.14)');
+    rg.addColorStop(1,   'rgba(30,95,128,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    /* a faint gold caustic lattice, drawn with the same sines */
+    g.strokeStyle = 'rgba(255,240,200,.10)'; g.lineWidth = 1;
+    for (let i = 0; i < 9; i++){
+      g.beginPath();
+      for (let x = 0; x <= w; x += 6){
+        const y = h*.12 + h*.76*(i/8) + Math.sin(x*.028 + i*.9)*7;
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  }, 256);
+  const waterMat = new THREE.MeshStandardMaterial({
+    map: waterTex, emissive: 0x2b7f9e, emissiveMap: waterTex, emissiveIntensity: .30,
+    metalness: .74, roughness: .11, envMapIntensity: 1.45,
+  });
+  const basinWater = new THREE.Mesh(
+    new THREE.PlaneGeometry(HX*2 - 1.05, HZ*2 - 1.05).rotateX(-PI/2), waterMat);
+  basinWater.name = 'GATE00.basinWater';
+  basinWater.position.set(BX, .335, BZ);
+  basinWater.castShadow = false; basinWater.receiveShadow = false;
+  basinWater.userData.extOnly = true;
+  scene.add(basinWater);
+
+  /* low central plinth, banded in gold. Its crown sits just proud of the
+     water (0.46 vs 0.335) so the pedestal reads through the specular glare. */
+  P.white.push(xf(new THREE.CylinderGeometry(.50, .58, .34, 10), BX, .29, BZ));
+  P.gold.push(xf(new THREE.TorusGeometry(.58, .035, 5, 12).rotateX(PI/2), BX, .46, BZ));
+
+  /* the soft white-gold finial — held well under the 1.8 bloom line */
+  const finialMat = new THREE.MeshStandardMaterial({
+    color: 0xfff8e6, emissive: 0xffe7b4, emissiveIntensity: 1.42,
+    roughness: .32, metalness: .15, envMapIntensity: .60,
+  });
+  P.white.push(xf(new THREE.CylinderGeometry(.05, .07, .16, 6), BX, .54, BZ));
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(.15, 8, 6), finialMat);
+  finial.name = 'GATE00.basinFinial';
+  finial.position.set(BX, .70, BZ);
+  finial.castShadow = false; finial.receiveShadow = false;
+  finial.userData.extOnly = true;
+  scene.add(finial);
+  glows.push(mkGlow(BX, .68, BZ, 1.7, 0xfff2cf, .42));
+
+  /* clean box collider around the low curb — the pilgrim walks around it */
+  addBox(BX - HX, BX + HX, BZ - HZ, BZ + HZ);
 }
 
 bake();
