@@ -4,7 +4,9 @@ Local review only · December 12, 2026 · Codex cycles 001–010 together on cod
 
 ## Instructions for Leon
 
-When Jason says RUN IT AGAIN, read this file, ETERNAL_REFINEMENT_LEDGER.md, REFINEMENT_METRICS.json and REFINEMENT_BACKLOG.md from this branch. Pick up at the first pending item. The next cycle here is 011. Keep the reference photographs in sight. Aim for luminous marble, legible gold relief, clear white fruit and a distant skyline that rewards a second look.
+When Jason says RUN IT AGAIN, read this file, ETERNAL_REFINEMENT_LEDGER.md, REFINEMENT_METRICS.json and REFINEMENT_BACKLOG.md from this branch. Pick up at the first pending item. The next cycle here is 012. The published baseline for cycle 011 is 8af0ae4. Cycle 011 is local only. See evidence/eternal-refinement/codex/cycle-011/review.html and the followups array in REFINEMENT_METRICS.json.
+
+Coordination with Leon — his parallel Tree study descends from 6bb1075. Inspect his latest head before selecting work. Reserve Tree geometry, root materials and canopy for his independent study. Codex owns arrival composition and wayfinding. Hold cycle 013 if the root study overlaps. Reconcile visually against 8af0ae4 or later before porting any part. Never replace the current index with an older branch copy. Keep the reference photographs in sight. Aim for luminous marble, legible gold relief, clear white fruit and a distant skyline that rewards a second look.
 
 - RUN IT AGAIN completes one cycle. RUN FIVE or RUN TEN completes that many successive cycles, checking for new instructions between passes.
 - CONTINUOUS repeats while the session is running. Pause for STOP, loss of verification, a conflict, a canon decision or two consecutive unsuccessful attempts. No unattended task is installed.

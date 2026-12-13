@@ -16,3 +16,13 @@ One shared implementation and evidence checkpoint for ten objectives. Compare th
 |010|Verify the normalized build witness, two 16-view batteries, 180 district views, 12 gates and six supplementary views. 300 door probes unchanged. No page or console errors. Both tiers reached at least 59.9 median FPS per measured pose on M4. Physical iPad remains untested.|
 
 See REFINEMENT_METRICS.json for per-camera numbers. Short composition captures include transient FPS during camera changes. Use the sustained battery for the performance decision. No deployment.
+
+## 011 · Street of Gold · 2026-12-12 · KEPT locally
+
+The three center flags cut across the trunk. Eight sapphire standards now hang in pairs from existing awning braces. The articulated lower edge moves while the top stays pinned. One instanced cloth draw, gold mounts in the existing pool. Retain all nine random draws. No gameplay changes.
+
+Rejected trial A. The non-indexed octahedral finial broke the indexed gold merge during browser startup. Trial B uses round indexed terminals. At identical eye height and orientation, sapphire pixels in the central 8% of the frame between 28% and 62% height fell from 2,556 to 0 at z73 and 7,086 to 0 at z53. The first view costs 1,274 additional triangles and saves eight draws. Reverse view saves eleven draws. All 300 door probes unchanged. The separate Tree study remains unmerged.
+
+The street camera flagged a p05 luminance decline from 135 to 100 with larger sapphire fabric in the foreground. Excluding the union of sapphire pixels plus a two-pixel margin, 90.69% of the frame remained. Its p05 was 139→135, median 188→188 and p95 225→223. Gold paving held detail. Keep the new composition without changing exposure. The other ten daylight comparisons did not trigger review.
+
+Local evidence in evidence/eternal-refinement/codex/cycle-011. Use review.html for matched views, measurements.json for the camera poses and tier results, and daylight.json for luminance changes. The camera captures use Chrome on M4 with touch emulation for the mobile battery.

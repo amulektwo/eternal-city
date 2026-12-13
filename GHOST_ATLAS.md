@@ -293,3 +293,7 @@ Five additional camera routes in voyages. Water-level crossings use the middle v
 ## 2026-12-12 · Local Tree refinement
 
 The center remains occupied and sacred. The existing Tree has twelve root flares and a wider tiered crown above the pool, 169 non-interactive white ornaments and twelve unchanged reader targets. Keep airspace around the upper boughs clear. No new walkable ground, collision changes or relocated pillars. The next review concerns banner sightlines on the approach.
+
+## 2026-12-12 · Street of Gold standards · 011
+
+Eight banners centered at x ±3.59 and z 45.14, 57.14, 69.14, 81.14. Rails at y 5.25 are attached to the market awnings. The centerline is free of cloth and ropes. Existing stalls, lanterns and floor colliders remain occupied as before.

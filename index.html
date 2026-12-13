@@ -1067,7 +1067,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'3f117338a810d2e1facba7b29d9dfc3522167b8f4adb130387a7531c10574a17';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1d1d23e4df3fb47373b016f8dd850dc9245af21a7f9ad67b9690bb1a03c5cb9a';
 
 try {
 
@@ -2429,7 +2429,7 @@ const P9_MAT = (() => {
 })();
 
 /* shared animated/registry lists */
-const tickers = [], nameplates = [], banners = [],
+const tickers = [], nameplates = [],
       flames = [], glows = [], beams = [], particleMeshes = [], fruits = [],
       lacePinnacles = [],   /* [x, y, z, scale] — THE LACE skyline forest */
       districtWindows = [], /* [x, y, z, ry] — PASS A: every district window wears the lace */
@@ -5657,19 +5657,50 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   if (phialParts.length){ const m = new THREE.Mesh(mergeGeometries(asNI(phialParts)), phialMat);
     m.frustumCulled = false; scene.add(m); }
 
-  /* banners across the street */
-  for (let bi=0; bi<3; bi++){
-    const z = 46 + bi*13;
-    const rope = new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,13,4).rotateZ(PI/2), MAT.gold);
-    rope.position.set(0,6.4,z); scene.add(rope);
-    for (const bx of [-3.6,0,3.6]){
-      const b = new THREE.Mesh(new THREE.PlaneGeometry(1.25,2.1),
-        new THREE.MeshStandardMaterial({ map:bannerTex, side:THREE.DoubleSide, roughness:.75 }));
-      b.position.set(bx, 5.3, z);
-      b.userData.ph = rng()*TAU;
-      scene.add(b); banners.push(b);
-    }
+  /* Paired silks on the four existing awning bays. Preserve the old
+     three rows of three animation seeds, including the ninth phase. */
+  const silkGeo = new THREE.PlaneGeometry(1.32,2.12,12,5);
+  const cloth = silkGeo.attributes.position;
+  for (let i=0; i<cloth.count; i++){
+    const u=silkGeo.attributes.uv.getX(i), drop=1-silkGeo.attributes.uv.getY(i);
+    // Soft folds and a central point below the embroidered crest.
+    cloth.setXYZ(i,cloth.getX(i),-drop*2.12-.48*(1-Math.abs(2*u-1))*drop**5,
+      .055*Math.sin(TAU*3*u)*(.38+.62*drop));
   }
+  silkGeo.computeVertexNormals();
+  const phases = new Float32Array(9);
+  for(let i=0;i<phases.length;i++) phases[i]=rng()*TAU;
+  silkGeo.setAttribute('aPhase',new THREE.InstancedBufferAttribute(phases.subarray(0,8),1));
+  const silkTime = {value:0};
+  const silkMat = new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide,roughness:.68});
+  silkMat.onBeforeCompile = shader=>{
+    shader.uniforms.silkTime=silkTime;
+    shader.vertexShader='uniform float silkTime; attribute float aPhase;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', `#include <begin_vertex>
+       float hem = 1.0-uv.y;
+       transformed.z += hem*hem*(.105*sin(silkTime+aPhase+uv.x*2.4)+.035*sin(silkTime*1.6-hem*4.));`);
+  };
+  silkMat.customProgramCacheKey=()=> 'market-silk-1';
+  const silks = new THREE.InstancedMesh(silkGeo,silkMat,8);
+  const mount = new THREE.Matrix4();
+  let bay=0;
+  for(let z=43; z<=79; z+=12) for(const side of [-1,1]){
+    const x=side*3.59, barZ=z+2.14;
+    // Two short hangers connect the level rail to the inclined gold brace.
+    for(const offset of [-.57,.57]){
+      const top=5.9+(Math.abs(x+offset)-4.9)*Math.tan(.24)-.04;
+      P.gold.push(xf(new THREE.BoxGeometry(.055,top-5.25,.12),x+offset,(top+5.25)/2,z+2.1));
+    }
+    P.gold.push(xf(new THREE.CylinderGeometry(.047,.047,1.58,6).rotateZ(PI/2),x,5.25,barZ));
+    for(const end of [-.8,.8]) P.gold.push(xf(new THREE.SphereGeometry(.093,6,4),x+end,5.25,barZ));
+    silks.setMatrixAt(bay++,mount.makeTranslation(x,5.25,barZ));
+  }
+  silks.name='MARKET.processionalSilks';
+  silks.userData.extOnly=true;
+  silks.computeBoundingSphere();
+  silks.boundingSphere.radius+=.15;
+  scene.add(silks);
+  tickers.push(t=>{silkTime.value=t+phases[8];});
 
   /* lantern posts */
   const lampPos = [];
@@ -15741,10 +15772,6 @@ function animate(){
   for (const s of canopyShells) s.material.uniforms.uTime.value = t;
   for (const b of beams) b.material.uniforms.uTime.value = t;
   /* fruit sway/pulse now lives in the HARVEST ticker (one InstancedMesh) */
-  for (const b of banners){
-    b.rotation.z = Math.sin(t*1.1 + b.userData.ph)*.09;
-    b.rotation.x = Math.sin(t*0.8 + b.userData.ph*1.7)*.05;
-  }
   for (const f of flames){
     const s = 1 + .16*Math.sin(t*9 + f.position.x);
     f.scale.set(s, s*1.15, s);

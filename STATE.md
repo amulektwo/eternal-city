@@ -1471,3 +1471,7 @@ M4 Metal, desktop and simulated touch. Standard 16-view tests returned minimum m
 ## 2026-12-12 · Eternal refinement · Local review 001–010
 
 Based on 6bb1075. The Seer requested an expanded golden Tree with abundant white fruit and a daylight review. Kept a selective luminance lift and gentle counterlight after comparing the separate 485f157 trial. Rebuilt the Tree around its twelve existing anchors. Both M4 Chrome tiers passed the 16-view battery, 12 touch targets and 144 checksum verified, 300 door probes unchanged. See ETERNAL_REFINEMENT_LEDGER.md, REFINEMENT_METRICS.json and REFINEMENT_CHECKPOINT.md. Physical iPad pending. No deployment.
+
+## 2026-12-12 · 011 · Street of Gold
+
+Kept locally over 8af0ae4. Paired sapphire banners clear the Tree sightline. See ETERNAL_REFINEMENT_LEDGER.md and REFINEMENT_METRICS.json for costs and acceptance. Leon's Tree branch remains separate. Next review is plaza wayfinding.
