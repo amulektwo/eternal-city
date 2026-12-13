@@ -1225,7 +1225,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c19e4ddbb22e072c0ebf47e1c3f058bc7859a5915084f20a4d85c21ccb895bb4';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'4dfe5eb848aeab5908c8a3168c0805263d2f480d6f3d0e58c675d788bea42176';
 
 try {
 
@@ -5462,11 +5462,23 @@ async function initSlots(){
             m.needsUpdate = true;
           }
         });
-        if (slot === 'gateArch') nacrify(src);
+        const dressGate = (root) => {
+          if (entry.file && entry.file.includes('pearl-gate-arch')){
+            root.traverse(o => {
+              if (!o.isMesh) return;
+              const nm = (o.name || o.material?.name || '').toLowerCase();
+              o.material = nm.includes('gold') ? MAT.gold : nm.includes('pearl') ? MAT.pearl : MAT.white;
+              o.castShadow = o.receiveShadow = false;
+            });
+          } else {
+            nacrify(root);
+          }
+        };
+        if (slot === 'gateArch') dressGate(src);
         let farSrc = null;
         if (entry.far){
           try { farSrc = (await loader.loadAsync(entry.far)).scene; dress(farSrc);
-                if (slot === 'gateArch') nacrify(farSrc); }
+                if (slot === 'gateArch') dressGate(farSrc); }
           catch(e){ console.warn(`SLOT ${slot}: far-LOD failed (${entry.far}) — near mesh everywhere.`, e); }
         }
         const sc = (typeof entry.scale === 'number') ? entry.scale : 1;

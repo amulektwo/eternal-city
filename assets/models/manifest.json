@@ -14,11 +14,11 @@
   },
   {
     "slot": "gateArch",
-    "file": "assets/models/gateArch.glb",
-    "scale": 12,
+    "file": "assets/models/pearl-gate-arch.glb",
+    "scale": 1,
     "yOffset": -8.4,
-    "far": "assets/models/gateArchFar.glb",
-    "farDist": 90,
+    "far": "assets/models/pearl-gate-arch-far.glb",
+    "farDist": 85,
     "castShadow": false
   }
 ]
