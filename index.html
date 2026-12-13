@@ -1090,7 +1090,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'73e2816b4c7fea4e645bb54d16827b6fea6ffced4c62bef8c91e31c98f3dee41';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1135fad8b84164a09fa7cfbda493b98484d73b852e6ff12c2ed1ce9edfdd0b61';
 
 try {
 
@@ -15423,13 +15423,13 @@ const sphereShelf = [
  }
 ];
 const readerCinemaEl = document.getElementById('readerCinema');
-let cinemaRegistry = null, cinemaRegPromise = null, cinemaPausedCity = false;
+let cinemaRegistry = null, cinemaGallery = null, cinemaRegPromise = null, cinemaPausedCity = false;
 function loadCinemaRegistry(){
   if (cinemaRegistry) return Promise.resolve(cinemaRegistry);
   if (!cinemaRegPromise){
     cinemaRegPromise = fetch(`data/cinema-registry.json?v=${DATA_VERSION}`)
       .then(r=> r.ok ? r.json() : null)
-      .then(d=>{ cinemaRegistry = (d && d.scrolls) ? d.scrolls : {}; return cinemaRegistry; })
+      .then(d=>{ cinemaRegistry = (d && d.scrolls) ? d.scrolls : {}; cinemaGallery = (d && d.gallery) ? d.gallery : {}; return cinemaRegistry; })
       .catch(()=>{ cinemaRegPromise = null; return {}; });
   }
   return cinemaRegPromise;
@@ -16900,12 +16900,41 @@ const thumbnails = views.map(([n,title],i)=>{
   selectView('.thumbs').append(button);
   return button;
 });
+let galleryVid = null;
+function stopGalleryVideo(){
+  if (!galleryVid) return;
+  try { galleryVid.pause(); galleryVid.removeAttribute('src'); galleryVid.load(); } catch {}
+  galleryVid.remove(); galleryVid = null;
+}
+function syncGalleryVideo(idx){
+  if (PREFERS_STATIC) return;
+  loadCinemaRegistry().then(()=>{
+    if (viewIndex !== idx || started) return;
+    const url = cinemaGallery && cinemaGallery[String(idx)];
+    if (!url){ stopGalleryVideo(); return; }
+    if (galleryVid && galleryVid.dataset.src === url) return;
+    stopGalleryVideo();
+    const art = selectView('.art');
+    if (!art) return;
+    const v = document.createElement('video');
+    v.dataset.src = url;
+    v.src = url;
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('loop', ''); v.setAttribute('autoplay', '');
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;';
+    v.addEventListener('canplay', ()=>{ if (galleryVid === v){ v.style.opacity = '1'; v.play().catch(()=>{}); } }, {once:true});
+    art.append(v);
+    galleryVid = v;
+  });
+}
 function visitView(i){
   viewIndex=(i+views.length)%views.length;
   const [n,title,next,x,y]=views[viewIndex];
   const art=selectView('.art'), pin=selectView('.pin');
   art.style.backgroundImage='url('+photoPath(n)+')';
   art.getAnimations().forEach(a=>{a.currentTime=0;});
+  syncGalleryVideo(viewIndex);
   pin.style.left=x+'%'; pin.style.top=y+'%';
   pin.querySelector('b').textContent=next+' ›';
   selectView('#sceneName').textContent=title;
@@ -16923,6 +16952,7 @@ fullButton.onclick=()=> (document.fullscreenElement ? document.exitFullscreen() 
 selectView('#cityGates').onclick=()=>{ begin(false); openGatePanel(); };
 selectView('#cityRead').onclick=selectView('#cityBooks').onclick=()=>{ begin(false); openSeek(); };
 function begin(lockMouse=true){
+  stopGalleryVideo();
   paused = false;
   ovEl.classList.add('hide'); ovEl.inert=true;
   dotEl.style.display = 'block';

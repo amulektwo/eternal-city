@@ -1,6 +1,9 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "baseUrl": "https://lively-cyan-frog-87.hostingersite.com/media/cinema",
+  "gallery": {
+    "3": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/slide-04-golden-way.mp4"
+  },
   "scrolls": {
     "144": {
       "wave": 1,
@@ -11,6 +14,17 @@
       "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/144.mp4",
       "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/144.webp",
       "durationSec": 10.03,
+      "status": "ready"
+    },
+    "300": {
+      "wave": 1,
+      "tier": "public",
+      "kind": "cinema",
+      "title": "Scroll 300 — Living Waters & Golden Bridge Procession",
+      "location": "Tree of Life (Fruit #2)",
+      "video": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/300.mp4",
+      "poster": "https://lively-cyan-frog-87.hostingersite.com/media/cinema/300.webp",
+      "durationSec": 10.0,
       "status": "ready"
     },
     "256": {
