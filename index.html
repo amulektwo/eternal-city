@@ -228,8 +228,13 @@
     transition:all .2s ease; }
   #readerCinema .cinFoldBtn:hover { background:rgba(235,205,128,.35); border-color:#a8802b; }
   #readerCinema .cinFrame { position:relative; width:100%; max-height:36vh; aspect-ratio:16/9; border-radius:10px; overflow:hidden;
-    background:#0e1118; border:1px solid rgba(184,145,62,.52); box-shadow:0 10px 26px rgba(42,31,20,.18); }
-  #readerCinema video { display:block; width:100%; height:100%; object-fit:cover; background:#0e1118; }
+    background:radial-gradient(ellipse at 50% 42%, #2c2418 0%, #17130d 72%, #100d09 100%);
+    border:1px solid rgba(184,145,62,.52); box-shadow:0 10px 26px rgba(42,31,20,.18); }
+  #readerCinema .cinCue { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Cinzel', serif; font-size:.62rem; letter-spacing:.26em; color:rgba(243,221,168,.78);
+    pointer-events:none; transition:opacity .45s ease; animation:veil-pulse 2.4s ease-in-out infinite; }
+  #readerCinema .cinFrame.ready .cinCue { opacity:0; animation:none; }
+  #readerCinema video { position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:cover; background:transparent; }
   #readerCinema .cinPearl { display:none; margin:0 auto; align-items:center; justify-content:center; gap:9px;
     padding:.48rem 1.25rem; border-radius:999px; cursor:pointer;
     font-family:'Cinzel', serif; font-size:.64rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:#3d2c10;
@@ -306,7 +311,7 @@
   #readerLoading { font-family:'Cinzel', serif; color:#8a6d2f; letter-spacing:.3em;
     text-align:center; padding:2rem 0; display:none; }
   #reader.loading #readerLoading { display:block; animation:veil-pulse 2.4s ease-in-out infinite; }
-  #reader.loading #readerBody, #reader.loading #readerFoot { display:none; }
+  #reader.loading #readerBody, #reader.loading #readerRaw, #reader.loading #readerWalk { display:none; }
   @keyframes unfurl {
     0%   { transform:rotateX(90deg); opacity:0; }
     60%  { transform:rotateX(45deg); opacity:.5; }
@@ -1225,7 +1230,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'7188bcd3c65fc0775e55052fe69ae8750a515c2d6042fcc28eb06afec6237c40';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'4fe21266f836e60340ba9664e2cf639afc9eb848a17cadc38a2077feecf52577';
 
 try {
 
@@ -15774,9 +15779,16 @@ function mountReaderCinema(id){
     bar.append(ey, foldBtn);
     const frame = document.createElement('div');
     frame.className = 'cinFrame';
+    const cue = document.createElement('div');
+    cue.className = 'cinCue';
+    cue.textContent = 'VISION AWAKENING…';
     const v = document.createElement('video');
     v.src = entry.video;
-    if (entry.poster) v.poster = entry.poster;
+    if (entry.poster) { v.poster = entry.poster; frame.classList.add('ready'); }
+    const markReady = ()=> frame.classList.add('ready');
+    v.addEventListener('loadeddata', markReady, { once:true });
+    v.addEventListener('canplay', markReady, { once:true });
+    v.addEventListener('playing', markReady, { once:true });
     v.controls = true;
     v.playsInline = true;
     v.setAttribute('playsinline', '');
@@ -15796,7 +15808,7 @@ function mountReaderCinema(id){
     const fixResize = ()=>{ setTimeout(()=> window.dispatchEvent(new Event('resize')), 120); };
     v.addEventListener('webkitendfullscreen', fixResize);
     v.addEventListener('fullscreenchange', fixResize);
-    frame.append(v);
+    frame.append(cue, v);
     readerCinemaEl.append(bar, frame, pearl);
     readerCinemaEl.hidden = false;
   });
@@ -15812,9 +15824,16 @@ async function openScroll(id, fromPos){
   /* PASS B — THE FINDER: offer the road when the scroll's house is known
      and the pilgrim is not already standing before it */
   readerWalkBtn.hidden = true;
+  const edition = sphereShelf.find(r=>r.id===id);
+  const seed = edition || (seekIndex && seekIndex.find(r=> String(r.id) === String(id))) || null;
+  const fruitSeed = fruits.find(f=> String(f.id) === String(id) && f.title);
   loadSeekIndex().then(()=>{
     if (!readerOpen || readerScrollId !== id) return;
     const _e = seekIndex && seekIndex.find(r=> String(r.id) === String(id));
+    if (_e && !readerDoc){
+      if (_e.t) readerTitle.textContent = _e.t;
+      if (_e.g) readerMeta.textContent = _e.g + ' · UNSEALING';
+    }
     const _s = _e && vaultGroups.find(v=> v.label === _e.g);
     if (_s && _s.anchor &&
         Math.hypot(_s.anchor.x - player.pos.x, _s.anchor.z - player.pos.z) > 14)
@@ -15825,9 +15844,9 @@ async function openScroll(id, fromPos){
   readerPanel.classList.remove('animate-unfurl','animate-refurl');
   readerSeal.classList.remove('seal-break');
   readerSeal.style.opacity = '1';
-  const edition = sphereShelf.find(r=>r.id===id);
   readerLabel.textContent = edition ? 'SPHERE · '+id.slice(7) : 'SCROLL ' + id;
-  readerTitle.textContent = ''; readerMeta.textContent = '';
+  readerTitle.textContent = (seed && seed.t) || (fruitSeed && fruitSeed.title) || (edition ? 'Sphere Edition · ' + id.slice(7) : 'Scroll ' + id);
+  readerMeta.textContent = (seed && seed.g) ? seed.g + ' · UNSEALING' : 'THE ARCHIVE · UNSEALING';
   readerBody.textContent = ''; readerDoc = null; readerRawMode = false;
   try {
     // The public catalog contains metadata only. Request one body at a time.
