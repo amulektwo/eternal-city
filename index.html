@@ -1096,7 +1096,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'b7b439b0ea932b1aca8ebcf24205dc30f16ce437503c6aee328b5d0c83500552';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'78f3a1e21ce847cbad7a255bc21550cfff64fe2229a0697bef768b93a84095d7';
 
 try {
 
@@ -16957,8 +16957,11 @@ const fullButton=selectView('#cityFull');
 if(!document.fullscreenEnabled) fullButton.style.display='none';
 fullButton.onclick=()=> (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{});
 // Continuous serene Eternal City soundtrack (homepage + city walk) with smart scroll ducking.
-const cityBgm = new Audio('https://lively-cyan-frog-87.hostingersite.com/media/cinema/soundtrack.mp3');
+const cityBgm = document.createElement('audio');
+cityBgm.id = 'cityBgm'; cityBgm.hidden = true;
+cityBgm.src = 'https://lively-cyan-frog-87.hostingersite.com/media/cinema/soundtrack.mp3';
 cityBgm.loop = true; cityBgm.preload = 'none'; cityBgm.volume = 0.55;
+document.body.append(cityBgm);
 let bgmWanted = false, bgmDucked = false;
 const soundBtns = [selectView('#citySound'), document.getElementById('soundBtn')].filter(Boolean);
 function renderSoundBtns(){
