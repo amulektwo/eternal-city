@@ -942,6 +942,85 @@
 #flightCtl button:focus-visible{outline:2px solid white}
 .onRide #whisper,.onSea #whisper,.onRide #stick,.onRide #petal,.onSea #petal{visibility:hidden}
 #tourBox .tourRow time{font-variant-numeric:tabular-nums}
+/* ---------- CYCLE 14B · UNIFIED $100M FROSTED ALABASTER LUXURY SYSTEM ---------- */
+#hudRail { padding:5px 7px; background:rgba(253,249,240,.86); border-color:rgba(184,142,60,.58); }
+#hudRail button { height:40px; padding:0 13px; color:#1c1305; font-size:.70rem; font-weight:700; letter-spacing:.12em; touch-action:manipulation; }
+#hudRail button svg { width:18px; height:18px; }
+@media (max-width: 780px){ #hudRail button { width:40px; height:40px; padding:0; } }
+
+/* Crisp, dark, generous iPad tap targets for Living Pearl Scroll Cinema */
+#readerCinema .cinEyebrow { color:#4a3512; font-size:.66rem; font-weight:700; }
+#readerCinema .cinFoldBtn { font-size:.70rem; font-weight:700; letter-spacing:.13em; color:#1c1305;
+  padding:.52rem 1.05rem; min-height:38px; touch-action:manipulation;
+  background:linear-gradient(135deg,#fffcf2,#f2e3bc); border:1.5px solid rgba(172,128,42,.72);
+  box-shadow:0 3px 10px rgba(42,31,20,.10); }
+#readerCinema .cinFoldBtn:hover { background:linear-gradient(135deg,#f6dc93,#d9aa4b); }
+#readerCinema .cinPearl { font-size:.74rem; font-weight:700; letter-spacing:.16em; color:#1c1305;
+  padding:.62rem 1.45rem; min-height:42px; touch-action:manipulation;
+  border:1.5px solid rgba(172,128,42,.75); }
+
+/* Unified Frosted Alabaster Modals: Tours (#tourPanel), Gates (#gatePanel), Seek (#seek) */
+#tourVeil, #gateVeil, #seekVeil { background:rgba(24,18,10,.46); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+#tourBox, #gateBox, #seekBox {
+  background:rgba(253,249,240,.94) !important; color:#1e1508 !important;
+  border:1px solid rgba(188,148,66,.62) !important; border-radius:18px !important;
+  box-shadow:0 24px 64px rgba(32,22,8,.28), inset 0 1px 0 #ffffff !important;
+  -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%);
+  overflow-x:hidden; }
+#tourBox h3, #gateBox h3 {
+  background:rgba(253,249,240,.96) !important; color:#7c5a18 !important;
+  font-size:.76rem !important; font-weight:700 !important; letter-spacing:.26em !important;
+  border-bottom:1px solid rgba(188,148,66,.32) !important; }
+#tourClose { color:#3a280d !important; background:rgba(188,148,66,.16) !important; border-radius:50%; }
+#tourBox #shorePick { background:rgba(242,232,206,.55) !important; border-bottom:1px solid rgba(188,148,66,.30) !important; }
+#tourBox #shorePick button { color:#261a08 !important; border-color:rgba(188,148,66,.30) !important; font-weight:700; }
+#tourBox #shorePick button:hover { background:rgba(218,180,96,.28) !important; }
+#tourBox #shorePick small, #tourBox #shorePick span { color:#6a4e1c !important; }
+#tourBox #seaWalkBtn, #tourBox [id*="sea"] {
+  background:linear-gradient(135deg,rgba(243,214,137,.42),rgba(212,166,72,.28)) !important;
+  color:#1f1506 !important; border-bottom:1px solid rgba(188,148,66,.32) !important; font-weight:700; }
+.tourRow { border-bottom:1px solid rgba(188,148,66,.18) !important; }
+.tourRow:hover, .gateRow:hover, .seekHit:hover { background:rgba(218,180,96,.20) !important; }
+.tourRow .tn { color:#1f1506 !important; font-weight:700 !important; font-size:.94rem !important; }
+.tourRow .td { color:#5a4420 !important; font-size:.92rem !important; }
+.tourRow time { color:#8a651e !important; font-weight:600; }
+.gateRow { border-bottom:1px solid rgba(188,148,66,.15); padding:.72rem 1.4rem !important; }
+.gateRow .gn { color:#8c661c !important; font-weight:700 !important; font-size:.76rem !important; }
+.gateRow .gt { color:#1f1506 !important; font-weight:600 !important; font-size:1.0rem !important; }
+#tourFoot, #gateFoot { color:#6e5322 !important; border-top:1px solid rgba(188,148,66,.28) !important; font-weight:600; }
+#seekInput { color:#1f1506 !important; border-bottom:1px solid rgba(188,148,66,.40) !important; font-weight:500; }
+#seekInput::placeholder { color:#80683c !important; }
+.seekGate { color:#8c661c !important; font-weight:700 !important; }
+.seekHit { border-bottom:1px solid rgba(188,148,66,.14); padding:.58rem 1.4rem !important; }
+.seekHit .si { color:#8c661c !important; font-weight:700 !important; }
+.seekHit .st { color:#1f1506 !important; font-weight:600 !important; }
+.seekHit .sx { color:#5e4926 !important; }
+.seekHint { color:#6a5228 !important; font-weight:600; }
+
+/* Unified Frosted Alabaster Bottom Flight / Tour Bar & Caption */
+#flightCtl, .onRide #flightCtl, .ashore #flightCtl, .ashore.eastQuay #flightCtl {
+  background:rgba(253,249,240,.88) !important; border:1px solid rgba(188,148,66,.58) !important;
+  border-radius:999px !important; padding:6px 8px !important; gap:4px !important;
+  box-shadow:0 12px 32px rgba(32,22,8,.16), inset 0 1px 0 #ffffff !important;
+  -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%); }
+#flightCtl button, .onRide #flightCtl button, .ashore #flightCtl button {
+  background:transparent !important; color:#1f1506 !important; font-weight:700 !important;
+  border:1px solid rgba(188,148,66,.35) !important; border-radius:999px !important;
+  padding:9px 14px !important; font-size:.70rem !important; touch-action:manipulation; }
+#flightCtl button.on, #flightCtl #shoreLand, #flightCtl #shoreOther, .ashore #flightCtl #shoreOther {
+  background:linear-gradient(135deg,#f3d689,#cfa042) !important; color:#1c1205 !important;
+  border-color:rgba(172,128,42,.7) !important; box-shadow:0 3px 12px rgba(196,150,52,.32) !important; }
+#shoreFoot, .ashore.eastQuay #shoreFoot {
+  background:rgba(253,249,240,.90) !important; color:#1f1506 !important; font-weight:700 !important;
+  border:1px solid rgba(188,148,66,.52) !important; border-radius:999px !important; }
+#tourCap, #tourCap.show {
+  background:rgba(253,249,240,.88) !important; border:1px solid rgba(188,148,66,.52) !important;
+  border-radius:16px !important; box-shadow:0 10px 28px rgba(32,22,8,.14), inset 0 1px 0 #ffffff !important;
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+#tourCap .cn { color:#7c5a18 !important; font-weight:700 !important; text-shadow:none !important; }
+#tourCap .cl { color:#1f1506 !important; text-shadow:none !important; }
+.onRide #tourCap { bottom:92px !important; }
+@media (pointer:coarse){ .onRide #tourCap { bottom:108px !important; } }
 </style>
 </head>
 <body>
@@ -1144,7 +1223,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'264abfbad1ec36e2e18eb8ef1db65c3b89a2bae1c5ffec6c9f5cdfe2f668cd69';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a88687cee940d79133556ef82d83cd7d48087597138f8697fb9028d10905db2b';
 
 try {
 
@@ -15554,6 +15633,9 @@ function mountReaderCinema(id){
     const resume = ()=>{ if (cinemaPausedCity){ paused = false; cinemaPausedCity = false; } duckCityBgm(false); };
     v.addEventListener('pause', resume);
     v.addEventListener('ended', ()=>{ resume(); fold(); });
+    const fixResize = ()=>{ setTimeout(()=> window.dispatchEvent(new Event('resize')), 120); };
+    v.addEventListener('webkitendfullscreen', fixResize);
+    v.addEventListener('fullscreenchange', fixResize);
     frame.append(v);
     readerCinemaEl.append(bar, frame, pearl);
     readerCinemaEl.hidden = false;
