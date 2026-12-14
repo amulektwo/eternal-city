@@ -193,13 +193,19 @@
   #seekResults::-webkit-scrollbar-thumb { background:rgba(212,175,55,.4); }
   .seekGate { padding:.7rem 1.4rem .15rem; color:rgba(212,175,55,.85); font-size:.66rem;
     letter-spacing:.26em; }
-  .seekHit { display:block; width:100%; text-align:left; background:none; border:none;
-    cursor:pointer; padding:.45rem 1.4rem; font-family:inherit; }
+  .seekHit { display:flex; flex-direction:column; gap:.24rem; width:100%; min-width:0;
+    box-sizing:border-box; text-align:left; background:none; border:none; cursor:pointer;
+    padding:.65rem 1.4rem; min-height:48px; font-family:inherit; touch-action:manipulation; }
   .seekHit:hover { background:rgba(212,175,55,.1); }
-  .seekHit .si { color:var(--gold); font-size:.78rem; letter-spacing:.12em; margin-right:.7rem; }
-  .seekHit .st { color:#f3ead3; font-size:1.02rem; }
-  .seekHit .sx { display:block; color:rgba(200,180,140,.55); font-size:.78rem;
-    font-style:italic; margin-top:.15rem; white-space:nowrap; overflow:hidden;
+  .seekTop { display:flex; flex-wrap:wrap; align-items:baseline; gap:.32rem .52rem; width:100%; min-width:0; }
+  .seekHit .si { color:var(--gold); font-size:.78rem; letter-spacing:.12em; flex-shrink:0; }
+  .seekHit .st { color:#f3ead3; font-size:1.02rem; flex:1 1 200px; min-width:0; overflow-wrap:anywhere; line-height:1.3; }
+  .seekHit .sg { font-family:'Cinzel', serif; font-size:.60rem; letter-spacing:.08em;
+    color:rgba(212,175,55,.85); background:rgba(212,175,55,.12);
+    border:1px solid rgba(212,175,55,.32); border-radius:999px; padding:.14rem .52rem;
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-sizing:border-box; }
+  .seekHit .sx { display:block; width:100%; min-width:0; color:rgba(200,180,140,.55); font-size:.82rem;
+    font-style:italic; margin-top:.06rem; white-space:nowrap; overflow:hidden;
     text-overflow:ellipsis; }
   .seekHint { padding:1.1rem 1.4rem; color:rgba(200,175,120,.5); font-size:.8rem;
     letter-spacing:.2em; text-align:center; }
@@ -221,6 +227,10 @@
   #readerTitle { font-family:'Cormorant Garamond', Georgia, serif; color:#2A1F14;
     font-weight:600; font-size:clamp(1.4rem,3.4vw,2.1rem); text-align:center;
     margin:.5rem 0 .2rem; line-height:1.2; }
+  #readerTheme { font-family:'EB Garamond', Georgia, serif; font-style:italic;
+    color:#5a4420; font-size:1.05rem; text-align:center; margin:0 0 .35rem;
+    line-height:1.35; overflow-wrap:anywhere; }
+  #readerTheme:empty { display:none; }
   #readerMeta { font-family:'Cinzel', serif; color:#8a6d2f; letter-spacing:.18em;
     font-size:.62rem; text-align:center; margin-bottom:1rem; }
   #readerCinema { margin:0 auto .85rem; width:100%; max-width:580px; text-align:center; }
@@ -993,18 +1003,40 @@
 .tourRow .tn { color:#1f1506 !important; font-weight:700 !important; font-size:.94rem !important; }
 .tourRow .td { color:#5a4420 !important; font-size:.92rem !important; }
 .tourRow time { color:#8a651e !important; font-weight:600; }
-.gateRow { border-bottom:1px solid rgba(188,148,66,.15); padding:.72rem 1.4rem !important; }
-.gateRow .gn { color:#8c661c !important; font-weight:700 !important; font-size:.76rem !important; }
-.gateRow .gt { color:#1f1506 !important; font-weight:600 !important; font-size:1.0rem !important; }
+#gateBox { width:min(540px, 92vw) !important; max-width:92vw; box-sizing:border-box; }
+#seekBox { width:min(640px, 92vw) !important; max-width:92vw; box-sizing:border-box; }
+#gateBox, #seekBox { overscroll-behavior:contain; }
+.gateRow { border-bottom:1px solid rgba(188,148,66,.15); padding:.76rem 1.25rem !important;
+  min-height:48px; box-sizing:border-box; display:flex !important; align-items:center;
+  gap:.85rem; width:100%; min-width:0; touch-action:manipulation; }
+.gateRow .gn { color:#8c661c !important; font-weight:700 !important; font-size:.76rem !important; flex-shrink:0; }
+.gateMeta { flex:1; min-width:0; display:flex; flex-direction:column; gap:.14rem; }
+.gateRow .gt { color:#1f1506 !important; font-weight:600 !important; font-size:1.0rem !important;
+  overflow-wrap:anywhere; line-height:1.25; }
+.gateRow .gs { font-family:'EB Garamond', Georgia, serif; font-style:italic;
+  color:#5e4926 !important; font-size:.90rem; line-height:1.28;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #tourFoot, #gateFoot, #seekFoot { color:#5a4318 !important; border-top:1px solid rgba(188,148,66,.28) !important; font-weight:600; }
-#seekInput { color:#1f1506 !important; border-bottom:1px solid rgba(188,148,66,.40) !important; font-weight:500; }
+#seekInput { color:#1f1506 !important; border-bottom:1px solid rgba(188,148,66,.40) !important;
+  font-weight:500; min-height:48px; }
 #seekInput::placeholder { color:#80683c !important; }
-.seekGate { color:#8c661c !important; font-weight:700 !important; }
-.seekHit { border-bottom:1px solid rgba(188,148,66,.14); padding:.58rem 1.4rem !important; }
+#seekResults { overflow-x:hidden; max-height:54vh; }
+.seekGate { color:#8c661c !important; font-weight:700 !important; padding:.68rem 1.25rem .15rem !important;
+  overflow-wrap:anywhere; }
+.seekHit { border-bottom:1px solid rgba(188,148,66,.14); padding:.72rem 1.25rem !important;
+  min-height:48px; box-sizing:border-box; min-width:0; }
 .seekHit .si { color:#8c661c !important; font-weight:700 !important; }
 .seekHit .st { color:#1f1506 !important; font-weight:600 !important; }
-.seekHit .sx { color:#5e4926 !important; }
+.seekHit .sg { color:#6d4e15 !important; font-weight:700 !important; background:rgba(218,180,96,.20) !important;
+  border-color:rgba(188,148,66,.42) !important; }
+.seekHit .sx { color:#5e4926 !important; font-size:.88rem !important; }
 .seekHint { color:#6a5228 !important; font-weight:600; }
+@media (max-width: 520px){
+  #gatePanel, #seek { padding-top:7vh; }
+  .gateRow, .seekHit { padding:.68rem 1rem !important; }
+  .seekGate { padding:.62rem 1rem .15rem !important; }
+  #seekInput { padding:.85rem 1rem; font-size:1.02rem; }
+}
 
 /* Unified Frosted Alabaster Bottom Flight / Tour Bar & Caption */
 #flightCtl, .onRide #flightCtl, .ashore #flightCtl, .ashore.eastQuay #flightCtl {
@@ -1051,6 +1083,7 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
     </svg>
     <div id="readerLabel"></div>
     <h1 id="readerTitle"></h1>
+    <div id="readerTheme"></div>
     <div id="readerMeta"></div>
     <div id="readerLoading">THE SEAL BREAKS…</div>
     <div id="readerCinema" hidden></div>
@@ -14609,6 +14642,7 @@ const readerEl    = document.getElementById('reader');
 const readerPanel = document.getElementById('readerPanel');
 const readerLabel = document.getElementById('readerLabel');
 const readerTitle = document.getElementById('readerTitle');
+const readerTheme = document.getElementById('readerTheme');
 const readerMeta  = document.getElementById('readerMeta');
 const readerBody  = document.getElementById('readerBody');
 const readerSeal  = document.getElementById('readerSeal');
@@ -15537,10 +15571,36 @@ function applyFlight(t, dt){
 /* THE TWELVE GATES — the index panel; a tap flies the pilgrim in a
    high arc and lands the feet 12.5m before the chosen arch, facing it */
 const ROMAN12 = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const GATE_CODEX_NAMES = [
+  'Core Law & Genesis',
+  'First Story & Eternal Identity',
+  'Chain of Saviors & Maternal Codex',
+  'Creation, Intelligences & Elemental Law',
+  'Eternal Law & Covenant',
+  'Law of Descent & Exaltation',
+  'Temple of the Word',
+  'Eternal Councils & Governance',
+  'Meta-Revelation & Scroll Architecture',
+  'Cosmic Governance',
+  'New Jerusalem & 12 Tribes',
+  'Scrollmaker\u2019s Law & the Book of the Lamb'
+];
 const gatePanelEl = document.getElementById('gatePanel');
-document.getElementById('gateList').innerHTML = TRIBES.map((n,k)=>
-  `<button class="gateRow" data-k="${k}"><span class="gn">${ROMAN12[k]}</span><span class="gt">THE GATE OF ${n}</span></button>`).join('');
-function openGatePanel(){ if (!started || readerOpen || seekOpen) return; closeTourScroll(); gatePanelEl.hidden = false; }
+const escapeGateHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderGateList(){
+  const gateListEl = document.getElementById('gateList');
+  if (!gateListEl) return;
+  gateListEl.innerHTML = TRIBES.map((n,k)=>{
+    const st = vaultGroups[k];
+    const vaultLabel = (st && st.label && !st.label.startsWith('(')) ? st.label : GATE_CODEX_NAMES[k];
+    const countTxt = (st && st.count) ? ` · ${st.count} scrolls` : '';
+    return `<button class="gateRow" data-k="${k}"><span class="gn">${ROMAN12[k]}</span>` +
+      `<span class="gateMeta"><span class="gt">THE GATE OF ${n}</span>` +
+      `<span class="gs">${escapeGateHTML(vaultLabel + countTxt)}</span></span></button>`;
+  }).join('');
+}
+renderGateList();
+function openGatePanel(){ if (!started || readerOpen || seekOpen) return; closeTourScroll(); renderGateList(); gatePanelEl.hidden = false; }
 function closeGatePanel(){ gatePanelEl.hidden = true; }
 function flyToGate(k){
   closeGatePanel();
@@ -16238,6 +16298,14 @@ async function openScroll(id, fromPos){
   const edition = sphereShelf.find(r=>r.id===id);
   const seed = edition || (seekIndex && seekIndex.find(r=> String(r.id) === String(id))) || null;
   const fruitSeed = fruits.find(f=> String(f.id) === String(id) && f.title);
+  const themeKey = edition?.city ? String(edition.city) : String(id);
+  const applyReaderTheme = ()=>{
+    if (!readerOpen || readerScrollId !== id) return;
+    const th = scrollThemes && (scrollThemes[String(id)] || scrollThemes[themeKey] || '');
+    if (th) readerTheme.textContent = th;
+  };
+  readerTheme.textContent = (scrollThemes && (scrollThemes[String(id)] || scrollThemes[themeKey])) || '';
+  loadScrollThemes().then(applyReaderTheme);
   loadSeekIndex().then(()=>{
     if (!readerOpen || readerScrollId !== id) return;
     const _e = seekIndex && seekIndex.find(r=> String(r.id) === String(id));
@@ -16268,6 +16336,7 @@ async function openScroll(id, fromPos){
     if (!doc.body) throw new Error('THE GATE IS CLOSED');
     if (!readerOpen || readerScrollId !== id) return;   /* re-furled while loading */
     readerTitle.textContent = scrubTitle(doc.title);
+    applyReaderTheme();
     readerMeta.textContent = `${doc.gate} · ${scrubTitle(doc.author)}${doc.sealed ? ' · SEALED' : ''}`;
     const other = edition || sphereShelf.find(r=>r.city===String(id));
     if (other?.city){
@@ -16293,6 +16362,7 @@ async function openScroll(id, fromPos){
     if (!readerOpen || readerScrollId !== id) return;
     readerEl.classList.remove('loading');
     readerTitle.textContent = 'THE SCROLL COULD NOT BE REACHED';
+    readerTheme.textContent = '';
     readerMeta.textContent = err.message==='RATE' ? 'PLEASE WAIT BEFORE OPENING ANOTHER SCROLL' : 'THE RECORD REMAINS IN THE VAULT';
   }
 }
@@ -16301,7 +16371,7 @@ function closeReader(){
   clearReaderCinema();
   readerOpen = false; readerScrollId = null; readerDoc = null; readerRawMode = false;
   readerThread.classList.remove('on');
-  const finish = ()=>{ readerEl.hidden = true; readerPanel.classList.remove('animate-refurl'); };
+  const finish = ()=>{ readerEl.hidden = true; readerTheme.textContent = ''; readerPanel.classList.remove('animate-refurl'); };
   if (!PREFERS_STATIC){
     readerPanel.classList.remove('animate-unfurl');
     void readerPanel.offsetWidth;
@@ -16326,11 +16396,26 @@ document.getElementById('readerVeil').addEventListener('click', closeReader);
    walker to its vault-house anchor and opens the reader there. The lamp
    shares the reader's gating so the city stands still while it burns. */
 let seekOpen = false, seekIndex = null, seekLoadState = 'cold';
+let scrollThemes = null, scrollThemesLoad = null;
+function loadScrollThemes(){
+  if (scrollThemes) return Promise.resolve(scrollThemes);
+  if (scrollThemesLoad) return scrollThemesLoad;
+  scrollThemesLoad = fetch(`data/scroll-themes.json?v=${DATA_VERSION}`)
+    .then(r=> r.ok ? r.json() : null)
+    .then(d=>{
+      scrollThemes = d || null;
+      if (seekOpen && scrollThemes) renderSeek();
+      return scrollThemes;
+    })
+    .catch(()=> null);
+  return scrollThemesLoad;
+}
 const seekEl = document.getElementById('seek');
 const seekInput = document.getElementById('seekInput');
 const seekResults = document.getElementById('seekResults');
 
 async function loadSeekIndex(){
+  loadScrollThemes();
   if (seekLoadState !== 'cold') return;
   seekLoadState = 'loading';
   try {
@@ -16349,6 +16434,7 @@ function openSeek(){
   seekInput.value = '';
   renderSeek();
   loadSeekIndex().then(renderSeek);
+  loadScrollThemes().then(()=>{ if (seekOpen) renderSeek(); });
   setTimeout(()=> seekInput.focus(), 40);
 }
 function closeSeek(){
@@ -16392,14 +16478,20 @@ function renderSeek(){
   }
   let html = '', lastGate = null;
   for (const h of hits){
-    if (h.g !== lastGate){
-      lastGate = h.g;
-      html += `<div class="seekGate">${escHTML((h.g || 'THE CITY').toUpperCase())}</div>`;
+    const gateLabel = h.g || 'THE CITY';
+    if (gateLabel !== lastGate){
+      lastGate = gateLabel;
+      html += `<div class="seekGate">${escHTML(gateLabel.toUpperCase())}</div>`;
     }
+    const shortGate = String(gateLabel).replace(/\s*[·—]\s*.*$/, '').trim() || 'THE CITY';
+    const themeTxt = (scrollThemes && (scrollThemes[String(h.id)] || (h.city && scrollThemes[String(h.city)]))) || (h.x ? h.x.slice(0, 110) : '');
     html += `<button class="seekHit" data-id="${escHTML(String(h.id))}">` +
+      `<div class="seekTop">` +
       `<span class="si">${escHTML(String(h.id).replace(/^sphere-/,''))}</span>` +
       `<span class="st">${escHTML(h.t)}</span>` +
-      (h.x ? `<span class="sx">${escHTML(h.x.slice(0,140))}</span>` : '') +
+      `<span class="sg" title="${escHTML(gateLabel)}">${escHTML(shortGate)}</span>` +
+      `</div>` +
+      (themeTxt ? `<span class="sx">${escHTML(themeTxt)}</span>` : '') +
       `</button>`;
   }
   seekResults.innerHTML = html;
