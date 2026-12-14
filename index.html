@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'259c941982be1473b20cbbd673e2febed2d7ced24bca57ba31ad5c36079ede98';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'6599b987067ed79262cb5e017fc56eb82ae7e1aedda469851c8379e3e887cb35';
 
 try {
 
@@ -9526,6 +9526,61 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     treeGlow.name = 'TREE.plazaGlow';
     treeGlow.userData.extOnly = true;
     scene.add(treeGlow);
+
+    /* PHASE 20C — River of Life Ceremonial Catch-Basin (2.12, -34.0) & Luminous Tree of Life Foot Ring (0, 0)
+       Watertight Sculta assets (5,352 tris total; extOnly=true; 0 cast shadows; ZERO red; 0 rng() drift) */
+    const rtKit = new THREE.Group();
+    rtKit.name = 'PHASE20C.riverTreeKit';
+    scene.add(rtKit);
+    window.__RIVER_TREE_KIT = { group: rtKit, loaded: false };
+    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
+      const gl = new GLTFLoader();
+      const basinWaterMat = new THREE.MeshStandardMaterial({
+        color:0x4aa8dc, emissive:0x2a76a8, emissiveIntensity:.58, roughness:.12, metalness:.12
+      });
+      const treeRingGlowMat = new THREE.MeshStandardMaterial({
+        color:0xfff8dc, emissive:0xffe9a8, emissiveIntensity:1.15, roughness:.18, metalness:.08
+      });
+      const loadBasin = new Promise(resolve => {
+        gl.load('assets/models/river-catch-basin.glb', gltf => {
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse(o => {
+            if (!o.isMesh) return;
+            const nm = (o.name || o.material?.name || '').toLowerCase();
+            const mat = nm.includes('gold') ? MAT.gold : nm.includes('water') ? basinWaterMat : MAT.white;
+            const geom = o.geometry.clone();
+            geom.applyMatrix4(o.matrixWorld);
+            const m = new THREE.Mesh(geom, mat);
+            m.name = 'RIVER.catchBasin.' + (nm || 'part');
+            m.position.set(2.12, 0.04, -34.0);
+            m.castShadow = m.receiveShadow = false;
+            m.userData.extOnly = true;
+            rtKit.add(m);
+          });
+          resolve();
+        }, undefined, err => { console.warn('Phase 20C basin GLB error:', err); resolve(); });
+      });
+      const loadFootRing = new Promise(resolve => {
+        gl.load('assets/models/tree-foot-ring.glb', gltf => {
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse(o => {
+            if (!o.isMesh) return;
+            const nm = (o.name || o.material?.name || '').toLowerCase();
+            const mat = nm.includes('gold') ? MAT.gold : nm.includes('glow') ? treeRingGlowMat : MAT.white;
+            const geom = o.geometry.clone();
+            geom.applyMatrix4(o.matrixWorld);
+            const m = new THREE.Mesh(geom, mat);
+            m.name = 'TREE.footRing.' + (nm || 'part');
+            m.position.set(0, 0.04, 0);
+            m.castShadow = m.receiveShadow = false;
+            m.userData.extOnly = true;
+            rtKit.add(m);
+          });
+          resolve();
+        }, undefined, err => { console.warn('Phase 20C tree foot ring GLB error:', err); resolve(); });
+      });
+      Promise.all([loadBasin, loadFootRing]).then(()=>{ window.__RIVER_TREE_KIT.loaded = true; });
+    });
   }
 }
 
