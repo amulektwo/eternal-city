@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'09b981aca00a0f15cfd54b4c5f2e1896b65ed4045d3baadfad2efc2f3adf7ef0';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'8b2de472f4c8cc7087efecdfc778b1fd1a8e9392ceca2131a834abde309d6d38';
 
 try {
 
@@ -15674,45 +15674,86 @@ const escHTML = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replac
 const SCRIPTURE_RE = /\b((?:[1-4]\s)?(?:Nephi|Mosiah|Alma|Helaman|Moroni|Ether|Jacob|Enos|Omni|Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Isaiah|Jeremiah|Ezekiel|Daniel|Hosea|Malachi|Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Hebrews|James|Peter|Jude|Revelation|Moses|Abraham|Psalms?|Proverbs|Ecclesiastes|D&amp;C)\s\d+:\d+(?:[-–]\d+)?)/g;
 /* SCROLL CLEANER (presentation only — canon data untouched): scrub
    real-name/pipeline leaks, wikilinks, ASCII frames from the dressed view. */
-function scrubTitle(t){
+function scrubName(t){
+  const caps = m => m === m.toUpperCase() ? 'AMULEK ONE' : 'Amulek One';
   return String(t||'')
-    .replace(/\s*\((?:#\d+\s*)?[^)]*(?:Supreme Keystone|threads?)[^)]*\)/gi,'')
-    .replace(/\bJason\s+Tierney\b/g,'Amulek One')
-    .replace(/\bTierney\b/g,'Amulek One')
-    .replace(/\bJason\b/g,'Amulek One')
+    .replace(/\bJason\s+Tierney\b/gi, caps)
+    .replace(/\bTierney\b/gi, caps)
+    .replace(/\bJason\b/gi, caps)
     .replace(/jason_/gi,'amulek_')
+    .replace(/\bOmega Protocol\b/gi, m => m === m.toUpperCase() ? 'OMEGA STANDARD' : 'Omega Standard');
+}
+function scrubTitle(t){
+  return scrubName(String(t||'')
+    .replace(/\s*\((?:#\d+\s*)?[^)]*(?:Supreme Keystone|threads?)[^)]*\)/gi,''))
     .trim();
 }
-const PIPELINE_LINE = /^\s*(?:GENERATED_BY|SOURCE_ACCOUNT|jason_approved|REVIEWED_BY_JASON|FORGED_BY|EXTRACTION_AGENT|Thread Density|Engraved by|Received by|Source\s*:.*Thread|Status\s*:\s*(?:OMEGA|SEALED|DRAFT)|Omega Protocol (?:Draft|Sealed)|Classification\s*:)/i;
+const PIPELINE_LINE = /^[\s>*#\-–—*_`~]*(?:GENERATED_BY|SOURCE_ACCOUNT|jason_approved|jason_ugcjay_team|REVIEWED_BY_JASON|FORGED_BY|EXTRACTION_AGENT|COLLISION_FLAG|Thread Density|Engraved by|Received by|Source\s*:.*Thread|Status\s*:\s*(?:OMEGA|SEALED|DRAFT)|Omega Protocol (?:Draft|Sealed)|Classification\s*:)/i;
 function scrubPresentation(body){
   let t = String(body||'');
   /* wikilinks: drop internal noise, keep readable text */
   t = t.replace(/\[\[\s*(?:Thread|Opinion)\b[^\]]*\]\]/gi,'');
   t = t.replace(/\[\[([^\]|#]+)\|([^\]]+)\]\]/g,'$2');
   t = t.replace(/\[\[([^\]|#]+)(?:#[^\]]*)?\]\]/g,(m,a)=>a.replace(/[_-]+/g,' ').trim());
-  /* ASCII box frames -> divider / blockquote lines */
-  t = t.split(/\r?\n/).map(line=>{
-    const L = line.trim();
-    if (/^╠[═╠╣╦╩╬║\s]*╣?$/.test(L) && /[═]{3,}/.test(L)) return '> ';
-    if (/^[╔╚╠╣╦╩╬═║\s]+$/.test(L) && /[═]{3,}/.test(L)) return '\n\n---\n';
-    if (/^║.*║$/.test(L)){
-      const inner = L.replace(/^║/,'').replace(/║$/,'').trim();
-      return inner ? '> ' + inner : '> ';
+  /* ASCII box frames -> divider / grouped blockquote callouts: consecutive
+     ║ lines (blank ║ ║ spacers and ╠═══╣ rules inside) stay ONE callout —
+     emitted as unbroken '> ' lines so dressScripture renders a single
+     blockquote with stanza spacing, never one blockquote per line. */
+  {
+    const out = [];
+    let inBox = false;
+    for (const line of t.split(/\r?\n/)){
+      const L = line.trim();
+      if (/^╠[═╠╣╦╩╬║\s]*╣?$/.test(L) && /[═]{3,}/.test(L)){
+        out.push(inBox ? '>' : '---');
+        continue;
+      }
+      if (/^║.*║$/.test(L)){
+        const inner = L.replace(/^║/,'').replace(/║$/,'').trim();
+        if (!inBox && out.length && out[out.length-1] !== '') out.push('');
+        out.push(inner ? '> ' + inner : '>');
+        inBox = true;
+        continue;
+      }
+      if (inBox && L === ''){ out.push('>'); continue; }
+      if (inBox && L !== '' && out[out.length-1].startsWith('>')) out.push('');
+      inBox = false;
+      if (/^[╔╚╠╣╦╩╬═║\s]+$/.test(L) && /[═]{3,}/.test(L)){ out.push('','---',''); continue; }
+      if (/[╔╗╚╝╠╣╦╩╬]/.test(L) && L.replace(/[╔╗╚╝╠╣╦╩╬═║\s]/g,'').length < 3){ out.push('','---',''); continue; }
+      out.push(line.replace(/[║]/g,' ').replace(/═{5,}/g,'\n\n---\n'));
     }
-    if (/[╔╗╚╝╠╣╦╩╬]/.test(L) && L.replace(/[╔╗╚╝╠╣╦╩╬═║\s]/g,'').length < 3) return '\n\n---\n';
-    return line.replace(/[║]/g,' ').replace(/═{5,}/g,'\n\n---\n');
-  }).join('\n');
-  /* drop pipeline header lines */
-  t = t.split(/\r?\n/).filter(line=>!PIPELINE_LINE.test(line)).join('\n');
-  /* flattened inline markdown -> real structure */
-  t = t.replace(/([^\n])\s+(#{2,4}\s+)/g,'$1\n\n$2');
-  t = t.replace(/([^\n])\s+---\s+/g,'$1\n\n---\n\n');
-  t = t.replace(/([^\n])[ \t]+>\s+/g,'$1\n\n> ');
-  /* real-name scrub */
-  t = t.replace(/\bJason\s+Tierney\b/g,'Amulek One')
-       .replace(/\bTierney\b/g,'Amulek One')
-       .replace(/\bJason\b/g,'Amulek One')
-       .replace(/jason_/gi,'amulek_');
+    t = out.join('\n');
+  }
+  /* drop pipeline header lines (incl. emoji/bold-prefixed attributions) */
+  t = t.split(/\r?\n/).filter(line=>
+    !PIPELINE_LINE.test(line) &&
+    !/Engraved [Bb]y:?\s+(?:Claude|Ultron|Mind\b|Seat\b)/.test(line)
+  ).join('\n');
+  /* flattened inline markdown -> real structure (same-line only: [ \t]
+     must never eat the newline, or grouped '> ' callout lines split apart) */
+  t = t.replace(/([^\n])[ \t]+(#{2,4}[ \t]+)/g,'$1\n\n$2');
+  t = t.replace(/([^\n])[ \t]+---[ \t]+/g,'$1\n\n---\n\n');
+  t = t.replace(/([^\n])[ \t]+>[ \t]+/g,'$1\n\n> ');
+  /* line-level markdown structure: indented/embedded headings, bare
+     heading markers, divider lines sharing a paragraph with text */
+  t = t.replace(/^[ \t]*#{1,4}[ \t]*$/gm,'');
+  t = t.replace(/^[ \t]+(#{1,4}[ \t])/gm,'$1');
+  t = t.replace(/\n(#{1,4}[ \t])/g,'\n\n$1');
+  t = t.replace(/(^|\n)(#{1,4}[^\n]*)\n(?=[^\n])/g,'$1$2\n\n');
+  t = t.replace(/^[ \t]*---[ \t]*$/gm,'\n---\n');
+  t = t.replace(/[ \t]+---[ \t]*$/gm,'\n\n---\n');
+  t = t.replace(/^---[ \t]+/gm,'---\n\n');
+  /* stray mid-line heading markers (bracketed/bold/quoted) lose the
+     marker, keep the words; heading-internal --- becomes an em dash */
+  t = t.replace(/^(#{1,4}[^\n]*?)[ \t]+---[ \t]+/gm,'$1 — ');
+  t = t.replace(/(?<![\n#])#{2,5}[ \t]+/g,'');
+  /* residual wikilink brackets + stray box-drawing glyphs */
+  t = t.replace(/\[\[+/g,'[').replace(/\]\]+/g,']');
+  t = t.replace(/[─-╿]/g,' ');
+  /* attribution prose keeps its meaning, loses the pipeline token */
+  t = t.replace(/\bengraved by\b/gi, m => m[0] === 'E' ? 'Inscribed by' : 'inscribed by');
+  /* real-name + protocol scrub */
+  t = scrubName(t);
   return t;
 }
 function splitFrontmatter(body){
