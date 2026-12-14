@@ -29,6 +29,10 @@
 <meta name="theme-color" content="#080705">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Media origin: every cinema video, poster and the soundtrack is fetched
+     cross-origin from Hostinger. Warming TLS/DNS here removes one full
+     round-trip before the first poster or gallery video can paint. -->
+<link rel="preconnect" href="https://lively-cyan-frog-87.hostingersite.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <title>THE ETERNAL CITY</title>
 <style>
@@ -1230,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'e9bfa0505b2f87bd05be2f9869685924fe91e2a20457730333e4cfd0c44c98ad';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'8c76d01226311842338a4bf8d81d45de1bbd694d651ed12634759c1dd3b872ad';
 
 try {
 
@@ -17364,6 +17368,21 @@ function stopGalleryVideo(){
   try { galleryVid.pause(); galleryVid.removeAttribute('src'); galleryVid.load(); } catch {}
   galleryVid.remove(); galleryVid = null;
 }
+/* THE SLIDE'S OWN POSTER. Every gallery slide also exists as a registry
+   scroll entry whose .webp poster is the still for that exact shot, so we
+   match on the video URL and hand back the registry's poster — any
+   ?v=white3 cache-buster rides along untouched. Result: Slide 02 paints its
+   white-pearl poster the instant it is chosen, long before a frame of the
+   4.31 MB mp4 has arrived. No match returns '' and the entrance JPG behind
+   the video stays the de-facto poster, exactly as before. */
+function galleryPosterFor(url){
+  if (!url || !cinemaRegistry) return '';
+  for (const key in cinemaRegistry){
+    const e = cinemaRegistry[key];
+    if (e && e.video === url && e.poster) return e.poster;
+  }
+  return '';
+}
 function syncGalleryVideo(idx){
   if (PREFERS_STATIC) return;
   loadCinemaRegistry().then(()=>{
@@ -17374,13 +17393,21 @@ function syncGalleryVideo(idx){
     stopGalleryVideo();
     const art = selectView('.art');
     if (!art) return;
+    const poster = galleryPosterFor(url);
     const v = document.createElement('video');
     v.dataset.src = url;
+    if (poster){ v.poster = poster; v.dataset.poster = poster; }
     v.src = url;
     v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('muted', ''); v.setAttribute('loop', ''); v.setAttribute('autoplay', '');
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
-    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;';
+    /* A slide WITH a registry poster is revealed at once: the element paints
+       that still the moment it decodes, so Slide 02 shows its white-pearl
+       poster instead of the coarser entrance JPG while the mp4 buffers. The
+       browser hands off to the first video frame on its own — no flash. A
+       slide WITHOUT a poster keeps the old opacity:0 → fade-on-canplay path
+       exactly as before. */
+    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:'+(poster?'1':'0')+';transition:opacity .7s ease;pointer-events:none;';
     const showVid = ()=>{ if (galleryVid === v){ v.style.opacity = '1'; v.play().catch(()=>{}); } };
     v.addEventListener('loadeddata', showVid, {once:true});
     v.addEventListener('canplay', showVid, {once:true});
@@ -17414,7 +17441,11 @@ fullButton.onclick=()=> (document.fullscreenElement ? document.exitFullscreen() 
 const cityBgm = document.createElement('audio');
 cityBgm.id = 'cityBgm'; cityBgm.hidden = true;
 cityBgm.src = 'https://lively-cyan-frog-87.hostingersite.com/media/cinema/soundtrack.mp3';
-cityBgm.loop = true; cityBgm.preload = 'auto'; cityBgm.volume = 0.72;
+cityBgm.loop = true; cityBgm.preload = 'none'; cityBgm.volume = 0.72;
+/* preload='none' above is load-bearing: sound is OFF by default (bgmWanted
+   starts false), and `auto` made every visitor pull most of the 4.88 MB
+   soundtrack before ever pressing play. Nothing is lost — the first
+   toggleCityBgm() calls play(), which selects and streams the resource then. */
 cityBgm.setAttribute('playsinline', ''); cityBgm.setAttribute('webkit-playsinline', '');
 document.body.append(cityBgm);
 let bgmWanted = false, bgmDucked = false;
