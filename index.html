@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a863172bfffef9b8fabf7d5ff060148f320ecf81368da1a6b86b2256fc1aecbd';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'4f1a399fa6c81cb4da31ad0afa4c045282f2ec246d185cc0d8136dae34471a42';
 
 try {
 
@@ -15678,9 +15678,11 @@ function scrubName(t){
   const caps = m => m === m.toUpperCase() ? 'AMULEK ONE' : 'Amulek One';
   return String(t||'')
     .replace(/\bJason\s+Tierney\b/gi, caps)
+    .replace(/JasonTierney/gi,'AmulekOne')
     .replace(/\bTierney\b/gi, caps)
     .replace(/\bJason\b/gi, caps)
     .replace(/jason_/gi,'amulek_')
+    .replace(/amulekone@[^\s"'<>]+/gi,'[email redacted]')
     .replace(/\bOmega Protocol\b/gi, m => m === m.toUpperCase() ? 'OMEGA STANDARD' : 'Omega Standard');
 }
 function scrubTitle(t){
@@ -15724,11 +15726,18 @@ function scrubPresentation(body){
     }
     t = out.join('\n');
   }
-  /* drop pipeline header lines (incl. emoji/bold-prefixed attributions) */
-  t = t.split(/\r?\n/).filter(line=>
-    !PIPELINE_LINE.test(line) &&
-    !/Engraved [Bb]y:?\s+(?:Claude|Ultron|Mind\b|Seat\b)/.test(line)
-  ).join('\n');
+  /* Drop pipeline header lines. Strip an Engraved-by attribution only when
+     it is a short standalone line; in a long newline-less body, remove the
+     attribution clause but keep every word of the scroll. */
+  t = t.split(/\r?\n/).map(line=>
+    {
+      if (PIPELINE_LINE.test(line)) return null;
+      const attr = /Engraved [Bb]y:?\s+(?:Claude|Ultron|Mind\b|Seat\b)(?:\s*\([^)]*\)|(?:\s*,\s*[^.;*\n]+))?/;
+      if (!attr.test(line)) return line;
+      if (line.trim().length <= 160) return null;
+      return line.replace(new RegExp(attr.source,'g'),'').replace(/[ \t]{2,}/g,' ');
+    }
+  ).filter(line=>line!==null).join('\n');
   /* flattened inline markdown -> real structure (same-line only: [ \t]
      must never eat the newline, or grouped '> ' callout lines split apart) */
   t = t.replace(/([^\n])[ \t]+(#{2,4}[ \t]+)/g,'$1\n\n$2');
@@ -15736,10 +15745,12 @@ function scrubPresentation(body){
   t = t.replace(/([^\n])[ \t]+>[ \t]+/g,'$1\n\n> ');
   /* line-level markdown structure: indented/embedded headings, bare
      heading markers, divider lines sharing a paragraph with text */
-  t = t.replace(/^[ \t]*#{1,4}[ \t]*$/gm,'');
-  t = t.replace(/^[ \t]+(#{1,4}[ \t])/gm,'$1');
-  t = t.replace(/\n(#{1,4}[ \t])/g,'\n\n$1');
-  t = t.replace(/(^|\n)(#{1,4}[^\n]*)\n(?=[^\n])/g,'$1$2\n\n');
+  t = t.replace(/^[ \t]*#{1,6}[ \t]*$/gm,'');
+  t = t.replace(/^[ \t]+(#{1,6}[ \t])/gm,'$1');
+  t = t.replace(/\n(#{1,6}[ \t])/g,'\n\n$1');
+  t = t.replace(/(^|\n)(#{1,6}[^\n]*)\n(?=[^\n])/g,'$1$2\n\n');
+  t = t.replace(/^[ \t]*#{1,6}[ \t]+(?=\S)/gm,'\n\n### ');
+  t = t.replace(/([^\n])([ \t]+)#{1,6}[ \t]+(?=\S)/g,'$1 ');
   t = t.replace(/^[ \t]*---[ \t]*$/gm,'\n---\n');
   t = t.replace(/[ \t]+---[ \t]*$/gm,'\n\n---\n');
   t = t.replace(/^---[ \t]+/gm,'---\n\n');
@@ -15784,6 +15795,9 @@ function reflowLongBlock(p){
     if (cur.length > 700){ out.push(cur.trim()); cur = ''; }
   }
   if (cur.trim()) out.push(cur.trim());
+  const consumed = sents.reduce((n, s) => n + s.length, 0);
+  const tail = p.slice(consumed).trim();
+  if (tail) out.push(tail);
   return out;
 }
 function dressScripture(body){
