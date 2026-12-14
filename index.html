@@ -1057,7 +1057,7 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
     <div id="readerBody"></div>
     <div id="readerFoot">
       <button id="readerWalk" hidden>WALK THERE</button>
-      <button id="readerRaw">RAW VERBATIM</button>
+      <button id="readerRaw" hidden>RAW VERBATIM</button>
       <button id="readerClose">SEAL THE SCROLL</button>
     </div>
     <div id="readerMark">© AMULEK ONE — The Sphere of Light</div>
@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c4f95ec189a6e518489174150214a2e80e2657a7eb9be724c008fed77415bb93';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5c4c7c0d35fa133600480c581d613f14a822f17e40e155cdb648d59826c16189';
 
 try {
 
@@ -15672,6 +15672,48 @@ let readerDoc = null, readerRawMode = false;
 const readerRawBtn = document.getElementById('readerRaw');
 const escHTML = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const SCRIPTURE_RE = /\b((?:[1-4]\s)?(?:Nephi|Mosiah|Alma|Helaman|Moroni|Ether|Jacob|Enos|Omni|Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Isaiah|Jeremiah|Ezekiel|Daniel|Hosea|Malachi|Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Hebrews|James|Peter|Jude|Revelation|Moses|Abraham|Psalms?|Proverbs|Ecclesiastes|D&amp;C)\s\d+:\d+(?:[-–]\d+)?)/g;
+/* SCROLL CLEANER (presentation only — canon data untouched): scrub
+   real-name/pipeline leaks, wikilinks, ASCII frames from the dressed view. */
+function scrubTitle(t){
+  return String(t||'')
+    .replace(/\s*\((?:#\d+\s*)?[^)]*(?:Supreme Keystone|threads?)[^)]*\)/gi,'')
+    .replace(/\bJason\s+Tierney\b/g,'Amulek One')
+    .replace(/\bTierney\b/g,'Amulek One')
+    .replace(/\bJason\b/g,'Amulek One')
+    .replace(/jason_/gi,'amulek_')
+    .trim();
+}
+const PIPELINE_LINE = /^\s*(?:GENERATED_BY|SOURCE_ACCOUNT|jason_approved|REVIEWED_BY_JASON|FORGED_BY|EXTRACTION_AGENT|Thread Density|Engraved by|Received by|Source\s*:.*Thread|Status\s*:\s*(?:OMEGA|SEALED|DRAFT)|Omega Protocol (?:Draft|Sealed)|Classification\s*:)/i;
+function scrubPresentation(body){
+  let t = String(body||'');
+  /* wikilinks: drop internal noise, keep readable text */
+  t = t.replace(/\[\[\s*(?:Thread|Opinion)\b[^\]]*\]\]/gi,'');
+  t = t.replace(/\[\[([^\]|#]+)\|([^\]]+)\]\]/g,'$2');
+  t = t.replace(/\[\[([^\]|#]+)(?:#[^\]]*)?\]\]/g,(m,a)=>a.replace(/[_-]+/g,' ').trim());
+  /* ASCII box frames -> divider / blockquote lines */
+  t = t.split(/\r?\n/).map(line=>{
+    const L = line.trim();
+    if (/^[╔╚╠╣╦╩╬═║\s]+$/.test(L) && /[═]{3,}/.test(L)) return '\n\n---\n';
+    if (/^║.*║$/.test(L)){
+      const inner = L.replace(/^║/,'').replace(/║$/,'').trim();
+      return inner ? '> ' + inner : '';
+    }
+    if (/[╔╗╚╝╠╣╦╩╬]/.test(L) && L.replace(/[╔╗╚╝╠╣╦╩╬═║\s]/g,'').length < 3) return '\n\n---\n';
+    return line.replace(/[║]/g,' ').replace(/═{5,}/g,'\n\n---\n');
+  }).join('\n');
+  /* drop pipeline header lines */
+  t = t.split(/\r?\n/).filter(line=>!PIPELINE_LINE.test(line)).join('\n');
+  /* flattened inline markdown -> real structure */
+  t = t.replace(/([^\n])\s+(#{2,4}\s+)/g,'$1\n\n$2');
+  t = t.replace(/([^\n])\s+---\s+/g,'$1\n\n---\n\n');
+  t = t.replace(/([^\n])\s+>\s+/g,'$1\n\n> ');
+  /* real-name scrub */
+  t = t.replace(/\bJason\s+Tierney\b/g,'Amulek One')
+       .replace(/\bTierney\b/g,'Amulek One')
+       .replace(/\bJason\b/g,'Amulek One')
+       .replace(/jason_/gi,'amulek_');
+  return t;
+}
 function splitFrontmatter(body){
   const m = body.match(/^\s*---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   if (!m) return { fm:null, rest:body };
@@ -15703,13 +15745,14 @@ function reflowLongBlock(p){
   return out;
 }
 function dressScripture(body){
+  body = scrubPresentation(body);
   let paras = body.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean);
   paras = paras.flatMap(p => (p.length > 1600 && !p.startsWith('>')) ? reflowLongBlock(p) : [p]);
   let html = '';
   for (const p of paras.slice(0, 3000)){
     if (/^#{1,4}\s/.test(p)) html += `<h3>${dressInline(p.replace(/^#{1,4}\s*/,''))}</h3>`;
     else if (p.startsWith('>')) html += `<blockquote>${p.split('\n').map(l=>dressInline(l.replace(/^>\s?/,''))).join('<br>')}</blockquote>`;
-    else if (/^([=\-_*]){4,}$/.test(p.replace(/\s/g,''))) html += `<div class="rdiv"><span>✦</span></div>`;
+    else if (/^([=\-_*]){3,}$/.test(p.replace(/\s/g,''))) html += `<div class="rdiv"><span>✦</span></div>`;
     else html += `<p>${p.split('\n').map(dressInline).join('<br>')}</p>`;
   }
   return html;
@@ -15726,14 +15769,8 @@ function renderReaderBody(){
     readerRawBtn.textContent = 'THE DRESSED SCROLL';
     return;
   }
-  const { fm, rest } = splitFrontmatter(readerDoc.body);
-  let html = '';
-  if (fm && fm.length){
-    html += `<div class="plate">${fm.map(([k,v]) =>
-      `<div class="prow"><span class="pk">${escHTML(k)}</span><span class="pv">${escHTML(v)}</span></div>`).join('')}</div>`;
-    html += `<div class="rdiv"><span>THE SCRIPTURE</span></div>`;
-  }
-  html += `<div class="sx">${dressScripture(rest)}</div>`;
+  const { rest } = splitFrontmatter(readerDoc.body); /* YAML plate removed — clean parchment header carries the metadata */
+  let html = `<div class="sx">${dressScripture(rest)}</div>`;
   readerBody.innerHTML = html;
   readerRawBtn.textContent = 'RAW VERBATIM';
   /* THE ILLUMINATED OPENING — a Cinzel drop cap on the first paragraph,
@@ -16135,7 +16172,7 @@ async function openScroll(id, fromPos){
     if (!readerOpen || readerScrollId !== id) return;
     const _e = seekIndex && seekIndex.find(r=> String(r.id) === String(id));
     if (_e && !readerDoc){
-      if (_e.t) readerTitle.textContent = _e.t;
+      if (_e.t) readerTitle.textContent = scrubTitle(_e.t);
       if (_e.g) readerMeta.textContent = _e.g + ' · UNSEALING';
     }
     const _s = _e && vaultGroups.find(v=> v.label === _e.g);
@@ -16149,7 +16186,7 @@ async function openScroll(id, fromPos){
   readerSeal.classList.remove('seal-break');
   readerSeal.style.opacity = '1';
   readerLabel.textContent = edition ? 'SPHERE · '+id.slice(7) : 'SCROLL ' + id;
-  readerTitle.textContent = (seed && seed.t) || (fruitSeed && fruitSeed.title) || (edition ? 'Sphere Edition · ' + id.slice(7) : 'Scroll ' + id);
+  readerTitle.textContent = scrubTitle((seed && seed.t) || (fruitSeed && fruitSeed.title) || '') || (edition ? 'Sphere Edition · ' + id.slice(7) : 'Scroll ' + id);
   readerMeta.textContent = (seed && seed.g) ? seed.g + ' · UNSEALING' : 'THE ARCHIVE · UNSEALING';
   readerBody.textContent = ''; readerDoc = null; readerRawMode = false;
   try {
@@ -16160,8 +16197,8 @@ async function openScroll(id, fromPos){
     const doc = await res.json();
     if (!doc.body) throw new Error('THE GATE IS CLOSED');
     if (!readerOpen || readerScrollId !== id) return;   /* re-furled while loading */
-    readerTitle.textContent = doc.title;
-    readerMeta.textContent = `${doc.gate} · ${doc.author}${doc.sealed ? ' · SEALED' : ''}`;
+    readerTitle.textContent = scrubTitle(doc.title);
+    readerMeta.textContent = `${doc.gate} · ${scrubTitle(doc.author)}${doc.sealed ? ' · SEALED' : ''}`;
     const other = edition || sphereShelf.find(r=>r.city===String(id));
     if (other?.city){
       const link = document.createElement('a');
@@ -16170,7 +16207,7 @@ async function openScroll(id, fromPos){
       link.style.cssText='display:block;color:inherit;margin-top:.4rem';
       readerMeta.append(link);
     }
-    readerRawMode = !!edition;
+    readerRawMode = false; /* RAW VERBATIM hidden publicly; body intact in memory */
     readerDoc = doc;
     renderReaderBody();
     readerEl.classList.remove('loading');
@@ -16755,6 +16792,37 @@ function gateSortKey(label){
   if (!m) return 99;
   return m[1] === '00' ? -0.5 : (parseFloat(m[1]) || 0);
 }
+/* ORB BALANCER: presentation lists only — index data untouched.
+   Native scrolls stay first in their home vault (supreme/sealed retained
+   first when a vault overflows); overflow round-robins to sparse vaults
+   so every gate spiral is full and balanced. Lecterns keep native rosters. */
+function balanceGateGroups(groups, labels){
+  const total = labels.reduce((n,l)=>n+(groups.get(l)||[]).length,0);
+  const base = Math.floor(total/labels.length), rem = total - base*labels.length;
+  const targets = new Map(labels.map((l,i)=>[l, base + (i<rem?1:0)]));
+  const kept = new Map(), overflowByDonor = [];
+  for (const l of labels){
+    const list = groups.get(l)||[], target = targets.get(l);
+    if (list.length <= target){ kept.set(l, list.slice()); continue; }
+    const ranked = list.map((e,i)=>({e,i}))
+      .sort((a,b)=>((b.e.supreme?1:0)-(a.e.supreme?1:0)) || ((b.e.sealed?1:0)-(a.e.sealed?1:0)) || (a.i-b.i));
+    const keepIdx = new Set(ranked.slice(0,target).map(r=>r.i));
+    kept.set(l, list.filter((e,i)=>keepIdx.has(i)));
+    overflowByDonor.push(list.filter((e,i)=>!keepIdx.has(i)));
+  }
+  /* round-robin pool interleaving donors */
+  const pool = [];
+  for (let i=0, more=true; more; i++){
+    more = false;
+    for (const d of overflowByDonor) if (i < d.length){ pool.push(d[i]); more = true; }
+  }
+  let p = 0;
+  for (const l of labels){
+    const list = kept.get(l);
+    while (list.length < targets.get(l) && p < pool.length) list.push(pool[p++]);
+  }
+  return kept;
+}
 function buildGateVaults(index){
   const groups = new Map();
   for (const e of index){
@@ -16762,6 +16830,7 @@ function buildGateVaults(index){
     groups.get(e.gate).push(e);
   }
   const labels = [...groups.keys()].sort((a,b)=> gateSortKey(a) - gateSortKey(b));
+  const balanced = balanceGateGroups(groups, labels);
   const pointGeo = new THREE.SphereGeometry(.14, 10, 8);
   const pointMat = new THREE.MeshStandardMaterial({
     color:0xfff6e0, emissive:0xffe9b8, emissiveIntensity:2.6, roughness:.35 });
@@ -17108,7 +17177,7 @@ function buildGateVaults(index){
     const px = Math.sin(a)*(WALL_R-8) + Math.cos(a)*offset;
     const pz = Math.cos(a)*(WALL_R-8) - Math.sin(a)*offset;
     const label = labels[k] || null;
-    const station = buildStation(px, pz, label, label ? groups.get(label) : [], 'vault', a);
+    const station = buildStation(px, pz, label, label ? balanced.get(label) : [], 'vault', a);
     // Approach through the open north face instead of the district wall.
     if (k===9) station.approach = {x:px, z:pz-4.6};
   }
