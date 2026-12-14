@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'8c76d01226311842338a4bf8d81d45de1bbd694d651ed12634759c1dd3b872ad';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'73c94b67b8502d4a56a4b125f2c8886819bec1b1004306cd3a28af6028ff8e75';
 
 try {
 
@@ -9849,7 +9849,28 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
           resolve();
         }, undefined, err => { console.warn('Phase 18B buttress GLB error:', err); resolve(); });
       });
-      Promise.all([loadPortal, loadButtresses]).then(()=>{ window.__SANCTUARY_KIT.loaded = true; });
+      /* PHASE 20A — Great Sanctuary Semi-Octagonal Sculta East Apse & Flanking Gothic Wings (extOnly = true) */
+      addBox(X1 + 1.2, X1 + 6.9, CZ - 6.0, CZ + 6.0);
+      const loadEastApse = new Promise(resolve => {
+        gl.load('assets/models/sanctuary-east-apse.glb', gltf => {
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse(o => {
+            if (!o.isMesh) return;
+            const nm = (o.name || o.material?.name || '').toLowerCase();
+            const mat = nm.includes('gold') ? MAT.gold : nm.includes('glass') ? sancGlass : MAT.white;
+            const geom = o.geometry.clone();
+            geom.applyMatrix4(o.matrixWorld);
+            const m = new THREE.Mesh(geom, mat);
+            m.position.set(X1 + 1.15, 0, CZ);
+            m.rotation.set(0, -PI/2, 0);
+            m.castShadow = m.receiveShadow = false;
+            m.userData.extOnly = true;
+            sancKit.add(m);
+          });
+          resolve();
+        }, undefined, err => { console.warn('Phase 20A east apse GLB error:', err); resolve(); });
+      });
+      Promise.all([loadPortal, loadButtresses, loadEastApse]).then(()=>{ window.__SANCTUARY_KIT.loaded = true; });
     });
   }
   /* clerestory windows seated on both true faces of the long walls,
@@ -9921,7 +9942,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     }, 256);
     const eastGlassMat = new THREE.MeshStandardMaterial({
       color: 0x000000, emissive: 0xffffff, emissiveMap: eastGlassTex,
-      emissiveIntensity: 1.75, roughness: .25, alphaMap: eastGlassTex, alphaTest: .12
+      emissiveIntensity: 2.05, roughness: .25, alphaMap: eastGlassTex, alphaTest: .12
     });
     const egParts = [], egFrame = [];
     for (const wz of [CZ - 4.5, CZ, CZ + 4.5]){
