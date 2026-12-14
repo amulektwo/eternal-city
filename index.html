@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'73c94b67b8502d4a56a4b125f2c8886819bec1b1004306cd3a28af6028ff8e75';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'259c941982be1473b20cbbd673e2febed2d7ced24bca57ba31ad5c36079ede98';
 
 try {
 
@@ -10230,19 +10230,8 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const cRim = new THREE.TorusGeometry(.55, .055, 6, 14); cRim.rotateX(PI/2);
     aGold.push(xf(cRim, 81.5, 3.74, CZ));
 
-    /* twin flanking monumental golden candelabra (x=81.5, z=CZ +/- 3.3, clear of altar collider) */
-    for (const s of [-1, 1]){
-      const cz2 = CZ + s * 3.3;
-      aAnt.push(xf(new THREE.CylinderGeometry(.38, .50, .24, 8), 81.5, 1.52, cz2));
-      aGold.push(xf(new THREE.CylinderGeometry(.11, .16, 2.10, 8, 1, true), 81.5, 2.68, cz2));
-      aGold.push(xf(new THREE.SphereGeometry(.19, 8, 6), 81.5, 2.55, cz2));
-      aGold.push(xf(new THREE.BoxGeometry(.14, .12, 1.46), 81.5, 3.72, cz2));
-      for (const b of [-.66, -.33, 0, .33, .66]){
-        const hOff = .28 - Math.abs(b) * .22;
-        aGold.push(xf(new THREE.CylinderGeometry(.045, .055, .36 + hOff, 6, 1, true), 81.5, 3.92 + hOff*.5, cz2 + b));
-        aGlow.push(xf(new THREE.ConeGeometry(.075, .24, 6), 81.5, 4.22 + hOff, cz2 + b));
-      }
-    }
+    /* Phase 20B replaces the two old small procedural candelabras with the sculpted Sculta
+       Chancel Baldachin & Twin Seven-Branched Golden Lampstands (Rev 4:5) below (0 rng() drift). */
     /* east reredos framing pilasters & gilded cornice framing the 24-ray sunburst */
     for (const s of [-1, 1]){
       aAnt.push(xf(new THREE.BoxGeometry(.42, 11.4, .54), 84.85, 7.1, CZ + s * 3.35));
@@ -10253,8 +10242,31 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const mGold = new THREE.Mesh(safeMerge(aGold), INT_MAT.goldLeaf); mGold.name = 'SANC_ALTAR.gold';
     const mAnt  = new THREE.Mesh(safeMerge(aAnt),  INT_MAT.goldAntique); mAnt.name = 'SANC_ALTAR.antique';
     const mPrl  = new THREE.Mesh(safeMerge(aPearl), INT_MAT.pearlStone); mPrl.name = 'SANC_ALTAR.mensa';
-    const mGlw  = new THREE.Mesh(safeMerge(aGlow), MAT.glow); mGlw.name = 'SANC_ALTAR.candleFlames';
-    SANC_CRAFT.add(mGold, mAnt, mPrl, mGlw);
+    SANC_CRAFT.add(mGold, mAnt, mPrl);
+
+    /* PHASE 20B — Sculta Cathedral Baldachin & Twin Seven-Branched Golden Lampstands (Rev 4:5)
+       Mounted in SANC_CRAFT (culled outside Sanctuary -> +0 exterior tris; 5,094 interior tris) */
+    window.__CHANCEL_KIT = { loaded: false };
+    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
+      const gl = new GLTFLoader();
+      gl.load('assets/models/sanctuary-chancel-baldachin.glb', gltf => {
+        gltf.scene.updateMatrixWorld(true);
+        gltf.scene.traverse(o => {
+          if (!o.isMesh) return;
+          const nm = (o.name || o.material?.name || '').toLowerCase();
+          const mat = nm.includes('flame') ? MAT.glow : nm.includes('gold') ? INT_MAT.goldLeaf : INT_MAT.marbleColumn;
+          const geom = o.geometry.clone();
+          geom.applyMatrix4(o.matrixWorld);
+          const m = new THREE.Mesh(geom, mat);
+          m.name = 'SANC_CHANCEL.' + (nm || 'part');
+          m.position.set(81.5, 1.42, CZ);
+          m.rotation.set(0, -PI/2, 0);
+          m.castShadow = m.receiveShadow = false;
+          SANC_CRAFT.add(m);
+        });
+        window.__CHANCEL_KIT.loaded = true;
+      }, undefined, err => { console.warn('Phase 20B chancel GLB error:', err); window.__CHANCEL_KIT.loaded = true; });
+    });
   }
   const flame = new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),
     new THREE.MeshBasicMaterial({ color:0xffe9b0, toneMapped:false }));
