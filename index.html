@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5c4c7c0d35fa133600480c581d613f14a822f17e40e155cdb648d59826c16189';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f4523dd93664862a0416baddfcc347b1455594255dba434232b3953e25e8f8d6';
 
 try {
 
@@ -15693,10 +15693,11 @@ function scrubPresentation(body){
   /* ASCII box frames -> divider / blockquote lines */
   t = t.split(/\r?\n/).map(line=>{
     const L = line.trim();
+    if (/^╠[═╠╣╦╩╬║\s]*╣?$/.test(L) && /[═]{3,}/.test(L)) return '> ';
     if (/^[╔╚╠╣╦╩╬═║\s]+$/.test(L) && /[═]{3,}/.test(L)) return '\n\n---\n';
     if (/^║.*║$/.test(L)){
       const inner = L.replace(/^║/,'').replace(/║$/,'').trim();
-      return inner ? '> ' + inner : '';
+      return inner ? '> ' + inner : '> ';
     }
     if (/[╔╗╚╝╠╣╦╩╬]/.test(L) && L.replace(/[╔╗╚╝╠╣╦╩╬═║\s]/g,'').length < 3) return '\n\n---\n';
     return line.replace(/[║]/g,' ').replace(/═{5,}/g,'\n\n---\n');
@@ -15748,10 +15749,24 @@ function dressScripture(body){
   body = scrubPresentation(body);
   let paras = body.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean);
   paras = paras.flatMap(p => (p.length > 1600 && !p.startsWith('>')) ? reflowLongBlock(p) : [p]);
+  /* Group consecutive blockquote / ASCII-box paragraphs into a single callout block */
+  const grouped = [];
+  for (const p of paras){
+    if (p.startsWith('>') && grouped.length && grouped[grouped.length - 1].startsWith('>')){
+      grouped[grouped.length - 1] += '\n\n' + p;
+    } else {
+      grouped.push(p);
+    }
+  }
   let html = '';
-  for (const p of paras.slice(0, 3000)){
+  for (const p of grouped.slice(0, 3000)){
     if (/^#{1,4}\s/.test(p)) html += `<h3>${dressInline(p.replace(/^#{1,4}\s*/,''))}</h3>`;
-    else if (p.startsWith('>')) html += `<blockquote>${p.split('\n').map(l=>dressInline(l.replace(/^>\s?/,''))).join('<br>')}</blockquote>`;
+    else if (p.startsWith('>')){
+      const inner = p.split(/\n{2,}/).map(seg =>
+        seg.split('\n').map(l => dressInline(l.replace(/^>\s?/,''))).filter(Boolean).join('<br>')
+      ).filter(Boolean).join('<br><br>');
+      if (inner) html += `<blockquote>${inner}</blockquote>`;
+    }
     else if (/^([=\-_*]){3,}$/.test(p.replace(/\s/g,''))) html += `<div class="rdiv"><span>✦</span></div>`;
     else html += `<p>${p.split('\n').map(dressInline).join('<br>')}</p>`;
   }
