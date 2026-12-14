@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'71faed56e301bd76060dca1d22eb61c27e136a27c7145881216d77504594dd62';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1fe74a98889f57b861473beab37a7ba97fe223e9c691dcb0dee10047f6379c88';
 
 try {
 
@@ -2996,6 +2996,10 @@ const skyUni = {
         gl_FragColor = vec4(col, 1.0);
       }`
   });
+  /* The shell keeps its original 900 radius so the painted sky, planets and
+     constellations stay exactly where the boards placed them. The coast now
+     carries its own skyline matte and draws after this shell, so the dome can
+     never cut in front of a peak: alpha = 1 everywhere below the crest. */
   const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 28), skyMat);
   dome.renderOrder = 4;      /* after the city's opaques: early-z culls hidden sky */
   dome.frustumCulled = false;
@@ -3133,8 +3137,23 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       footprints[footIndex].set(p.x,p.z,t);lastDrop=t;
     }
   });
+  /* 1-D skyline strip (2172x1): per-panorama terrain crest in world metres.
+     R = 306f, G = 9553, B = 9f0f. Lets the painted sky yield to the live
+     sky while every painted peak and terrace stays fully opaque. */
+  const skyline=loader.load('assets/kolob/skyline.png');
+  skyline.colorSpace=THREE.NoColorSpace;
+  skyline.wrapS=skyline.wrapT=THREE.ClampToEdgeWrapping;
+  skyline.minFilter=skyline.magFilter=THREE.LinearFilter;
+  skyline.generateMipmaps=false;
+  /* Low byte of the same 16-bit crest, so the matte edge never stair-steps
+     where the projected skyline runs nearly horizontal across the frame. */
+  const skylineLo=loader.load('assets/kolob/skyline-lo.png');
+  skylineLo.colorSpace=THREE.NoColorSpace;
+  skylineLo.wrapS=skylineLo.wrapT=THREE.ClampToEdgeWrapping;
+  skylineLo.minFilter=skylineLo.magFilter=THREE.LinearFilter;
+  skylineLo.generateMipmaps=false;
   const u={stepsSea:{value:footprints},noiseSea:{value:ripple},west:coastMap('306f'),east:coastMap('9553'),north:coastMap('9f0f'),
-    clockSea:{value:0}};
+    skyline:{value:skyline},skylineLo:{value:skylineLo},clockSea:{value:0}};
   tickers.push(t=>{u.clockSea.value=t;});
   function add(name,g,m,y=0){
     const body=new THREE.Mesh(g,m);
@@ -3150,8 +3169,28 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       wp=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
     }`;
   const coast=`varying vec3 wp;
-    uniform sampler2D noiseSea,west,east,north;
+    uniform sampler2D noiseSea,west,east,north,skyline,skylineLo;
     uniform vec3 stepsSea[6];uniform float clockSea;
+    /* 16-bit crest height in metres for panel ch: floor(hi*256+lo) over
+       65535 maps 0..512 m. Two bytes keep the projected skyline smooth. */
+    float crest(vec2 uv,float ch){
+      vec4 h=texture2D(skyline,uv),l=texture2D(skylineLo,uv);
+      float hi=ch<.5?h.r:(ch<1.5?h.g:h.b);
+      float lo=ch<.5?l.r:(ch<1.5?l.g:l.b);
+      return (floor(hi*255.+.5)*256.+floor(lo*255.+.5))/65535.*512.;
+    }
+    /* The crest height stored for the same blended panel pair the colours
+       use (the east map carries the same 31 m offset as its colour). */
+    float skyH(vec2 p){
+      float a=fract(atan(p.x,p.y)/6.2831853+.147)*3.;
+      float x=.08+.92*fract(a);
+      float b=smoothstep(.92,1.,x);
+      vec2 s=vec2(x,.5),t=vec2(x-.92,.5);
+      float off=31.02;
+      if(a<1.)return mix(crest(s,0.),crest(t,1.)-off,b);
+      if(a<2.)return mix(crest(s,1.)-off,crest(t,2.),b);
+      return mix(crest(s,2.),crest(t,0.),b);
+    }
     vec3 shore(vec2 p,float h){
       float a=fract(atan(p.x,p.y)/6.2831853+.147)*3.;
       float x=.08+.92*fract(a);
@@ -3167,7 +3206,13 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       vertexShader:vs,fragmentShader:coast+`
       void main(){
         float h=wp.y+12.;
-        gl_FragColor=vec4(shore(wp.xz,h),1.-smoothstep(180.,432.,h));
+        /* Terrain below the painted crest is 100% opaque; painted sky above
+           it dissolves into the live vault (planet, constellations, clouds).
+           The 130 m floor keeps the painted shore/water band solid. */
+        float hs=clamp(skyH(wp.xz),130.,446.);
+        float a=1.-smoothstep(hs-2.,hs+2.,h);
+        a*=1.-smoothstep(436.,446.,h);
+        gl_FragColor=vec4(shore(wp.xz,h),a);
       }`}),level+222).renderOrder=-10;
 
   add('sea',new THREE.CircleGeometry(R+3,192).rotateX(-PI/2),
