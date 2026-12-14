@@ -84,9 +84,9 @@
     opacity:0; transition:opacity .7s ease; }
   #toast.on::after { content:none; }
   #toast.on { opacity:1; }
-  @media (max-width: 1400px){
-    #hud { top:68px; }
-    #toast { top:118px; }
+  @media (max-width: 1600px){
+    #hud { top:76px; }
+    #toast { top:124px; }
   }
   @media (max-width: 520px){
     #area { font-size:clamp(.72rem,3vw,.92rem); letter-spacing:.2em; text-indent:.2em; max-width:calc(100vw - 24px); }
@@ -959,13 +959,57 @@
 #tourBox h3{position:sticky;top:0;background:#142d39}
 #tourClose{position:sticky;top:7px;z-index:1}
 #flightCtl button:focus-visible{outline:2px solid white}
-.onRide #whisper,.onSea #whisper,.onRide #stick,.onRide #petal,.onSea #petal{visibility:hidden}
+.onRide #whisper,.onSea #whisper,.onPilgrimage #whisper,.onRide #stick,.onRide #petal,.onSea #petal{visibility:hidden}
 #tourBox .tourRow time{font-variant-numeric:tabular-nums}
 /* ---------- CYCLE 14B · UNIFIED $100M FROSTED ALABASTER LUXURY SYSTEM ---------- */
 #hudRail { padding:5px 7px; background:rgba(253,249,240,.86); border-color:rgba(184,142,60,.58); }
 #hudRail button { height:40px; padding:0 13px; color:#1c1305; font-size:.70rem; font-weight:700; letter-spacing:.12em; touch-action:manipulation; }
 #hudRail button svg { width:18px; height:18px; }
-@media (max-width: 780px){ #hudRail button { width:40px; height:40px; padding:0; } }
+@media (max-width: 1024px){
+  #hudRail button { min-height:44px; min-width:44px; }
+}
+@media (max-width: 780px){
+  #hudRail { top:10px; right:10px; padding:3px; gap:1px; max-width:calc(100vw - 20px); }
+  #hudRail button { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; }
+}
+/* ---------- CINEMATIC PILGRIMAGE EDITORIAL CAPTION ---------- */
+#pilgrimageCaption {
+  position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(10px);
+  z-index:13; pointer-events:none;
+  max-width:min(560px, calc(100vw - 32px));
+  padding:11px 22px 12px; border-radius:999px;
+  background:rgba(253,249,240,.88);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid rgba(184,142,60,.58);
+  box-shadow:0 10px 30px rgba(42,31,20,.14), inset 0 1px 0 rgba(255,255,255,.90);
+  text-align:center; opacity:0;
+  transition:opacity .45s ease, transform .45s ease;
+}
+#pilgrimageCaption.show { opacity:1; transform:translateX(-50%) translateY(0); }
+#pilgrimageCaption .pc-inner { transition:opacity .32s ease, transform .32s ease; }
+#pilgrimageCaption.fade .pc-inner { opacity:0; transform:translateY(3px); }
+#pilgrimageCaption .pc-top {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  font-family:'Cinzel', serif; font-size:.72rem; font-weight:700;
+  letter-spacing:.16em; text-transform:uppercase; color:#2b1d08;
+}
+#pilgrimageCaption .pc-step {
+  font-size:.62rem; letter-spacing:.14em; color:#7a5618;
+  padding:1px 8px; border-radius:999px;
+  background:rgba(212,166,72,.20); border:1px solid rgba(184,142,60,.38);
+  font-variant-numeric:tabular-nums;
+}
+#pilgrimageCaption .pc-beat {
+  margin-top:3px; font-family:'Cormorant Garamond', Georgia, serif;
+  font-size:.96rem; font-style:italic; font-weight:500;
+  color:#4b3719; letter-spacing:.02em; line-height:1.25;
+}
+@media (max-width: 520px){
+  #pilgrimageCaption { bottom:18px; border-radius:20px; padding:10px 16px; }
+  #pilgrimageCaption .pc-top { font-size:.64rem; gap:7px; }
+  #pilgrimageCaption .pc-beat { font-size:.86rem; }
+}
 
 /* Crisp, dark, generous iPad tap targets for Living Pearl Scroll Cinema */
 #readerCinema .cinEyebrow { color:#4a3512; font-size:.66rem; font-weight:700; }
@@ -1116,6 +1160,11 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
     <path d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="sndWave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="sndOff" d="m22 9-6 6m0-6 6 6"/></svg>
   <span>Sound</span>
 </button>
+<button id="pilgrimageBtn" aria-label="Start Cinematic Pilgrimage auto-glide tour" aria-pressed="false" title="Cinematic Pilgrimage tour">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l2.1 6.1L20.5 11l-6.4 1.9L12 19l-2.1-6.1L3.5 11l6.4-1.9L12 3z"/></svg>
+  <span class="pilg-lbl">Pilgrimage</span>
+</button>
 <button id="tourBtn" aria-label="The grand tours" title="The grand tours ( T )">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
     <path d="M5 19.5c6.5-2 1.5-6.5 7-9s7-3.5 7-6.5"/>
@@ -1169,6 +1218,12 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
   </div>
 </div>
 <div id="tourCap"><div class="cn"></div><div class="cl"></div></div>
+<div id="pilgrimageCaption" hidden aria-live="polite">
+  <div class="pc-inner">
+    <div class="pc-top"><span class="pc-title"></span><span class="pc-step"></span></div>
+    <div class="pc-beat"></div>
+  </div>
+</div>
 <div id="seek" hidden>
   <div id="seekVeil"></div>
   <div id="seekBox">
@@ -1267,7 +1322,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'799972858688f3f4434d3f455ad736c71f6e2979ae46d5223e24a5e43fa1a04a';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'08992117468bcbd4b72048aaf64b6f082b9c0e70a59f9f7df8c67a83f1fe59c8';
 
 try {
 
@@ -15468,7 +15523,7 @@ function setFlightChips(){
   flyTourBtn.classList.toggle('on',  FLIGHT.mode==='tour'  || FLIGHT.next==='tour');
   flyOrbitBtn.classList.toggle('on', FLIGHT.mode==='orbit' || FLIGHT.next==='orbit');
   flightCtlEl.classList.toggle('show',
-    FLIGHT.mode!=='none' && FLIGHT.next!=='landed' && FLIGHT.next!=='gate');
+    FLIGHT.mode!=='none' && FLIGHT.mode!=='pilgrimage' && FLIGHT.next!=='landed' && FLIGHT.next!=='gate');
 }
 function flightBlendTo(next, pos, look, dur){
   FLIGHT.a.copy(camera.position);
@@ -15481,6 +15536,7 @@ function flightBlendTo(next, pos, look, dur){
 }
 function enterAerial(){
   if (!started || readerOpen || seekOpen || glide.active) return;
+  if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active){ stopPilgrimage({ keepPose: false }); FLIGHT.mode = 'none'; }
   clearApproachBanner();
   if (FLIGHT.mode !== 'none'){ startFlightReturn(); return; }   /* the wing is a toggle */
   FLIGHT.savedYaw = player.yaw; FLIGHT.savedPitch = player.pitch;
@@ -15530,8 +15586,10 @@ function applyFlight(t, dt){
   const userIn = keys['KeyW']||keys['KeyS']||keys['KeyA']||keys['KeyD']||
     keys['ArrowUp']||keys['ArrowDown']||keys['ArrowLeft']||keys['ArrowRight']||
     Math.hypot(touchMove.x, touchMove.y) > .08;
+  if (userIn && FLIGHT.mode==='pilgrimage'){ stopPilgrimage({ keepPose: true }); return; }
   if (userIn && FLIGHT.mode==='tour' && !held) toggleVoyage();
   else if(userIn && FLIGHT.mode==='orbit')flightPauseHere();
+  if(FLIGHT.mode==='pilgrimage'){ stepPilgrimage(dt); return; }
   if(FLIGHT.mode==='shore'){if(tourPanelEl.hidden && gatePanelEl.hidden)walkShore(dt);return;}
   if(FLIGHT.mode==='water'){if(tourPanelEl.hidden && gatePanelEl.hidden)walkSea(dt);return;}
   if(FLIGHT.mode==='tour' && (!tourPanelEl.hidden || !gatePanelEl.hidden || held))return;                        /* the pilgrim's hand is sovereign */
@@ -15641,11 +15699,12 @@ function renderGateList(){
   }).join('');
 }
 renderGateList();
-function openGatePanel(){ if (!started || readerOpen || seekOpen) return; closeTourScroll(); renderGateList(); gatePanelEl.hidden = false; }
+function openGatePanel(){ if (!started || readerOpen || seekOpen) return; if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true }); closeTourScroll(); renderGateList(); gatePanelEl.hidden = false; }
 function closeGatePanel(){ gatePanelEl.hidden = true; }
 function flyToGate(k){
   closeGatePanel();
   if (!started || readerOpen || seekOpen || glide.active) return;
+  if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: false });
   FLIGHT.tour = null; setTourCap(null);
   const a = k*PI/6, gx = Math.sin(a), gz = Math.cos(a);
   if (FLIGHT.mode === 'none'){ FLIGHT.savedYaw = player.yaw; FLIGHT.savedPitch = player.pitch; }
@@ -15688,6 +15747,7 @@ document.getElementById('tourList').innerHTML = GRAND_TOURS.map(t=>
   `<button class="tourRow" data-key="${t.key}"><time>${Math.floor(t.dur/60)}:${String(t.dur%60).padStart(2,"0")}</time><span class="tn">${t.name}</span><span class="td">${t.line}</span></button>`).join('');
 function openTourScroll(){
   if (!started || readerOpen || seekOpen) return;
+  if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
   closeGatePanel();
   for (const b of tourPanelEl.querySelectorAll('.tourRow'))
     b.classList.toggle('playing', !!FLIGHT.tour && FLIGHT.tour.key === b.dataset.key);
@@ -15701,6 +15761,7 @@ function startGrandTour(key){
   const T = GRAND_TOURS.find(t=> t.key === key);
   closeTourScroll();
   if (!T || !started || readerOpen || seekOpen || glide.active) return;
+  if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: false });
   clearApproachBanner();
   if (FLIGHT.mode === 'none'){          /* rising from the feet — same covenant as the wing */
     FLIGHT.savedYaw = player.yaw; FLIGHT.savedPitch = player.pitch;
@@ -15755,6 +15816,8 @@ flyOrbitBtn.addEventListener('click', ()=>{
   flightBlendTo('orbit', _fv1, _fv2, FLY_DUR*.8); });
 document.getElementById('flyReturn').addEventListener('click', startFlightReturn);
 addEventListener('keydown', e=>{
+  if (e.code==='Escape' && typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active){
+    stopPilgrimage({ keepPose: true }); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && !gatePanelEl.hidden){ closeGatePanel(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && !tourPanelEl.hidden){ closeTourScroll(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && FLIGHT.mode!=='none' && FLIGHT.next!=='landed'){
@@ -15763,6 +15826,192 @@ addEventListener('keydown', e=>{
   if (e.code==='KeyT' && started && !readerOpen && !seekOpen)
     tourPanelEl.hidden ? openTourScroll() : closeTourScroll();
 }, true);
+
+/* ================================================================
+   18.4c  CINEMATIC PILGRIMAGE — One-Tap 6-Stop Auto-Glide Tour
+   Zero extra geometry, zero extra draw calls, zero per-frame
+   allocations. Pre-allocated CatmullRomCurve3 position + lookAt
+   splines (~52s), smooth ease-in/ease-out, and instant zero-jump
+   handoff on any user interaction.
+================================================================ */
+const PILGRIMAGE_STOPS = [
+  { title:'Crystal Sea Approach', beat:'Sunlit glass, twelve jeweled foundations, and the causeway of light.' },
+  { title:'Pearl Gate Threshold', beat:'Iridescent nacre opens onto the golden processional avenue.' },
+  { title:'Grand Courtyard',      beat:'Floating gold-pearl motes drift through perpetual daylight.' },
+  { title:'River of Life',        beat:'Sunlit glass-and-gold caustics flowing from the throne.' },
+  { title:'Tree of Life',         beat:'Twelve pearl-white fruits breathing in the emerald canopy.' },
+  { title:'The Sanctuary',        beat:'Serene stillness, rose-glass light, and the open sanctuary vista.' }
+];
+const PILGRIMAGE_POS_CURVE = new THREE.CatmullRomCurve3([
+  new THREE.Vector3( 16, 11.5, 158),
+  new THREE.Vector3(  6,  7.0, 140),
+  new THREE.Vector3(  0,  5.2, 126),
+  new THREE.Vector3(  0,  5.4, 102),
+  new THREE.Vector3(-14,  8.5,  68),
+  new THREE.Vector3(-28,  7.5,  34),
+  new THREE.Vector3(-42,  4.6,   2.4),
+  new THREE.Vector3(-34,  4.4, -18),
+  new THREE.Vector3(-18,  8.2, -22),
+  new THREE.Vector3(  0,  7.8,  26),
+  new THREE.Vector3( 18,  8.5,  22),
+  new THREE.Vector3( 22,  8.2,  -6)
+], false, 'centripetal', 0.5);
+const PILGRIMAGE_LOOK_CURVE = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(  0,  9.5, 112),
+  new THREE.Vector3(  0,  8.5,  92),
+  new THREE.Vector3(  0,  8.2,  62),
+  new THREE.Vector3(  0,  9.5,  18),
+  new THREE.Vector3(  0,  9.5,   0),
+  new THREE.Vector3(-18,  5.5,   2),
+  new THREE.Vector3(-20,  3.2, -16),
+  new THREE.Vector3(  0,  8.5,   0),
+  new THREE.Vector3(  0,  9.2,   0),
+  new THREE.Vector3(  0,  9.0,   0),
+  new THREE.Vector3( 48, 10.5,  -6),
+  new THREE.Vector3( 56, 10.5,  -6)
+], false, 'centripetal', 0.5);
+const _pilgPos = new THREE.Vector3();
+const _pilgLook = new THREE.Vector3();
+const _pilgFwd = new THREE.Vector3();
+const PILGRIMAGE = { active:false, u:0, dur:52, stopIdx:-1, fadeTimer:0 };
+const pilgBtnEl = document.getElementById('pilgrimageBtn');
+const pilgBtnLbl = pilgBtnEl ? pilgBtnEl.querySelector('.pilg-lbl') : null;
+const pilgCapEl = document.getElementById('pilgrimageCaption');
+const pilgTitleEl = pilgCapEl ? pilgCapEl.querySelector('.pc-title') : null;
+const pilgStepEl = pilgCapEl ? pilgCapEl.querySelector('.pc-step') : null;
+const pilgBeatEl = pilgCapEl ? pilgCapEl.querySelector('.pc-beat') : null;
+
+function setPilgrimageCaption(idx, immediate){
+  if (!pilgCapEl || idx === PILGRIMAGE.stopIdx) return;
+  PILGRIMAGE.stopIdx = idx;
+  if (PILGRIMAGE.fadeTimer){ clearTimeout(PILGRIMAGE.fadeTimer); PILGRIMAGE.fadeTimer = 0; }
+  const stop = PILGRIMAGE_STOPS[idx];
+  if (!stop) return;
+  const applyText = ()=>{
+    if (pilgTitleEl) pilgTitleEl.textContent = stop.title;
+    if (pilgStepEl) pilgStepEl.textContent = (idx + 1) + ' / ' + PILGRIMAGE_STOPS.length;
+    if (pilgBeatEl) pilgBeatEl.textContent = stop.beat;
+  };
+  if (immediate || pilgCapEl.hidden){
+    applyText();
+    pilgCapEl.hidden = false;
+    pilgCapEl.classList.remove('fade');
+    requestAnimationFrame(()=>{ if (PILGRIMAGE.active) pilgCapEl.classList.add('show'); });
+  } else {
+    pilgCapEl.classList.add('fade');
+    PILGRIMAGE.fadeTimer = setTimeout(()=>{
+      PILGRIMAGE.fadeTimer = 0;
+      if (!PILGRIMAGE.active) return;
+      applyText();
+      pilgCapEl.classList.remove('fade');
+    }, 240);
+  }
+}
+function evalPilgrimagePose(u){
+  const clamped = Math.max(0, Math.min(1, u));
+  const smooth = clamped * clamped * (3 - 2 * clamped);
+  const eu = 0.80 * clamped + 0.20 * smooth;
+  PILGRIMAGE_POS_CURVE.getPointAt(eu, _pilgPos);
+  PILGRIMAGE_LOOK_CURVE.getPointAt(eu, _pilgLook);
+  camera.position.copy(_pilgPos);
+  camera.lookAt(_pilgLook);
+  if (APPROACH.active && !APPROACH.crossed && camera.position.z < 127 && Math.abs(camera.position.x) < 8){
+    APPROACH.crossed = true;
+    if (APPROACH.el) APPROACH.el.classList.remove('show');
+  }
+  const idx = Math.min(PILGRIMAGE_STOPS.length - 1, Math.floor(clamped * PILGRIMAGE_STOPS.length));
+  setPilgrimageCaption(idx, false);
+}
+function startPilgrimage(){
+  if (!started) begin(false);
+  if (readerOpen || seekOpen || glide.active) return false;
+  closeTourScroll(); closeGatePanel();
+  clearApproachBanner();
+  if (FLIGHT.mode === 'none'){
+    FLIGHT.savedYaw = player.yaw; FLIGHT.savedPitch = player.pitch;
+    WAYWALK.active = false;
+    dotEl.style.display = 'none';
+  }
+  FLIGHT.tour = null; FLIGHT.next = null; setTourCap(null);
+  FLIGHT.mode = 'pilgrimage';
+  PILGRIMAGE.active = true;
+  document.body.classList.add('onPilgrimage');
+  PILGRIMAGE.u = 0;
+  PILGRIMAGE.stopIdx = -1;
+  if (pilgBtnEl){
+    pilgBtnEl.classList.add('on');
+    pilgBtnEl.setAttribute('aria-pressed', 'true');
+    pilgBtnEl.setAttribute('aria-label', 'Stop Cinematic Pilgrimage tour');
+  }
+  if (pilgBtnLbl) pilgBtnLbl.textContent = 'Stop Tour';
+  if (document.pointerLockElement) document.exitPointerLock();
+  evalPilgrimagePose(0);
+  setPilgrimageCaption(0, true);
+  setFlightChips();
+  return true;
+}
+function stopPilgrimage(opts){
+  if (!PILGRIMAGE.active) return false;
+  const keepPose = !opts || opts.keepPose !== false;
+  PILGRIMAGE.active = false;
+  document.body.classList.remove('onPilgrimage');
+  if (PILGRIMAGE.fadeTimer){ clearTimeout(PILGRIMAGE.fadeTimer); PILGRIMAGE.fadeTimer = 0; }
+  if (pilgCapEl){
+    pilgCapEl.classList.remove('show', 'fade');
+    pilgCapEl.hidden = true;
+  }
+  if (pilgBtnEl){
+    pilgBtnEl.classList.remove('on');
+    pilgBtnEl.setAttribute('aria-pressed', 'false');
+    pilgBtnEl.setAttribute('aria-label', 'Start Cinematic Pilgrimage auto-glide tour');
+  }
+  if (pilgBtnLbl) pilgBtnLbl.textContent = 'Pilgrimage';
+  if (keepPose){
+    camera.getWorldDirection(_pilgFwd);
+    FLIGHT.mode = 'hover';
+    FLIGHT.next = null;
+    FLIGHT.tour = null;
+    FLIGHT.hp.copy(camera.position);
+    if (!PREFERS_STATIC) FLIGHT.hp.y -= Math.sin(clock.elapsedTime * 0.45) * 1.1;
+    FLIGHT.hl.copy(camera.position).addScaledVector(_pilgFwd, 24);
+    player.yaw = Math.atan2(-_pilgFwd.x, -_pilgFwd.z);
+    player.pitch = Math.max(-1.45, Math.min(1.45, Math.asin(Math.max(-1, Math.min(1, _pilgFwd.y)))));
+    setFlightChips();
+  }
+  return true;
+}
+function stepPilgrimage(dt){
+  if (!PILGRIMAGE.active) return;
+  PILGRIMAGE.u = Math.min(1, PILGRIMAGE.u + dt / PILGRIMAGE.dur);
+  evalPilgrimagePose(PILGRIMAGE.u);
+  if (PILGRIMAGE.u >= 1) stopPilgrimage({ keepPose: true });
+}
+if (pilgBtnEl){
+  pilgBtnEl.addEventListener('click', ()=>{
+    PILGRIMAGE.active ? stopPilgrimage({ keepPose: true }) : startPilgrimage();
+  });
+}
+{
+  let pilgDown = false, pilgX = 0, pilgY = 0;
+  canvasEl.addEventListener('pointerdown', e=>{
+    if (!PILGRIMAGE.active) return;
+    pilgDown = true; pilgX = e.clientX; pilgY = e.clientY;
+  }, { passive: true });
+  addEventListener('pointermove', e=>{
+    if (!pilgDown || !PILGRIMAGE.active) return;
+    if (Math.hypot(e.clientX - pilgX, e.clientY - pilgY) > 4){
+      pilgDown = false;
+      stopPilgrimage({ keepPose: true });
+    }
+  }, { passive: true });
+  addEventListener('pointerup', ()=>{ pilgDown = false; }, { passive: true });
+  canvasEl.addEventListener('touchmove', ()=>{
+    if (PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
+  }, { passive: true });
+  canvasEl.addEventListener('wheel', ()=>{
+    if (PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
+  }, { passive: true });
+}
 
 /* THE READER REFORGED (Seer's Ruling R1, 2026-07-05) — plate above,
    scripture below. The canon DATA is never altered: doc.body stays the
@@ -16327,6 +16576,7 @@ function mountReaderCinema(id){
 }
 async function openScroll(id, fromPos){
   if (readerOpen) return;
+  if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
   readerOpen = true; readerScrollId = id;
   mountReaderCinema(id);
   if (document.pointerLockElement) document.exitPointerLock();
@@ -16469,6 +16719,7 @@ async function loadSeekIndex(){
 }
 function openSeek(){
   if (seekOpen || readerOpen) return;
+  if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
   seekOpen = true;
   if (document.pointerLockElement) document.exitPointerLock();
   seekEl.hidden = false;
@@ -18760,6 +19011,10 @@ window.__CITY = {
     status: SLOT_STATUS[s] || 'UNRESOLVED',
     anchors: (HEROES[s] && HEROES[s].anchors) ? HEROES[s].anchors.length : 0 })); },
   tours: GRAND_TOURS, startGrandTour, tourCurve,               /* THE GRAND TOURS — test handles */
+  startPilgrimage, stopPilgrimage,
+  get pilgrimageActive(){ return PILGRIMAGE.active; },
+  get pilgrimageStop(){ return PILGRIMAGE.stopIdx; },
+  setPilgrimageProgress(u){ if (!PILGRIMAGE.active) startPilgrimage(); PILGRIMAGE.u = Math.max(0, Math.min(1, u)); evalPilgrimagePose(PILGRIMAGE.u); return PILGRIMAGE.stopIdx; },
   get tourState(){ return FLIGHT.tour ? { key:FLIGHT.tour.key, u:+FLIGHT.tourU.toFixed(4), cap:tourCapKey } : null; },
   runScoutTour(){ startGrandTour('scout'); return { tour:'scout', vantages:SCOUT_VANTAGES.map(v=>v.n) }; },
   scoutVantage,                                                /* THE SCOUT TOUR — park at vantage 1/2/3 for a clean shot */
