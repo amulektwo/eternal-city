@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f4523dd93664862a0416baddfcc347b1455594255dba434232b3953e25e8f8d6';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'09b981aca00a0f15cfd54b4c5f2e1896b65ed4045d3baadfad2efc2f3adf7ef0';
 
 try {
 
@@ -15707,7 +15707,7 @@ function scrubPresentation(body){
   /* flattened inline markdown -> real structure */
   t = t.replace(/([^\n])\s+(#{2,4}\s+)/g,'$1\n\n$2');
   t = t.replace(/([^\n])\s+---\s+/g,'$1\n\n---\n\n');
-  t = t.replace(/([^\n])\s+>\s+/g,'$1\n\n> ');
+  t = t.replace(/([^\n])[ \t]+>\s+/g,'$1\n\n> ');
   /* real-name scrub */
   t = t.replace(/\bJason\s+Tierney\b/g,'Amulek One')
        .replace(/\bTierney\b/g,'Amulek One')
@@ -15763,7 +15763,7 @@ function dressScripture(body){
     if (/^#{1,4}\s/.test(p)) html += `<h3>${dressInline(p.replace(/^#{1,4}\s*/,''))}</h3>`;
     else if (p.startsWith('>')){
       const inner = p.split(/\n{2,}/).map(seg =>
-        seg.split('\n').map(l => dressInline(l.replace(/^>\s?/,''))).filter(Boolean).join('<br>')
+        seg.split('\n').map(l => dressInline(l.replace(/^(?:>\s*)+/,''))).filter(Boolean).join('<br>')
       ).filter(Boolean).join('<br><br>');
       if (inner) html += `<blockquote>${inner}</blockquote>`;
     }
