@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'8b2de472f4c8cc7087efecdfc778b1fd1a8e9392ceca2131a834abde309d6d38';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a863172bfffef9b8fabf7d5ff060148f320ecf81368da1a6b86b2256fc1aecbd';
 
 try {
 
@@ -15688,7 +15688,7 @@ function scrubTitle(t){
     .replace(/\s*\((?:#\d+\s*)?[^)]*(?:Supreme Keystone|threads?)[^)]*\)/gi,''))
     .trim();
 }
-const PIPELINE_LINE = /^[\s>*#\-–—*_`~]*(?:GENERATED_BY|SOURCE_ACCOUNT|jason_approved|jason_ugcjay_team|REVIEWED_BY_JASON|FORGED_BY|EXTRACTION_AGENT|COLLISION_FLAG|Thread Density|Engraved by|Received by|Source\s*:.*Thread|Status\s*:\s*(?:OMEGA|SEALED|DRAFT)|Omega Protocol (?:Draft|Sealed)|Classification\s*:)/i;
+const PIPELINE_LINE = /^[\s>*#\-–—*_`~]*(?:GENERATED_BY|SOURCE_ACCOUNT|jason_approved|jason_ugcjay_team|REVIEWED_BY_JASON|FORGED_BY|EXTRACTION_AGENT|COLLISION_FLAG|Thread Density|Thread\s*:|Engraved by|Received by|Source\s*:.*Thread|Status\s*:\s*(?:OMEGA|SEALED|DRAFT)|Omega Protocol (?:Draft|Sealed)|Classification\s*:)/i;
 function scrubPresentation(body){
   let t = String(body||'');
   /* wikilinks: drop internal noise, keep readable text */
