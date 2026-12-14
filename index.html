@@ -1234,7 +1234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'6599b987067ed79262cb5e017fc56eb82ae7e1aedda469851c8379e3e887cb35';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c81a28e47816f0954e0b18f6fcd57665caa8563af03d96bdf2df0d7122d2361d';
 
 try {
 
@@ -10433,13 +10433,58 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const lecPool = new THREE.Mesh(new THREE.CircleGeometry(2.2, 28).rotateX(-PI/2), paveMat);
     lecPool.position.set(lecX, .47, lecZ); lecPool.frustumCulled = false;
     scene.add(lecPool);
-    /* THE WORD IN THE SHAFT — a physical ambo + open scroll where the light
-       lands (the reading-station's scroll, long implied by the shaft, now made). */
-    P.white.push(xf(new THREE.CylinderGeometry(.32,.54,1.5,10), lecX, 1.15, lecZ));
-    P.white.push(xf(new THREE.BoxGeometry(1.0,.14,.78), lecX, 1.95, lecZ));
-    for (const pg of [-1,1]) P.white.push(xf(new THREE.BoxGeometry(.9,.05,.34), lecX, 2.05, lecZ + pg*.19));
-    P.gold .push(xf(new THREE.BoxGeometry(.92,.08,.07), lecX, 2.07, lecZ));
-    P.glow .push(xf(new THREE.PlaneGeometry(.86,.62).rotateX(-PI/2), lecX, 2.09, lecZ));
+    /* PHASE 20D — Sculta Sanctuary Scroll 144 Golden Ambo (Nave Lectern at x=60, CZ)
+       & Sculpted Gothic Marble & Gold Chancel Communion Rail (Altar Dais Rim at x=76.72, CZ).
+       Strictly mounted in SANC_CRAFT (culled outside Sanctuary -> +0 exterior tris; <=6,000 interior tris;
+       castShadow=receiveShadow=false; 0 red; 0 rng() drift; central 4.0m axial stair 100% open). */
+    window.__AMBO_KIT = { loaded: false, tris: 0, railTris: 0 };
+    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
+      const gl = new GLTFLoader();
+      const countTris = g => g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+      const loadAmbo = new Promise(resolve => {
+        gl.load('assets/models/sanctuary-scroll144-ambo.glb', gltf => {
+          gltf.scene.updateMatrixWorld(true);
+          let t = 0;
+          gltf.scene.traverse(o => {
+            if (!o.isMesh) return;
+            const nm = (o.name || o.material?.name || '').toLowerCase();
+            const mat = nm.includes('glow') ? MAT.glow : nm.includes('gold') ? INT_MAT.goldLeaf : INT_MAT.marbleColumn;
+            const geom = o.geometry.clone();
+            geom.applyMatrix4(o.matrixWorld);
+            t += countTris(geom);
+            const m = new THREE.Mesh(geom, mat);
+            m.name = 'SANC_AMBO.' + (nm || 'part');
+            m.position.set(lecX, .40, lecZ);
+            m.castShadow = m.receiveShadow = false;
+            SANC_CRAFT.add(m);
+          });
+          window.__AMBO_KIT.tris = Math.round(t);
+          resolve();
+        }, undefined, err => { console.warn('Phase 20D ambo GLB error:', err); resolve(); });
+      });
+      const loadRail = new Promise(resolve => {
+        gl.load('assets/models/sanctuary-chancel-rail.glb', gltf => {
+          gltf.scene.updateMatrixWorld(true);
+          let t = 0;
+          gltf.scene.traverse(o => {
+            if (!o.isMesh) return;
+            const nm = (o.name || o.material?.name || '').toLowerCase();
+            const mat = nm.includes('pearl') ? INT_MAT.pearlStone : nm.includes('gold') ? INT_MAT.goldLeaf : INT_MAT.marbleColumn;
+            const geom = o.geometry.clone();
+            geom.applyMatrix4(o.matrixWorld);
+            t += countTris(geom);
+            const m = new THREE.Mesh(geom, mat);
+            m.name = 'SANC_CHANCEL_RAIL.' + (nm || 'part');
+            m.position.set(76.72, 1.44, CZ);
+            m.castShadow = m.receiveShadow = false;
+            SANC_CRAFT.add(m);
+          });
+          window.__AMBO_KIT.railTris = Math.round(t);
+          resolve();
+        }, undefined, err => { console.warn('Phase 20D chancel rail GLB error:', err); resolve(); });
+      });
+      Promise.all([loadAmbo, loadRail]).then(()=>{ window.__AMBO_KIT.loaded = true; });
+    });
     addCircle(lecX, lecZ, .7);
   }
   /* ========== THE SANCTUARY SEATED — choir stalls flank the nave ==========
