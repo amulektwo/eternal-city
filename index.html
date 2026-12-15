@@ -1651,7 +1651,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'c486c9ab4e2d18bb0f487c72cff764de8c1f86076ef9b94c9554f619c549c3d7';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'cd1b623a28518f50d9a5ac3695dc9fd8457ee58f98727f0a047a094ad630d96b';
 
 try {
 
@@ -4073,14 +4073,18 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
   }
 
   // A distant aqueduct crosses each of three bays. Both ends disappear
-  // into the painted shore. The central pavilions provide real parallax.
+  // into the painted shore. Wave 4: all 9 guard/light pavilions are hollowed
+  // at deck level into open arched walk-through portals so pilgrims stroll
+  // straight through every station across the outer kingdoms.
   const spans=[],caps=[];
   for(const [angle,offset,N] of [[.72,690,34],[3.02,580,40],[4.82,766,28]]){
     const width=2*Math.sqrt(R*R-offset*offset)/N;
     const height=width*.5;
-    function bay(pool,geo,x,y){
-      pool.push(xf(geo,x*Math.cos(angle)+offset*Math.sin(angle),y,
-        offset*Math.cos(angle)-x*Math.sin(angle),angle));
+    const deckTop=height+3.55;
+    function bay(pool,geo,x,y,zOff=0){
+      const wx = x*Math.cos(angle) + (offset+zOff)*Math.sin(angle);
+      const wz = (offset+zOff)*Math.cos(angle) - x*Math.sin(angle);
+      pool.push(xf(geo,wx,y,wz,angle));
     }
     bay(spans,new THREE.BoxGeometry(N*width,3,10),0,height+1);
     bay(caps,new THREE.BoxGeometry(N*width,1.1,11),0,height+3);
@@ -4092,17 +4096,43 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
         const h=height*(i===N/2?2.1:1.1);
         for(const j of [-1,0,1]){
           const r=j?4:10,z=x+j*14,top=height+h*(j?.67:1);
-          bay(spans,new THREE.CylinderGeometry(r,r+2,top+13,8),z,(top-13)/2);
-          bay(caps,new THREE.CylinderGeometry(r+1,r+2,2,8),z,top);
-          bay(caps,new THREE.SphereGeometry(r,8,3,0,TAU,0,PI/2),z,top+1);
-          bay(caps,new THREE.ConeGeometry(r*.32,r*2.5,6),z,top+r*2);
+          const portalH = j ? 7.6 : 10.2;
+          const baseTop = deckTop - 0.55;
+          const baseH = Math.max(4, baseTop + 13);
+          /* Sub-deck foundation pier rising from the Crystal Sea */
+          bay(spans,new THREE.CylinderGeometry(r*0.95,r+2,baseH,8),z,-13 + baseH*0.5);
+          /* Open walk-through portal at roadway level: 4 flanking columns outside the 11m deck */
+          const colR = j ? 0.95 : 1.55;
+          const dxCol = j ? r*0.55 : r*0.64;
+          const dzCol = j ? 6.05 : 6.55;
+          for(const sx of [-1, 1]) for(const sz of [-1, 1]){
+            bay(spans,new THREE.CylinderGeometry(colR, colR*1.12, portalH, 6), z + sx*dxCol, deckTop + portalH*0.5, sz*dzCol);
+          }
+          /* Twin gilded archway headers framing the open east/west walk-through doors */
+          for(const sx of [-1, 1]){
+            const archG = new THREE.TorusGeometry(dzCol - colR*0.6, j ? 0.42 : 0.65, 4, 8, PI);
+            archG.rotateY(PI/2);
+            bay(caps, archG, z + sx*dxCol, deckTop + portalH - (dzCol - colR*0.6), 0);
+          }
+          /* Upper tower drum, cupola & spire cleanly crowning the open portal */
+          const upperBot = deckTop + portalH;
+          if (top > upperBot + 0.8){
+            const upperH = top - upperBot;
+            bay(spans,new THREE.CylinderGeometry(r, r*1.04, upperH, 8), z, upperBot + upperH*0.5);
+          } else {
+            bay(spans,new THREE.CylinderGeometry(r, r*1.04, 1.4, 8), z, upperBot + 0.7);
+          }
+          const crownY = Math.max(top, upperBot + 1.2);
+          bay(caps,new THREE.CylinderGeometry(r+1,r+2,2,8),z,crownY);
+          bay(caps,new THREE.SphereGeometry(r,8,3,0,TAU,0,PI/2),z,crownY+1);
+          bay(caps,new THREE.ConeGeometry(r*.32,r*2.5,6),z,crownY+r*2);
         }
       }
     }
   }
   add('viaducts',safeMerge(spans),new THREE.MeshStandardMaterial({color:0xf3dfbc,roughness:.9}));
   add('cupolas',safeMerge(caps),MAT.goldSt);
-  // Lantern galleries at the outer crossings. Cull them at city distances.
+  // Lantern galleries at the outer crossings. Wave 4: roadway doorway bays left open for walk-through.
   const galleries=[],finials=[],glass=[];
   for(const a of [3.02,.72]){
     const r=a===3.02?580:690;
@@ -4112,16 +4142,22 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
     }
     for(let j=0;j<12;j++){
       const b=j*TAU/12;
+      const isDoorCol = Math.abs(Math.sin(b)) > 0.78;
       const ring=(pool,g,d,y)=>putBay(pool,g,d*Math.sin(b),y,d*Math.cos(b),b);
-      ring(galleries,new THREE.CylinderGeometry(.48,.72,19,6),11,top-9);
-      ring(finials,new THREE.ConeGeometry(.82,6,6),11,top+3.4);
-      ring(finials,new THREE.CylinderGeometry(.86,1,.87,6),11,top);
+      if (!isDoorCol){
+        ring(galleries,new THREE.CylinderGeometry(.48,.72,19,6),11,top-9);
+        ring(finials,new THREE.ConeGeometry(.82,6,6),11,top+3.4);
+        ring(finials,new THREE.CylinderGeometry(.86,1,.87,6),11,top);
+      }
       ring(finials,new THREE.TorusGeometry(10.15,.17,4,10,PI/2).rotateY(PI/2),0,top+1);
       const c=b+PI/12;
-      for(const [pool,g,d,h] of [[glass,new THREE.BoxGeometry(3.9,12,.6),10.1,-10],
-         [finials,new THREE.TorusGeometry(2.84,.34,4,10,PI),10.62,-4],
-         [finials,new THREE.BoxGeometry(.3,13,.45),10.48,-10]])
-        putBay(pool,g,d*Math.sin(c),top+h,d*Math.cos(c),c);
+      const isDoorBay = Math.abs(Math.sin(c)) > 0.72;
+      if (!isDoorBay){
+        for(const [pool,g,d,h] of [[glass,new THREE.BoxGeometry(3.9,12,.6),10.1,-10],
+           [finials,new THREE.TorusGeometry(2.84,.34,4,10,PI),10.62,-4],
+           [finials,new THREE.BoxGeometry(.3,13,.45),10.48,-10]])
+          putBay(pool,g,d*Math.sin(c),top+h,d*Math.cos(c),c);
+      }
     }
     for(const h of [-18,-16,-1,1])putBay(finials,new THREE.CylinderGeometry(12,12,.58,24),0,top+h);
     for(const side of [-1,1]){
@@ -14796,19 +14832,49 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
    keep all 12 bridges strictly inside the 700k exterior triangle budget
    with zero cast shadows, zero RNG calls, and full pilgrim walkability.
    ================================================================ */
+const OUTER_VIADUCTS = [
+  { name: 'Southeast Kingdom Viaduct', angle: 0.72, offset: 690, N: 34 },
+  { name: 'Northern Kingdom Viaduct',  angle: 3.02, offset: 580, N: 40 },
+  { name: 'Western Kingdom Viaduct',   angle: 4.82, offset: 766, N: 28 },
+].map(v => {
+  const halfLen = Math.sqrt(900 * 900 - v.offset * v.offset);
+  const width = (2 * halfLen) / v.N;
+  const deckY = width * 0.5 + 3.55;
+  return { ...v, halfLen, deckY, halfW: 5.5, cs: Math.cos(v.angle), sn: Math.sin(v.angle) };
+});
+function viaductLocal(v, x, z){
+  const along  = x * v.cs - z * v.sn;
+  const across = x * v.sn + z * v.cs - v.offset;
+  return [along, across];
+}
+function viaductWorld(v, along, across){
+  return [
+    along * v.cs + (v.offset + across) * v.sn,
+    (v.offset + across) * v.cs - along * v.sn
+  ];
+}
+function portLocal(port, x, z){
+  const cs = Math.cos(port.angle), sn = Math.sin(port.angle);
+  return [x * cs - z * sn, x * sn + z * cs];
+}
+function portWorld(port, lx, lz){
+  const cs = Math.cos(port.angle), sn = Math.sin(port.angle);
+  return [lx * cs + lz * sn, lz * cs - lx * sn];
+}
+
 const GRAND_BRIDGES = [
-  { k:  0, r0: 159.5, r1: 898.0, y1:  0.00, halfW: 5.4, dest: 'Southern Kingdom Shore' },
-  { k:  1, r0: 185.0, r1: 703.5, y1: 19.60, halfW: 3.9, dest: 'Southeast Viaduct Ring' },
-  { k:  2, r0: 185.0, r1: 728.7, y1: 19.60, halfW: 3.9, dest: 'East-Southeast Viaduct Ring' },
-  { k:  3, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'Eastern Kingdom Shore' },
-  { k:  4, r0: 185.0, r1: 719.0, y1:  4.02, halfW: 3.9, dest: 'Eastern Sister City Quay' },
-  { k:  5, r0: 185.0, r1: 630.2, y1: 19.60, halfW: 3.9, dest: 'Northeast Viaduct Ring' },
-  { k:  6, r0: 185.0, r1: 584.3, y1: 19.60, halfW: 3.9, dest: 'Northern Viaduct Ring' },
-  { k:  7, r0: 185.0, r1: 725.9, y1: 19.60, halfW: 3.9, dest: 'Northwest Viaduct Ring' },
-  { k:  8, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'West-Northwest Kingdom Shore' },
-  { k:  9, r0: 185.0, r1: 770.5, y1: 19.60, halfW: 3.9, dest: 'Western Viaduct Ring' },
-  { k: 10, r0: 185.0, r1: 719.0, y1:  4.02, halfW: 3.9, dest: 'Western Sister City Quay' },
-  { k: 11, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'Southwest Kingdom Shore' },
+  { k:  0, r0: 159.5, r1: 898.0, y1:  0.00, halfW: 5.4, dest: 'Southern Kingdom Shore',     openEnd: 'shore' },
+  { k:  1, r0: 185.0, r1: 703.5, y1: OUTER_VIADUCTS[0].deckY, halfW: 3.9, dest: 'Southeast Viaduct Ring',     openEnd: 'viaduct' },
+  { k:  2, r0: 185.0, r1: 728.7, y1: OUTER_VIADUCTS[0].deckY, halfW: 3.9, dest: 'East-Southeast Viaduct Ring', openEnd: 'viaduct' },
+  { k:  3, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'Eastern Kingdom Shore',      openEnd: 'shore' },
+  { k:  4, r0: 185.0, r1: 719.0, y1:  4.02, halfW: 3.9, dest: 'Eastern Sister City Quay',   openEnd: 'port' },
+  { k:  5, r0: 185.0, r1: 630.2, y1: OUTER_VIADUCTS[1].deckY, halfW: 3.9, dest: 'Northeast Viaduct Ring',     openEnd: 'viaduct' },
+  { k:  6, r0: 185.0, r1: 584.3, y1: OUTER_VIADUCTS[1].deckY, halfW: 3.9, dest: 'Northern Viaduct Ring',      openEnd: 'viaduct' },
+  { k:  7, r0: 185.0, r1: 725.9, y1: OUTER_VIADUCTS[1].deckY, halfW: 3.9, dest: 'Northwest Viaduct Ring',     openEnd: 'viaduct' },
+  { k:  8, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'West-Northwest Kingdom Shore', openEnd: 'shore' },
+  { k:  9, r0: 185.0, r1: 770.5, y1: OUTER_VIADUCTS[2].deckY, halfW: 3.9, dest: 'Western Viaduct Ring',       openEnd: 'viaduct' },
+  { k: 10, r0: 185.0, r1: 719.0, y1:  4.02, halfW: 3.9, dest: 'Western Sister City Quay',   openEnd: 'port' },
+  { k: 11, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'Southwest Kingdom Shore',    openEnd: 'shore' },
 ];
 function grandBridgeY(b, along){
   if (b.y1 <= 0.01) return 0;
@@ -15038,8 +15104,34 @@ function grandBridgeY(b, along){
     if (angDiff(a, ga) > 0.08) return -Infinity;
     const along = x * Math.sin(ga) + z * Math.cos(ga);
     const cross = x * Math.cos(ga) - z * Math.sin(ga);
-    if (along >= b.r0 - 1.5 && along <= b.r1 + 2.5 && Math.abs(cross) <= b.halfW + 0.35){
-      return grandBridgeY(b, along);
+    if (along >= b.r0 - 1.5 && along <= b.r1 + 4.5 && Math.abs(cross) <= b.halfW + 0.55){
+      return grandBridgeY(b, Math.min(along, b.r1));
+    }
+    return -Infinity;
+  });
+
+  /* Wave 4: Walkable floor platforms across all 3 sweeping Outer Viaducts (walk past every kingdom & through every hollowed light tower) */
+  platforms.push((x, z, feetY)=>{
+    if (feetY < 14.0) return -Infinity;
+    for (const v of OUTER_VIADUCTS){
+      const [al, ac] = viaductLocal(v, x, z);
+      if (Math.abs(al) <= v.halfLen + 1.5 && Math.abs(ac) <= v.halfW + 0.8){
+        return v.deckY;
+      }
+    }
+    return -Infinity;
+  });
+
+  /* Wave 4: Walkable floor platforms for both 3D Sister Cities (East & West harbor quays, stairs, and upper courts) */
+  platforms.push((x, z)=>{
+    const r = Math.hypot(x, z);
+    if (r < 706 || r > 875) return -Infinity;
+    for (const port of shorePorts){
+      const [lx, lz] = portLocal(port, x, z);
+      const maxX = (!port.east && lx < 0) ? 88.5 : 112.5;
+      if (lz >= 712.5 && lz <= 866.0 && Math.abs(lx) <= maxX){
+        return shoreFloor(lx, lz);
+      }
     }
     return -Infinity;
   });
@@ -15619,12 +15711,66 @@ function resolveCollisions(px, pz, prevR, pvx = player.pos.x, pvz = player.pos.z
      exempt — the rail was clamping the whole arrival bridge to r127.4
      (spawn included) since GOAL 6; the deck's own parapet and far-end
      colliders guard its edges, so the rail stands down over the deck. */
-  if (feetY < 24.0){
-    /* THE CELESTIAL HIGHWAYS + TWELVE CONNECTED GRAND RADIAL BRIDGES —
-       on any of the 12 radial bridge corridors, the city rim rail stands down
-       and the bridge parapets + outer terminus smoothly clamp the pilgrim's feet. */
+  if (feetY < 32.0){
+    /* Wave 4: THE CELESTIAL HIGHWAYS + 12 GRAND RADIAL BRIDGES + 3 OUTER VIADUCTS + 2 SISTER CITIES —
+       pilgrims walk seamlessly out any gate, across all 12 bridges, through all 9 hollowed-out
+       guard/light towers along the outer viaducts past every kingdom, and onto both Sister City quays. */
     let onHighway = false;
-    {
+
+    /* A. Check if pilgrim is on any of the 3 sweeping Outer Viaducts (y ≈ 20.4–20.8m) */
+    if (feetY >= 15.0){
+      for (const v of OUTER_VIADUCTS){
+        const [al, ac] = viaductLocal(v, px, pz);
+        if (Math.abs(al) <= v.halfLen + 2 && Math.abs(ac) <= v.halfW + 2.8){
+          /* Check if near a radial bridge junction mouth so pilgrim can step smoothly on/off */
+          let atSpokeMouth = false;
+          const aCur = angOf(px, pz);
+          const kCur = ((Math.round(aCur / (PI/6)) % 12) + 12) % 12;
+          const bCur = GRAND_BRIDGES[kCur];
+          if (bCur && bCur.openEnd === 'viaduct'){
+            const ga = kCur * PI / 6;
+            const cr = px * Math.cos(ga) - pz * Math.sin(ga);
+            if (Math.abs(cr) <= bCur.halfW + 0.4 && ac < 0) atSpokeMouth = true;
+          }
+          let cal = Math.max(-(v.halfLen - 2.5), Math.min(v.halfLen - 2.5, al));
+          let cac = ac;
+          const vHalf = v.halfW - PR;
+          if (!atSpokeMouth && Math.abs(cac) > vHalf) cac = Math.sign(cac) * vHalf;
+          else if (cac > vHalf) cac = vHalf;
+          [px, pz] = viaductWorld(v, cal, cac);
+          onHighway = true;
+          break;
+        }
+      }
+    }
+
+    /* B. Check if pilgrim is on either 3D Sister City (East & West harbor quays & terraces) */
+    if (!onHighway && Math.hypot(px, pz) > 708){
+      for (const port of shorePorts){
+        const [lx, lz] = portLocal(port, px, pz);
+        const maxX = (!port.east && lx < 0) ? 87.0 : 111.0;
+        if (lz >= 713.5 && lz <= 865.0 && Math.abs(lx) <= maxX + 2.5){
+          if (!shoreSafe(port, lx, lz, false, false)){
+            const [plx, plz] = portLocal(port, pvx, pvz);
+            if (shoreSafe(port, plx, plz, false, false)){
+              /* Slide along X or Z independently so walking feels silky smooth */
+              if (shoreSafe(port, lx, plz, false, false)) [px, pz] = portWorld(port, lx, plz);
+              else if (shoreSafe(port, plx, lz, false, false)) [px, pz] = portWorld(port, plx, lz);
+              else [px, pz] = [pvx, pvz];
+            } else {
+              const clx = Math.max(-maxX, Math.min(maxX, lx));
+              const clz = Math.max(714.5, Math.min(864.0, lz));
+              [px, pz] = portWorld(port, clx, clz);
+            }
+          }
+          onHighway = true;
+          break;
+        }
+      }
+    }
+
+    /* C. Check all 12 Grand Radial Bridges (open outer mouths into viaducts & Sister Cities!) */
+    if (!onHighway){
       const r0 = Math.hypot(px,pz);
       if (r0 > WALL_R - 2 && r0 < 902){
         const a = angOf(px,pz);
@@ -15658,10 +15804,11 @@ function resolveCollisions(px, pz, prevR, pvx = player.pos.x, pvz = player.pos.z
               px = sn*along + cs*cross; pz = cs*along - sn*cross;
             }
             onHighway = true;
-          } else if (along > HW_OUT + PAD_R - 1 && along < b.r1 + 4 && Math.abs(cross) < b.halfW + 3.5){
+          } else if (along > HW_OUT + PAD_R - 1 && along < b.r1 + 6 && Math.abs(cross) < b.halfW + 3.5){
             const half = b.halfW - PR;
             if (Math.abs(cross) > half) cross = Math.sign(cross) * half;
-            if (along > b.r1 - 1.2) along = b.r1 - 1.2;
+            /* Open mouth at viaduct & Sister City termini so pilgrim steps straight through! */
+            if (b.openEnd === 'shore' && along > b.r1 - 1.2) along = b.r1 - 1.2;
             px = sn*along + cs*cross; pz = cs*along - sn*cross;
             onHighway = true;
           }
@@ -20766,6 +20913,20 @@ window.__CITY = {
   get guideSlide(){ return guideIdx; },
   openGuide(idx = 0){ return openGuide(idx); },
   closeGuide(){ return closeGuide(); },
+  get outerViaducts(){ return OUTER_VIADUCTS.map(v => ({ name: v.name, angle: v.angle, offset: v.offset, halfLen: +v.halfLen.toFixed(1), deckY: +v.deckY.toFixed(2) })); },
+  teleportViaduct(idx = 1, along = 0){
+    const v = OUTER_VIADUCTS[Math.max(0, Math.min(OUTER_VIADUCTS.length - 1, idx | 0))];
+    const [vx, vz] = viaductWorld(v, along, 0);
+    setFreeFly(false, { silent: true, keepAirPos: true });
+    if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: false });
+    if (FLIGHT.mode !== 'none'){ FLIGHT.mode = 'none'; FLIGHT.next = null; FLIGHT.tour = null; setTourCap(null); setFlightChips(); }
+    player.pos.set(vx, v.deckY + 1.7, vz);
+    player.yaw = v.angle - PI / 2;
+    player.pitch = 0;
+    player.velY = 0; player.onGround = true;
+    camera.position.copy(player.pos);
+    return { name: v.name, pos: [vx, v.deckY + 1.7, vz] };
+  },
   get grandBridges(){ return GRAND_BRIDGES.map(b => ({ k: b.k, kind: b.dest, r0: b.r0, r1: b.r1, y0: 0, y1: b.y1, w: +(b.halfW * 2).toFixed(2), angle: +(b.k * PI / 6).toFixed(4) })); },
   get mirror(){ return { on:MIRROR.on, near:MIRROR.near, str:MIRROR.str,
     res: MIRROR.rt ? [MIRROR.rt.width, MIRROR.rt.height] : null }; },
