@@ -1079,16 +1079,39 @@ body.hud-folded #skyRealmWrap {
   #hudRail button { height:44px; padding:0 9px; font-size:.58rem; gap:4px; }
   #hudRail button svg { width:16px; height:16px; }
 }
+/* Below 1280 the labeled rail is wider than the gap between the sky pill
+   and the pearl. Center it on the next row so the boxes stay apart. */
+@media (max-width: 1280px){
+  #hudRail {
+    top:72px; right:auto; left:50%;
+    width:max-content; max-width:calc(100vw - 16px);
+    transform:translateX(-50%);
+    flex-wrap:wrap; justify-content:center;
+  }
+  body.hud-folded #hudRail { transform:translateX(-50%) translateY(-10px) scale(.96); }
+  #hud { top:148px; }
+  #toast { top:200px; }
+}
 @media (max-width: 780px){
   #pearlMenuBtn { top:10px; right:10px; width:48px; height:48px; }
   #hudRail {
     top:66px; right:auto; left:50%; transform:translateX(-50%);
-    padding:3px 4px; gap:2px; max-width:calc(100vw - 16px);
+    width:max-content; max-width:calc(100vw - 16px);
+    padding:3px 4px; gap:2px;
   }
   body.hud-folded #hudRail { transform:translateX(-50%) translateY(-10px) scale(.96); }
   #hudRail button { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; }
   #hud { top:122px; }
   #toast { top:168px; }
+}
+/* WAVE 5 · Pilgrim's Postcard keeps a 44px target. Below the width where
+   nine 44px icons fit on one row, the rail wraps onto a second row and the
+   area caption drops clear of it — border boxes stay apart. */
+#postcardBtn { min-width:44px; min-height:44px; }
+@media (max-width: 460px){
+  #hudRail { flex-wrap:wrap; justify-content:center; row-gap:2px; width:max-content; max-width:calc(100vw - 16px); }
+  #hud { top:188px; }
+  #toast { top:232px; }
 }
 /* Free-Flight ("Wings of Light") Touch & Altitude Dock */
 #flyTouchCtl {
@@ -1449,6 +1472,14 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
     <circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.6"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>
   <span>Guide</span>
 </button>
+<button id="postcardBtn" type="button" aria-label="Save a pilgrim's postcard" title="Pilgrim's Postcard ( P )">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="5" width="17" height="14" rx="1.6"/>
+    <path d="M3.5 15.2 8.4 11l3 2.5L15.6 9.2 20.5 14"/>
+    <circle cx="8.2" cy="8.6" r="1.05"/>
+  </svg>
+  <span>Postcard</span>
+</button>
 </div>
 <button id="pearlMenuBtn" type="button" aria-label="Fold or unfold toolbar into Single Pearl" aria-expanded="true" title="Fold / Unfold Toolbar (Single Pearl)">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -1651,7 +1682,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f64ee5d170b1b74d950493e6a73d518ad89f4aee9853525394268c9bf4407f86';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'3779c86f524ccd96c0bfb1d813fc6dcd4d4a4ffe759744d1a95c601b9f64cdb5';
 
 try {
 
@@ -3151,6 +3182,8 @@ const P9_MAT = (() => {
 })();
 
 /* shared animated/registry lists */
+let pearlyHaloMesh = null, praiseLanternMesh = null, chimeCtx = null, chimePlayCount = 0;
+let unlockChimeAudio = () => null;
 const tickers = [], nameplates = [],
       flames = [], glows = [], beams = [], particleMeshes = [], fruits = [],
       lacePinnacles = [],   /* [x, y, z, scale] — THE LACE skyline forest */
@@ -4743,6 +4776,89 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       for(const {body,detail} of batches)
         body.visible=!HALL.inside && range<(detail?395:scene.fog.far+65);
     });
+  }
+
+  /* ================================================================
+     WAVE 5 · LANTERNS OF PRAISE
+     240 alabaster-gold lanterns, one InstancedMesh, one draw call.
+     They rise from both Sister City waterfront quays and loop back
+     while invisible, so the rise never pops. castShadow stays false.
+     A local mulberry32 stream — the city's global rng() is untouched.
+  ================================================================ */
+  {
+    const LANTERN_N = 240;
+    const praiseRng = mulberry32(0xB1A5E5);
+    const body = new THREE.CylinderGeometry(0.15, 0.19, 0.58, 5, 1, true);
+    const cap = new THREE.ConeGeometry(0.21, 0.22, 5);
+    cap.translate(0, 0.38, 0);
+    const foot = new THREE.CylinderGeometry(0.08, 0.10, 0.16, 5);
+    foot.translate(0, -0.36, 0);
+    const geo = mergeGeometries([body, cap, foot].map(g => g.index ? g.toNonIndexed() : g));
+    geo.computeVertexNormals();
+    const aLantern = new Float32Array(LANTERN_N * 4);
+    geo.setAttribute('aLantern', new THREE.InstancedBufferAttribute(aLantern, 4));
+    const praiseTime = { value: 0 };
+    const lanternMat = new THREE.MeshStandardMaterial({
+      color: 0xfff6ea, emissive: 0xffe1a8, emissiveIntensity: 3.15,
+      roughness: 0.4, metalness: 0.18, envMapIntensity: 0.55,
+    });
+    lanternMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = praiseTime;
+      shader.vertexShader =
+        'attribute vec4 aLantern;\nvarying float vLife;\nuniform float uTime;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', `
+          float uL = fract(aLantern.x + uTime * aLantern.y);
+          vLife = sin(uL * 3.14159265);
+          float sL = max(vLife, 0.001) * (0.78 + 0.4 * fract(aLantern.x * 13.17));
+          vec3 transformed = position * sL;
+          transformed.x += sin(uTime * 0.65 + aLantern.x * 6.2831853) * aLantern.w * uL;
+          transformed.y += uL * aLantern.z;
+          transformed.z += cos(uTime * 0.52 + aLantern.x * 6.2831853) * aLantern.w * 0.6 * uL;
+        `);
+      shader.fragmentShader = 'varying float vLife;\n' + shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+         totalEmissiveRadiance *= vLife * vLife;`
+      );
+    };
+    lanternMat.customProgramCacheKey = () => 'wave5-praise-lantern';
+    const mesh = new THREE.InstancedMesh(geo, lanternMat, LANTERN_N);
+    mesh.name = 'PRAISE.lanterns';
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.frustumCulled = false;
+    mesh.userData.extOnly = true;
+    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    const dummy = new THREE.Object3D();
+    let li = 0;
+    for (const port of shorePorts){
+      for (const side of [-1, 1]){
+        for (let k = 0; k < 60; k++){
+          const along = k / 59;
+          const lx = side * (10.15 + praiseRng() * 4.15);
+          const lz = 717.2 + along * 28.5 + (praiseRng() - 0.5) * 0.8;
+          const cs = Math.cos(port.angle), sn = Math.sin(port.angle);
+          const wx = lx * cs + lz * sn, wz = lz * cs - lx * sn;
+          dummy.position.set(wx, 4.55, wz);
+          dummy.rotation.set(0, praiseRng() * TAU, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(li, dummy.matrix);
+          const o = li * 4;
+          aLantern[o]     = praiseRng();
+          aLantern[o + 1] = 0.038 + praiseRng() * 0.028;
+          aLantern[o + 2] = 14 + praiseRng() * 18;
+          aLantern[o + 3] = 0.18 + praiseRng() * 0.55;
+          li++;
+        }
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    if (mesh.boundingSphere) mesh.boundingSphere.radius += 48;
+    scene.add(mesh);
+    praiseLanternMesh = mesh;
+    tickers.push((t) => { praiseTime.value = t; });
   }
 
   /* ================================================================
@@ -7002,6 +7118,159 @@ float gWallRest = 0.0; float gWallFadeG = 0.0;   /* PASS B: stone presence + fad
     heroGate.add(archBody, archRim);
     registerHero('gateArch', heroGate, gateAnchors);
   }
+}
+
+/* ================================================================
+   WAVE 5 · PEARLY GATE HALOS + PASSAGE CHIME
+   One additive InstancedMesh for all twelve gates (hidden until a
+   pilgrim is near an arch, so the common view pays zero draws).
+   Bloom eases with proximity through the arch. The harmonic chime
+   plays only while Sound is on, and the AudioContext is created or
+   resumed only from a user gesture (the Sound control, or a later
+   pointer/key that resumes an already-created context).
+================================================================ */
+{
+  const HALO_N = 12;
+  const haloGeo = new THREE.PlaneGeometry(9.4, 13.2);
+  const haloBloom = new Float32Array(HALO_N);
+  const haloAttr = new THREE.InstancedBufferAttribute(haloBloom, 1);
+  haloAttr.setUsage(THREE.DynamicDrawUsage);
+  haloGeo.setAttribute('aBloom', haloAttr);
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 1, depthWrite: false,
+    depthTest: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    toneMapped: false, fog: false,
+  });
+  haloMat.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'attribute float aBloom;\nvarying float vBloom;\nvarying vec2 vHaloUv;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', `
+        vec3 transformed = vec3(position);
+        vBloom = aBloom;
+        vHaloUv = vec2(position.x / 4.7, position.y / 6.6);
+      `);
+    shader.fragmentShader =
+      'varying float vBloom;\nvarying vec2 vHaloUv;\n' +
+      shader.fragmentShader.replace('#include <color_fragment>', `
+        #include <color_fragment>
+        float arch = length(vec2(vHaloUv.x * 0.92, (vHaloUv.y + 0.08) * 0.74));
+        float ring = smoothstep(0.15, 0.0, abs(arch - 0.56));
+        float core = smoothstep(0.58, 0.04, arch);
+        float edge = smoothstep(1.05, 0.28, length(vHaloUv));
+        float glow = (ring * 0.92 + core * 0.26) * edge * vBloom;
+        diffuseColor.rgb = mix(vec3(1.15, 1.08, 0.96), vec3(1.45, 0.98, 0.46), clamp(ring, 0.0, 1.0)) * (0.45 + glow * 2.4);
+        diffuseColor.a = glow;
+        if (glow < 0.004) discard;
+      `);
+  };
+  haloMat.customProgramCacheKey = () => 'wave5-pearly-halo';
+  const mesh = new THREE.InstancedMesh(haloGeo, haloMat, HALO_N);
+  mesh.name = 'GATES.pearlyHalos';
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.frustumCulled = false;
+  mesh.userData.extOnly = true;
+  mesh.renderOrder = 4;
+  mesh.visible = false;
+  const dummy = new THREE.Object3D();
+  const inset = 0.42;
+  for (let k = 0; k < HALO_N; k++){
+    const a = k * PI / 6;
+    const s = Math.sin(a), c = Math.cos(a);
+    dummy.position.set(s * (WALL_R - inset), 6.5, c * (WALL_R - inset));
+    dummy.rotation.set(0, a, 0);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(k, dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  scene.add(mesh);
+  pearlyHaloMesh = mesh;
+
+  const haloIn = new Uint8Array(HALO_N);
+  const CHIME_ROOTS = [392, 440, 493.88, 523.25, 587.33, 659.25];
+  unlockChimeAudio = function unlockChimeAudio(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!chimeCtx) chimeCtx = new AC();
+      if (chimeCtx.state === 'suspended'){
+        const p = chimeCtx.resume();
+        if (p && p.catch) p.catch(()=>{});
+      }
+    } catch (err) { /* policy denied — the gate stays silent */ }
+    return chimeCtx;
+  };
+  function resumeChimeAfterGesture(){
+    if (!chimeCtx || chimeCtx.state !== 'suspended') return;
+    const p = chimeCtx.resume();
+    if (p && p.catch) p.catch(()=>{});
+  }
+  addEventListener('pointerdown', resumeChimeAfterGesture, true);
+  addEventListener('keydown', resumeChimeAfterGesture, true);
+  addEventListener('touchend', resumeChimeAfterGesture, true);
+
+  function playGateChime(gateK){
+    if (!bgmWanted) return;
+    if (!chimeCtx || chimeCtx.state !== 'running') return;
+    const ctx = chimeCtx;
+    const now = ctx.currentTime;
+    const root = CHIME_ROOTS[((gateK % 6) + 6) % 6];
+    const ratios = [1, 1.25, 1.5, 2];
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.07, now);
+    master.connect(ctx.destination);
+    for (let i = 0; i < ratios.length; i++){
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(root * ratios[i], now);
+      const t0 = now + i * 0.05;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.42 / (1 + i * 0.45), t0 + 0.028);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.45);
+      osc.connect(g); g.connect(master);
+      osc.start(t0); osc.stop(t0 + 1.5);
+    }
+    chimePlayCount++;
+  }
+
+  function gateHaloTarget(px, py, pz, k){
+    const a = k * PI / 6;
+    const gx = Math.sin(a) * WALL_R, gz = Math.cos(a) * WALL_R;
+    const dx = px - gx, dz = pz - gz;
+    const along = dx * Math.sin(a) + dz * Math.cos(a);
+    const cross = dx * Math.cos(a) - dz * Math.sin(a);
+    const radial = 1 - THREE.MathUtils.smoothstep(Math.abs(along), 1.4, 11);
+    const lateral = 1 - THREE.MathUtils.smoothstep(Math.abs(cross), 2.4, 6.8);
+    const vertical = 1 - THREE.MathUtils.smoothstep(Math.abs(py - 5.2), 3.5, 11);
+    return radial * lateral * vertical;
+  }
+
+  let haloT = 0;
+  tickers.push((t) => {
+    /* Wall-clock ease. `dt` passed to tickers is physics-capped at 50ms,
+       which would freeze the bloom on a hitch. Cap a single step at 100ms
+       so a stall eases forward without popping. */
+    const realDt = haloT ? Math.min(0.1, Math.max(0, t - haloT)) : 0.016;
+    haloT = t;
+    const ease = 1 - Math.exp(-realDt * 3.6);
+    const px = camera.position.x, py = camera.position.y, pz = camera.position.z;
+    let any = false, dirty = false;
+    for (let k = 0; k < HALO_N; k++){
+      const target = gateHaloTarget(px, py, pz, k);
+      const next = haloBloom[k] + (target - haloBloom[k]) * ease;
+      if (Math.abs(next - haloBloom[k]) > 0.0008) dirty = true;
+      haloBloom[k] = next;
+      if (next > 0.012) any = true;
+      const deep = target > 0.62;
+      if (deep && !haloIn[k]){
+        haloIn[k] = 1;
+        playGateChime(k);
+      } else if (target < 0.28) haloIn[k] = 0;
+    }
+    if (dirty) haloAttr.needsUpdate = true;
+    mesh.visible = any && !HALL.inside;
+  });
 }
 
 /* ================================================================
@@ -17142,6 +17411,12 @@ addEventListener('keydown', e=>{
     guideOpen ? closeGuide() : openGuide(0); e.stopImmediatePropagation(); return; }
   if (e.code==='KeyT' && started && !readerOpen && !seekOpen)
     tourPanelEl.hidden ? openTourScroll() : closeTourScroll();
+  if (e.code==='KeyP' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey){
+    const typingEl = e.target;
+    const typing = typingEl && (typingEl.tagName === 'INPUT' || typingEl.tagName === 'TEXTAREA' ||
+      typingEl.tagName === 'SELECT' || typingEl.isContentEditable);
+    if (!typing){ e.preventDefault(); capturePostcard(); }
+  }
 }, true);
 
 /* ================================================================
@@ -19508,7 +19783,8 @@ const GUIDE_SLIDES = [
     tips: [
       ['Pilgrimage', 'One-tap 6-stop cinematic auto-glide from the Crystal Sea to the Sanctuary.'],
       ['Tours & Gates', 'Pick a narrated Grand Tour (T) or jump straight to any of the Twelve Gates.'],
-      ['Aerial & Sound', 'Tap Aerial (V) for a sweeping sky overview, and Sound for the ambient score.']
+      ['Aerial & Sound', 'Tap Aerial (V) for a sweeping sky overview, and Sound for the ambient score.'],
+      ['Postcard (P)', 'Save a gold-engraved postcard of this view. On iPad it offers Share; elsewhere it downloads a PNG.']
     ],
     cta: 'Start Cinematic Pilgrimage',
     action(){
@@ -19855,6 +20131,8 @@ function toggleCityBgm(){
     bgmWanted = true; bgmDucked = false;
     cityBgm.muted = false; cityBgm.volume = 0.72;
     renderSoundBtns();
+    /* Sound's own click is the user gesture. Create/resume here, never at load. */
+    unlockChimeAudio();
     const p = cityBgm.play();
     if (p && p.catch) p.catch(()=>{ bgmWanted = false; renderSoundBtns(); });
   }
@@ -20683,6 +20961,167 @@ function stepSkyRealm(dt){
   else _syncSkyRealmUI();
 }
 
+/* ================================================================
+   WAVE 5 · PILGRIM'S POSTCARD
+   Hide the HUD, take the frame the city just drew, engrave the
+   title and the active Sky Realm on an offscreen canvas, then
+   share on iPad/iOS or download a PNG. The HUD is restored in the
+   same turn, before the browser paints the hidden state.
+================================================================ */
+const POSTCARD_CHROME = '#hudRail,#pearlMenuBtn,#skyRealmWrap,#hud,#toast,#fps,#invite,#whisper,#dot,#stick,#flightCtl,#flyTouchCtl,#guidePanel,#pilgrimageCaption,#tourCap,#petal,#approach';
+let postcardCapture = null;
+let postcardBusy = false;
+let postcardHudNodes = null;
+let postcardHudPrev = null;
+function hidePostcardHud(){
+  postcardHudNodes = [...document.querySelectorAll(POSTCARD_CHROME)];
+  postcardHudPrev = postcardHudNodes.map(n => n.style.visibility);
+  for (const n of postcardHudNodes) n.style.visibility = 'hidden';
+}
+function restorePostcardHud(){
+  if (!postcardHudNodes) return;
+  postcardHudNodes.forEach((n, i) => { n.style.visibility = postcardHudPrev[i]; });
+  postcardHudNodes = null;
+  postcardHudPrev = null;
+}
+function readPresentedFrame(){
+  const gl = renderer.getContext();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  if (w < 2 || h < 2) throw new Error('postcard frame is empty');
+  const buf = new Uint8Array(w * h * 4);
+  gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const img = ctx.createImageData(w, h);
+  const row = w * 4;
+  for (let y = 0; y < h; y++) img.data.set(buf.subarray((h - 1 - y) * row, (h - y) * row), y * row);
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
+function engravePostcard(ctx, w, h){
+  const realm = (SKY_REALMS[SKY_REALM_STATE.idx] && SKY_REALMS[SKY_REALM_STATE.idx].name) || 'Celestial Pearl';
+  const title = 'THE ETERNAL CITY';
+  const bandH = Math.max(64, Math.round(h * 0.078));
+  const g = ctx.createLinearGradient(0, h - bandH * 1.35, 0, h);
+  g.addColorStop(0, 'rgba(20,12,4,0)');
+  g.addColorStop(0.45, 'rgba(20,12,4,0.22)');
+  g.addColorStop(1, 'rgba(20,12,4,0.5)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, h - bandH * 1.35, w, bandH * 1.35);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const titleSize = Math.max(16, Math.round(w * 0.026));
+  const subSize = Math.max(12, Math.round(w * 0.015));
+  const cx = w / 2;
+  const ty = h - bandH * 0.62;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(titleSize * 0.22) + 'px';
+  ctx.font = `600 ${titleSize}px Cinzel, Palatino, "Times New Roman", serif`;
+  ctx.fillStyle = 'rgba(92, 62, 18, 0.55)';
+  ctx.fillText(title, cx + 1, ty + 1);
+  ctx.fillStyle = '#f3d98b';
+  ctx.fillText(title, cx, ty);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(subSize * 0.12) + 'px';
+  ctx.font = `italic ${subSize}px "EB Garamond", Georgia, serif`;
+  const sy = ty + titleSize * 0.95;
+  ctx.fillStyle = 'rgba(92, 62, 18, 0.45)';
+  ctx.fillText(realm, cx + 1, sy + 1);
+  ctx.fillStyle = '#e8c56a';
+  ctx.fillText(realm, cx, sy);
+  ctx.strokeStyle = 'rgba(243, 217, 139, 0.55)';
+  ctx.lineWidth = Math.max(1, w / 1600);
+  const lineW = Math.min(w * 0.26, titleSize * 16);
+  ctx.beginPath();
+  ctx.moveTo(cx - lineW / 2, ty - titleSize * 0.78);
+  ctx.lineTo(cx + lineW / 2, ty - titleSize * 0.78);
+  ctx.stroke();
+}
+function isAppleTouchShare(){
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/i.test(ua)) return true;
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+}
+function downloadPostcard(blob){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'eternal-city-postcard.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function finishPostcardFrame(){
+  const done = postcardCapture;
+  postcardCapture = null;
+  let canvas = null, err = null;
+  try { canvas = readPresentedFrame(); }
+  catch (e) { err = e; }
+  restorePostcardHud();
+  if (err) done(Promise.reject(err));
+  else done(canvas);
+}
+async function capturePostcard(){
+  if (postcardBusy) return { ok: false, reason: 'busy' };
+  postcardBusy = true;
+  let settled = false;
+  try {
+    if (document.fonts && document.fonts.load){
+      await Promise.all([
+        document.fonts.load('600 32px Cinzel'),
+        document.fonts.load('italic 20px "EB Garamond"'),
+      ]).catch(()=>{});
+    }
+    hidePostcardHud();
+    const frame = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        postcardCapture = null;
+        restorePostcardHud();
+        reject(new Error('postcard timed out'));
+      }, 2500);
+      postcardCapture = (value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (value && typeof value.then === 'function') value.then(resolve, reject);
+        else resolve(value);
+      };
+    });
+    const ctx = frame.getContext('2d');
+    engravePostcard(ctx, frame.width, frame.height);
+    const blob = await new Promise((resolve) => frame.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('postcard png failed');
+    const file = new File([blob], 'eternal-city-postcard.png', { type: 'image/png' });
+    const title = 'The Eternal City';
+    const payload = { files: [file], title };
+    let canFileShare = false;
+    try { canFileShare = !!(navigator.canShare && navigator.canShare(payload)); }
+    catch (err) { canFileShare = false; }
+    let shared = false;
+    if (isAppleTouchShare() && navigator.share && canFileShare){
+      try { await navigator.share(payload); shared = true; }
+      catch (err) { downloadPostcard(blob); }
+    } else {
+      downloadPostcard(blob);
+    }
+    return { ok: true, shared, bytes: blob.size, width: frame.width, height: frame.height, title, realm: SKY_REALMS[SKY_REALM_STATE.idx].name };
+  } catch (err) {
+    restorePostcardHud();
+    return { ok: false, reason: String(err && err.message || err) };
+  } finally {
+    postcardBusy = false;
+  }
+}
+document.getElementById('postcardBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  capturePostcard();
+});
+
 const _sd = new THREE.Vector3();
 let frameI = 0;
 function animate(){
@@ -20824,6 +21263,7 @@ function animate(){
   else if(HALL.inside) renderPortal(true); // no doorway clip inside the rotunda
   else renderPortal(true,false,true);
   while(shoreHidden.length)shoreHidden.pop().visible=true;
+  if (postcardCapture) finishPostcardFrame();
 }
 
 addEventListener('resize', ()=>{
@@ -20904,6 +21344,21 @@ window.__CITY = {
     rayLen: HOUR.rayMat ? +HOUR.rayMat.uniforms.uLen.value.toFixed(3) : null }; },
   setHour(x){ HOUR.fixed = (x === null || x === undefined) ? null : Math.max(-1, Math.min(1, +x)); },
   get skyRealm(){ const r = SKY_REALMS[SKY_REALM_STATE.idx]; return { idx: SKY_REALM_STATE.idx, key: r.key, name: r.name }; },
+  get wave5(){
+    let casters = 0;
+    if (pearlyHaloMesh && pearlyHaloMesh.castShadow) casters++;
+    if (praiseLanternMesh && praiseLanternMesh.castShadow) casters++;
+    return {
+      halos: pearlyHaloMesh ? { count: pearlyHaloMesh.count, visible: pearlyHaloMesh.visible, castShadow: pearlyHaloMesh.castShadow } : null,
+      haloAmt: pearlyHaloMesh ? Array.from(pearlyHaloMesh.geometry.getAttribute('aBloom').array).map(v => +v.toFixed(3)) : [],
+      lanterns: praiseLanternMesh ? { count: praiseLanternMesh.count, castShadow: praiseLanternMesh.castShadow, name: praiseLanternMesh.name } : null,
+      chimes: chimePlayCount,
+      audio: chimeCtx ? chimeCtx.state : 'none',
+      sound: bgmWanted,
+      newCasters: casters,
+    };
+  },
+  capturePostcard,
   get skyRealms(){ return SKY_REALMS.map((r, i) => ({ idx: i, key: r.key, name: r.name })); },
   setSkyRealm(id, instant = false){ return setSkyRealm(id, !!instant); },
   get freeFly(){ return { active: FREEFLY.active, y: +player.pos.y.toFixed(2) }; },
