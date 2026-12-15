@@ -1008,7 +1008,7 @@
 }
 #skyRealmMenu[hidden] { display:none; }
 .skyOpt {
-  display:flex; align-items:center; gap:10px; width:100%;
+  display:flex; align-items:center; gap:10px; width:100%; min-height:44px;
   padding:8px 11px; border-radius:12px; border:1px solid transparent;
   background:transparent; cursor:pointer; text-align:left;
   transition:all .18s ease; touch-action:manipulation;
@@ -1032,10 +1032,14 @@
   font-family:'EB Garamond', Georgia, serif; font-style:italic;
   font-size:.80rem; color:#6b532b; line-height:1.15;
 }
+@media (max-width: 1024px){
+  #skyRealmBtn { min-height:44px; min-width:44px; padding:0 12px 0 10px; font-size:.62rem; gap:7px; }
+}
 @media (max-width: 780px){
-  #skyRealmWrap { top:62px; left:10px; }
-  #skyRealmBtn { height:40px; padding:0 11px 0 9px; font-size:.60rem; gap:7px; }
-  #skyRealmMenu { min-width:224px; }
+  #skyRealmWrap { top:10px; left:10px; }
+  #skyRealmBtn { height:50px; min-height:48px; min-width:52px; padding:0 11px; gap:6px; }
+  #skyRealmLabel { display:none; }
+  #skyRealmMenu { min-width:236px; max-width:calc(100vw - 20px); }
 }
 /* ---------- CINEMATIC PILGRIMAGE EDITORIAL CAPTION ---------- */
 #pilgrimageCaption {
@@ -1420,7 +1424,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'41d397ea3f3d1cfe7072105f5e5a7279126cc36ee54e822c22501faede2461ae';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'bf59bbeea0818103acef817949a021f70e654f9bbe489e719bf3f74c4ef2e865';
 
 try {
 
@@ -14570,13 +14574,13 @@ const GRAND_BRIDGES = [
   { k:  1, r0: 185.0, r1: 703.5, y1: 19.60, halfW: 3.9, dest: 'Southeast Viaduct Ring' },
   { k:  2, r0: 185.0, r1: 728.7, y1: 19.60, halfW: 3.9, dest: 'East-Southeast Viaduct Ring' },
   { k:  3, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'Eastern Kingdom Shore' },
-  { k:  4, r0: 185.0, r1: 692.0, y1:  4.02, halfW: 3.9, dest: 'Eastern Sister City Quay' },
+  { k:  4, r0: 185.0, r1: 719.0, y1:  4.02, halfW: 3.9, dest: 'Eastern Sister City Quay' },
   { k:  5, r0: 185.0, r1: 630.2, y1: 19.60, halfW: 3.9, dest: 'Northeast Viaduct Ring' },
   { k:  6, r0: 185.0, r1: 584.3, y1: 19.60, halfW: 3.9, dest: 'Northern Viaduct Ring' },
   { k:  7, r0: 185.0, r1: 725.9, y1: 19.60, halfW: 3.9, dest: 'Northwest Viaduct Ring' },
   { k:  8, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'West-Northwest Kingdom Shore' },
   { k:  9, r0: 185.0, r1: 770.5, y1: 19.60, halfW: 3.9, dest: 'Western Viaduct Ring' },
-  { k: 10, r0: 185.0, r1: 692.0, y1:  4.02, halfW: 3.9, dest: 'Western Sister City Quay' },
+  { k: 10, r0: 185.0, r1: 719.0, y1:  4.02, halfW: 3.9, dest: 'Western Sister City Quay' },
   { k: 11, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'Southwest Kingdom Shore' },
 ];
 function grandBridgeY(b, along){
@@ -14737,6 +14741,63 @@ function grandBridgeY(b, along){
   imPost.instanceMatrix.needsUpdate = true;
 
   gbGroup.add(imArch, imCol, imPost);
+
+  /* Aerial far-shore continuations for k=4 (East) and k=10 (West):
+     At close/mid range (<1005m) both bridges plug flush into their 3D Sister
+     City waterfront quays at r=719 (y=4.02). At extreme high-aerial distances
+     where a far Sister City is distance-culled, these ultra-lean continuations
+     seamlessly carry the spoke into the coastal shore (k=4 -> r=898) and the
+     outer western viaduct (k=10 -> r=838, y=19.6) so zero tips end in open water. */
+  const buildAerialTail = (k, rA, rB, yA, yB, hw, name)=>{
+    const ga = k * PI / 6, sn = Math.sin(ga), cs = Math.cos(ga);
+    const W = (al, cr, y)=> [sn*al + cs*cr, y, cs*al - sn*cr];
+    const parts = [];
+    const segs = Math.abs(yB - yA) > 1 ? 5 : 2;
+    const tailY = (u)=> yA + (yB - yA) * u * u * (3 - 2 * u);
+    for (let i = 0; i < segs; i++){
+      const u0 = i / segs, u1 = (i + 1) / segs;
+      const ra = rA + (rB - rA) * u0, rb = rA + (rB - rA) * u1;
+      const ya = tailY(u0), yb = tailY(u1), sl = rb - ra;
+      pushQuad(parts, W(ra,-hw,ya), W(rb,-hw,yb), W(rb,hw,yb), W(ra,hw,ya), 0, 1, 0, sl/12);
+      for (const s of [-1, 1]){
+        const cx = s * hw;
+        if (s > 0) pushQuad(parts, W(ra,cx,ya-1.08), W(ra,cx,ya+.44), W(rb,cx,yb+.44), W(rb,cx,yb-1.08), 0, 1, 0, sl/12);
+        else pushQuad(parts, W(ra,cx,ya-1.08), W(rb,cx,yb-1.08), W(rb,cx,yb+.44), W(ra,cx,ya+.44), 0, sl/12, 0, 1);
+      }
+    }
+    const nB = Math.max(2, Math.round((rB - rA) / 58)), bL = (rB - rA) / nB;
+    for (let j = 0; j < nB; j++){
+      const ra = rA + j * bL, rb = ra + bL, rm = (ra + rb) * 0.5;
+      const ya = tailY(j / nB), yb = tailY((j + 1) / nB), ym = tailY((j + 0.5) / nB);
+      const ag = archGeo.clone();
+      ag.scale(hw / 3.9, 1.0, bL / 58.0);
+      ag.rotateX(-Math.atan2(yb - ya, bL));
+      ag.rotateY(ga);
+      ag.translate(sn*rm, ym - 13.55, cs*rm);
+      parts.push(ag);
+      if (j < nB - 1){
+        const cTop = yb - 0.65, cH = cTop + 15.5;
+        const cg = colGeo.clone();
+        cg.scale(hw / 3.9, cH, hw / 3.9);
+        cg.rotateY(ga);
+        cg.translate(sn*rb, (cTop - 15.5) * 0.5, cs*rb);
+        parts.push(cg);
+      }
+    }
+    const m = new THREE.Mesh(safeMerge(parts), MAT.white);
+    m.name = name; m.userData.extOnly = true; m.frustumCulled = false; m.visible = false;
+    gbGroup.add(m);
+    return m;
+  };
+  const extEast = buildAerialTail(4, 718.0, 898.0, 4.02, 4.02, 3.9, 'BRIDGES.aerialTailEast');
+  const extWest = buildAerialTail(10, 718.0, 838.5, 4.02, 19.60, 3.9, 'BRIDGES.aerialTailWest');
+  tickers.push(()=>{
+    const eastVis = !!(shorePorts[1] && shorePorts[1].entry && shorePorts[1].entry.batches[0] && shorePorts[1].entry.batches[0].body.visible);
+    const westVis = !!(shorePorts[0] && shorePorts[0].entry && shorePorts[0].entry.batches[0] && shorePorts[0].entry.batches[0].body.visible);
+    extEast.visible = !HALL.inside && !eastVis;
+    extWest.visible = !HALL.inside && !westVis;
+  });
+
   scene.add(gbGroup);
 
   /* Walkable floor platform closure for all 12 Grand Radial Bridges */
