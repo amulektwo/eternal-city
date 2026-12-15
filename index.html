@@ -1682,7 +1682,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'3779c86f524ccd96c0bfb1d813fc6dcd4d4a4ffe759744d1a95c601b9f64cdb5';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ba2c70fe191b372555602129a9439cce16cdac69168eaa818f2f6c14e4485dc1';
 
 try {
 
@@ -21068,7 +21068,10 @@ async function capturePostcard(){
   postcardBusy = true;
   let settled = false;
   try {
-    if (document.fonts && document.fonts.load){
+    /* Await font load only when a face is missing. A ready face must not
+       consume Safari's transient user-activation window before share(). */
+    if (document.fonts && document.fonts.check && document.fonts.load &&
+        (!document.fonts.check('600 32px Cinzel') || !document.fonts.check('italic 20px "EB Garamond"'))){
       await Promise.all([
         document.fonts.load('600 32px Cinzel'),
         document.fonts.load('italic 20px "EB Garamond"'),
@@ -21102,13 +21105,18 @@ async function capturePostcard(){
     try { canFileShare = !!(navigator.canShare && navigator.canShare(payload)); }
     catch (err) { canFileShare = false; }
     let shared = false;
+    const postcardResult = { bytes: blob.size, width: frame.width, height: frame.height, title, realm: SKY_REALMS[SKY_REALM_STATE.idx].name };
     if (isAppleTouchShare() && navigator.share && canFileShare){
       try { await navigator.share(payload); shared = true; }
-      catch (err) { downloadPostcard(blob); }
+      catch (err) {
+        if (err && err.name === 'AbortError')
+          return { ok: true, shared: false, cancelled: true, ...postcardResult };
+        downloadPostcard(blob);
+      }
     } else {
       downloadPostcard(blob);
     }
-    return { ok: true, shared, bytes: blob.size, width: frame.width, height: frame.height, title, realm: SKY_REALMS[SKY_REALM_STATE.idx].name };
+    return { ok: true, shared, ...postcardResult };
   } catch (err) {
     restorePostcardHud();
     return { ok: false, reason: String(err && err.message || err) };
