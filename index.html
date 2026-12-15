@@ -1424,7 +1424,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'bf59bbeea0818103acef817949a021f70e654f9bbe489e719bf3f74c4ef2e865';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ca953f700cfdaeec4a937eac8379d97d336c3514c7acb8e0aa976cac38e499da';
 
 try {
 
@@ -18811,7 +18811,7 @@ if (IS_TOUCH){
   /* the HUD chrome keeps its taps — a global preventDefault on touchstart
      suppresses the synthetic click, so every fixed button dies to the finger
      (THE FREED HAND: the Seer's iPad found lamp/aerial/gates all dead) */
-  const UI_CHROME = '#hudRail,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#flightCtl,#gatePanel,#tourPanel,#proving,#petal';
+  const UI_CHROME = '#hudRail,#skyRealmWrap,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#flightCtl,#gatePanel,#tourPanel,#proving,#petal';
   addEventListener('touchstart', e=>{
     if (!started || readerOpen || seekOpen) return;   /* the reader (or the lamp) owns the screen */
     let claimed = false;
@@ -19916,6 +19916,8 @@ function stepSkyRealm(dt){
   const menu = document.getElementById('skyRealmMenu');
   const closeMenu = ()=>{ if (!wrap || !menu || !btn) return; wrap.classList.remove('open'); menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   if (btn && menu && wrap){
+    wrap.addEventListener('touchstart', (e)=>{ e.stopPropagation(); }, { passive: true });
+    wrap.addEventListener('pointerdown', (e)=>{ e.stopPropagation(); });
     btn.addEventListener('click', (e)=>{
       e.stopPropagation();
       const willOpen = menu.hidden;
