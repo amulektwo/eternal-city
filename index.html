@@ -1322,7 +1322,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5766958b44650af89bcdfaf769993afcbd5e826bbb8b6dbf54b088904406cd9d';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'efe42d2a15cc43579e9ef5a0faa6efcda1455eb4e3c217ff09e13f73294663af';
 
 try {
 
@@ -1687,6 +1687,9 @@ const PROVING = qs.get('proving') !== null || qs.get('bench') !== null;
 ================================================================ */
 const TR = { instanced: [], shafts: [] };   /* tier-scalable registries */
 const LIGHT = { cathedralShafts: null, sanctuaryCaustics: null };
+/* LIFE — the breathing city: the Ascending Doves of Peace and the River's
+   Sunlit Prism Mist. Two systems, two draw calls, <= 2,500 added triangles. */
+const LIFE = { doves: null, riverMist: null };
 let emergency = false;
 
 /* ASCENT PASS 8 — ONE FLESH: every soul in the city shares one sculpted
@@ -14508,6 +14511,340 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
 
   /* clean box collider around the low curb — the pilgrim walks around it */
   addBox(BX - HX, BX + HX, BZ - HZ, BZ + HZ);
+}
+
+/* ================================================================
+   16.8  LIFE — THE ASCENDING DOVES OF PEACE & THE RIVER'S SUNLIT MIST
+   ----------------------------------------------------------------
+   Two living systems, TWO draw calls, <= 2,500 added triangles:
+
+   (a) LIFE.doves — ONE InstancedMesh, 24 sculpted doves (86 tris each,
+       2,064 total). Three layered figure-eight thermals carry them over
+       the Tree of Life, the Street of Gold and the Great Sanctuary dome.
+       The wingbeat lives ENTIRELY in the vertex shader (wing-span
+       distance x per-instance phase x time): three to four slow beats,
+       then a sunlit glide. The CPU only writes 24 instance matrices —
+       tangent to the velocity vector, banking into every turn.
+
+   (b) LIFE.riverMist — ONE Points system, 240 zero-triangle motes of
+       sunlit spray anchored on the River of Life cascades, the Tree's
+       catch-basin and the waterfront pier steps. An ultra-soft gaussian
+       core (no square edges ever) in warm alabaster-gold with a whisper
+       of refractive prism at the rim.
+
+   Both are exterior only: a single visibility writer hides them the
+   moment the walker stands inside the Throne Hall or the Great Sanctuary,
+   so no bird and no mote can ever clip indoors. Zero cast shadows, zero
+   red, zero new textures, zero global-rng drift (local seeded streams).
+   ================================================================ */
+{
+  const lr = mulberry32(917341);                 /* local stream — layout law untouched */
+  const rr = (a,b)=> a + lr()*(b-a);
+
+  /* ---------- (a) THE ASCENDING DOVES OF PEACE ---------- */
+  const DOVE_N = 24, DOVE_SCALE = 2.6;   /* heroic scale — a real dove vanishes at 60m */
+  const dovePos = [], doveIdx = [];
+  const dv = (x,y,z)=>{ dovePos.push(x,y,z); return dovePos.length/3 - 1; };
+
+  /* the body — a closed tapered spindle: beak point, head, neck, breast,
+     belly, tail point. Six radial sides, gently flattened. 48 triangles. */
+  const DSIDES = 6;
+  const doveRings = [
+    { z:-0.50, r:0.000, y: 0.038 },   /* beak tip */
+    { z:-0.34, r:0.078, y: 0.050 },   /* the little rounded head */
+    { z:-0.18, r:0.058, y: 0.024 },   /* slender neck */
+    { z: 0.04, r:0.122, y: 0.000 },   /* breast */
+    { z: 0.26, r:0.082, y: 0.008 },   /* belly */
+    { z: 0.44, r:0.000, y: 0.026 },   /* tail root */
+  ];
+  const doveRingAt = [];
+  for (const R of doveRings){
+    doveRingAt.push(dovePos.length/3);
+    if (R.r <= 1e-4) dv(0, R.y, R.z);
+    else for (let s=0;s<DSIDES;s++){
+      const a = s/DSIDES*TAU;
+      dv(Math.sin(a)*R.r, R.y + Math.cos(a)*R.r*0.86, R.z);
+    }
+  }
+  for (let k=0;k<doveRings.length-1;k++){
+    const A = doveRingAt[k], B = doveRingAt[k+1];
+    const aPt = doveRings[k].r <= 1e-4, bPt = doveRings[k+1].r <= 1e-4;
+    for (let s=0;s<DSIDES;s++){
+      const s2 = (s+1)%DSIDES;
+      if (aPt)      doveIdx.push(A, B+s, B+s2);
+      else if (bPt) doveIdx.push(A+s, B, A+s2);
+      else          doveIdx.push(A+s, B+s, A+s2,  A+s2, B+s, B+s2);
+    }
+  }
+  /* the fanned tail — six feathers spread from one root. 6 triangles. */
+  {
+    const root = dv(0, 0.030, 0.30), TN = 7, tips = [];
+    for (let i=0;i<TN;i++){
+      const u = i/(TN-1), off = Math.abs(u-0.5);
+      tips.push(dv((u-0.5)*0.34, 0.052 + off*0.014, 0.66 - off*0.10));
+    }
+    for (let i=0;i<TN-1;i++) doveIdx.push(root, tips[i], tips[i+1]);
+  }
+  /* the arched swept wings — five span stations, three chord points each
+     (leading edge, cambered crown, trailing edge). 16 triangles per wing. */
+  {
+    /* a dove's planform: broad inner wing, forward leading edge, gently
+       rounded tapering tip — never a delta, never a blade */
+    const stations = [
+      { x:0.060, y:0.022, zL:-0.130, zM:0.020, zT:0.200, c:0.016 },
+      { x:0.250, y:0.070, zL:-0.150, zM:0.010, zT:0.185, c:0.042 },
+      { x:0.450, y:0.104, zL:-0.125, zM:0.015, zT:0.150, c:0.038 },
+      { x:0.620, y:0.112, zL:-0.075, zM:0.030, zT:0.105, c:0.026 },
+      { x:0.730, y:0.094, zL:-0.020, zM:0.040, zT:0.075, c:0.012 },
+    ];
+    for (const side of [-1,1]){
+      const rows = stations.map(st => [
+        dv(side*st.x, st.y,        st.zL),
+        dv(side*st.x, st.y + st.c, st.zM),
+        dv(side*st.x, st.y,        st.zT),
+      ]);
+      for (let k=0;k<rows.length-1;k++){
+        const A = rows[k], B = rows[k+1];
+        for (let c=0;c<2;c++){
+          if (side > 0) doveIdx.push(A[c], A[c+1], B[c],  A[c+1], B[c+1], B[c]);
+          else          doveIdx.push(A[c], B[c], A[c+1],  A[c+1], B[c], B[c+1]);
+        }
+      }
+    }
+  }
+  const doveGeo = new THREE.BufferGeometry();
+  doveGeo.setAttribute('position', new THREE.Float32BufferAttribute(dovePos, 3));
+  doveGeo.setIndex(doveIdx);
+  doveGeo.computeVertexNormals();
+  doveGeo.computeBoundingSphere();
+  const DOVE_TRIS = doveIdx.length/3;            /* 86 — sculpted, never cartoonish */
+
+  /* per-instance wingbeat phase (the only instanced attribute) */
+  const dovePhase = new Float32Array(DOVE_N);
+  for (let i=0;i<DOVE_N;i++) dovePhase[i] = lr();
+  doveGeo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(dovePhase, 1));
+
+  const doveMat = new THREE.MeshStandardMaterial({
+    color: 0xf7ecd6, roughness: .58, metalness: .04,
+    emissive: 0xfff3d8, emissiveIntensity: .06, envMapIntensity: .85,
+    side: THREE.DoubleSide,                       /* the underside reads from below */
+  });
+  /* THE WINGBEAT — pure vertex shader. Wing-span distance drives the arc;
+     a slow envelope gives 3-4 beats then a sunlit glide; the rim light is
+     a warm gold-pearl Fresnel that gathers on the wingtips. */
+  const DOVE_FLAP_GLSL = `
+    float lSpan = smoothstep(0.05, 0.74, abs(position.x));
+    float lCyc  = fract(uTime * 0.138 + aPhase * 0.159);
+    float lEnv  = smoothstep(0.0, 0.06, lCyc) * (1.0 - smoothstep(0.50, 0.60, lCyc));
+    float lBeat = sin(uTime * (5.9 + 0.8 * fract(aPhase * 7.13)) + aPhase * 6.2831853);
+    float lAng  = (lBeat * lEnv * 0.62 + 0.10) * lSpan * sign(position.x);
+    float lC = cos(lAng), lS = sin(lAng);
+  `;
+  doveMat.onBeforeCompile = (sh)=>{
+    sh.uniforms.uTime = NACRE.t;
+    sh.uniforms.uRim  = { value: new THREE.Color(0xf4d58d) };
+    sh.vertexShader = 'attribute float aPhase;\nuniform float uTime;\nvarying float vWing;\n' + sh.vertexShader;
+    sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', `
+      vec3 objectNormal = vec3(normal);
+      { ${DOVE_FLAP_GLSL}
+        objectNormal = vec3(objectNormal.x*lC - objectNormal.y*lS,
+                            objectNormal.x*lS + objectNormal.y*lC, objectNormal.z); }
+    `);
+    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `
+      ${DOVE_FLAP_GLSL}
+      vec3 transformed = vec3(position.x*lC - position.y*lS,
+                              position.x*lS + position.y*lC, position.z);
+      vWing = lSpan;
+    `);
+    sh.fragmentShader = 'varying float vWing;\nuniform vec3 uRim;\n' + sh.fragmentShader;
+    /* the underside is burnished gold — the pilgrim looks UP, and a white
+       bird on a pale sky has no silhouette. Gold reads, and stays in palette. */
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      if (!gl_FrontFacing) diffuseColor.rgb *= vec3(0.82, 0.68, 0.42);
+    `);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      float lFres = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.4);
+      totalEmissiveRadiance += uRim * lFres * (0.22 + 0.78 * vWing) * 0.62;
+    `);
+  };
+
+  const doves = new THREE.InstancedMesh(doveGeo, doveMat, DOVE_N);
+  doves.name = 'LIFE.doves';
+  doves.frustumCulled = false;
+  doves.castShadow = doves.receiveShadow = false;
+  doves.userData.extOnly = true;
+  doves.userData.fullCount = DOVE_N;
+  doves.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(doves);
+  TR.instanced.push(doves);
+  LIFE.doves = doves;
+
+  /* three layered thermals — figure-eights that never share a height band */
+  const DOVE_LAYERS = [
+    { cx:  0, cz:  0, ax:28.0, az:34.0, y:38.0, yAmp:2.8, spd:0.20 },  /* Tree of Life */
+    { cx:  0, cz: 58, ax: 9.5, az:54.0, y:27.5, yAmp:2.0, spd:0.23 },  /* Street of Gold */
+    { cx: 64, cz: -6, ax:18.0, az:28.0, y:44.0, yAmp:2.4, spd:0.18 },  /* Great Sanctuary dome */
+  ];
+  const doveState = [];
+  for (let i=0;i<DOVE_N;i++){
+    const layer = i % 3, k = (i / 3) | 0;
+    doveState.push({
+      layer, th0: (k/8)*TAU + rr(-0.16, 0.16),
+      rs: rr(0.86, 1.12), yo: rr(-1.7, 1.7), ss: rr(0.92, 1.08),
+      sc: rr(0.88, 1.12), prevH: 0, bank: 0,
+    });
+  }
+  /* preallocated flight maths — zero per-frame allocation */
+  const _dp = new THREE.Vector3(), _dp2 = new THREE.Vector3(), _du = new THREE.Vector3(0,1,0),
+        _dm = new THREE.Matrix4(), _dq = new THREE.Quaternion(), _dr = new THREE.Quaternion(),
+        _ds = new THREE.Vector3(), _dax = new THREE.Vector3(0,0,1);
+  function stepDoves(t, dt){
+    for (let i=0;i<DOVE_N;i++){
+      const d = doveState[i], L = DOVE_LAYERS[d.layer];
+      const th = t * L.spd * d.ss + d.th0, ax = L.ax * d.rs, az = L.az * d.rs;
+      const s1 = Math.sin(th), c1 = Math.cos(th);
+      const yBase = L.y + d.yo;
+      _dp.set(L.cx + ax*s1, yBase + L.yAmp*Math.sin(2*th + d.th0), L.cz + az*s1*c1);
+      const th2 = th + 0.06, s2 = Math.sin(th2), c2 = Math.cos(th2);
+      _dp2.set(L.cx + ax*s2, yBase + L.yAmp*Math.sin(2*th2 + d.th0), L.cz + az*s2*c2);
+      _dm.lookAt(_dp, _dp2, _du);                 /* local -Z rides the velocity vector */
+      _dq.setFromRotationMatrix(_dm);
+      const dx = _dp2.x - _dp.x, dz = _dp2.z - _dp.z;
+      const heading = Math.atan2(dx, dz);
+      let dh = heading - d.prevH;
+      if (dh > PI) dh -= TAU; else if (dh < -PI) dh += TAU;
+      d.prevH = heading;
+      const turn = dt > 1e-5 ? dh / dt : 0;
+      const want = Math.max(-0.62, Math.min(0.62, -turn * 0.30));
+      d.bank += (want - d.bank) * Math.min(1, dt * 3.2);
+      _dr.setFromAxisAngle(_dax, d.bank);         /* roll into the turn */
+      _dq.multiply(_dr);
+      _ds.setScalar(d.sc * DOVE_SCALE);
+      _dm.compose(_dp, _dq, _ds);
+      doves.setMatrixAt(i, _dm);
+    }
+    doves.instanceMatrix.needsUpdate = true;
+  }
+
+  /* ---------- (b) THE RIVER'S SUNLIT PRISM MIST ---------- */
+  const MIST_N = 240;
+  const mp = new Float32Array(MIST_N*3), ms = new Float32Array(MIST_N),
+        mz = new Float32Array(MIST_N), mr = new Float32Array(MIST_N);
+  let mi = 0;
+  const mistAt = (x,y,z)=>{
+    mp[mi*3] = x; mp[mi*3+1] = y; mp[mi*3+2] = z;
+    ms[mi] = lr(); mz[mi] = rr(0.62, 1.40); mr[mi] = rr(0.045, 0.105);
+    mi++;
+  };
+  /* the Tree of Life catch-basin (2.12, -34) — 84 motes, a close veil */
+  for (let i=0;i<84;i++){
+    const a = lr()*TAU, rad = Math.sqrt(lr())*2.6;
+    mistAt(2.12 + Math.sin(a)*rad, rr(0.12, 0.80), -34.0 + Math.cos(a)*rad);
+  }
+  /* the great-wall cascade beside the north gate (16.25, 115.66) — 40 motes */
+  for (let i=0;i<40;i++){
+    const a = lr()*TAU, rad = Math.sqrt(lr())*2.7;
+    mistAt(16.25 + Math.sin(a)*rad, rr(0.2, 2.3), 115.66 + Math.cos(a)*rad*0.7);
+  }
+  /* the Throne Hall's two cascades (±12.4, -59.6) — 26 motes */
+  for (let i=0;i<26;i++){
+    const sx = i < 13 ? 12.4 : -12.4, a = lr()*TAU, rad = Math.sqrt(lr())*2.3;
+    mistAt(sx + Math.sin(a)*rad, rr(0.2, 1.9), -59.6 + Math.cos(a)*rad);
+  }
+  /* the westward river channel (x -72.5 .. -114, z 2.5) — 30 motes */
+  for (let i=0;i<30;i++)
+    mistAt(rr(-113.5, -73.0), rr(0.14, 0.72), 2.5 + rr(-1.15, 1.15));
+  /* the waterfront pier steps — 60 motes riding both marble stairs */
+  for (let i=0;i<60;i++){
+    const first = i < 32;
+    const z = first ? rr(749.0, 766.6) : rr(800.5, 819.6);
+    const y = first ? 4.015 + (z-749.0)/17.6*9 : 13.015 + (z-800.5)/19.1*9;
+    const x = (lr() < 0.5 ? -1 : 1) * rr(11.0, 22.0);   /* drift off the steps, over the water */
+    mistAt(x, y + rr(-1.2, 1.4), z);
+  }
+  const mistGeo = new THREE.BufferGeometry();
+  mistGeo.setAttribute('position', new THREE.BufferAttribute(mp, 3));
+  mistGeo.setAttribute('aSeed', new THREE.BufferAttribute(ms, 1));
+  mistGeo.setAttribute('aSize', new THREE.BufferAttribute(mz, 1));
+  mistGeo.setAttribute('aRise', new THREE.BufferAttribute(mr, 1));
+  const mistMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: NACRE.t },
+    vertexShader: `
+      attribute float aSeed; attribute float aSize; attribute float aRise;
+      uniform float uTime; varying float vA; varying float vPrism;
+      void main(){
+        float life = fract(uTime * aRise + aSeed);
+        vec3 p = position;
+        p.y += life * 3.2;
+        p.x += sin(uTime * 0.21 + aSeed * 6.2831853) * 0.55 * life;
+        p.z += cos(uTime * 0.17 + aSeed * 4.7123890) * 0.55 * life;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float dist = max(-mv.z, 1.0);
+        gl_PointSize = clamp((1100.0 * aSize) / dist, 2.0, 80.0);
+        float fade = smoothstep(0.0, 0.12, life) * (1.0 - smoothstep(0.72, 1.0, life));
+        float dFade = 1.0 - smoothstep(140.0, 340.0, dist);
+        vA = (0.15 + 0.13 * fract(aSeed * 3.7)) * fade * dFade;
+        vPrism = 0.5 + 0.5 * sin(aSeed * 9.1 + uTime * 0.35);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vA; varying float vPrism;
+      void main(){
+        vec2 d = gl_PointCoord - 0.5;
+        float r2 = dot(d, d) * 4.0;
+        float g = exp(-r2 * 2.4);                       /* ultra-soft gaussian core */
+        float edge = 1.0 - smoothstep(0.72, 1.0, r2);   /* never a square edge */
+        float a = vA * g * edge;
+        if (a < 0.004) discard;
+        vec3 alabaster = vec3(1.0, 0.985, 0.930);
+        vec3 gold      = vec3(0.957, 0.835, 0.553);
+        vec3 sapphire  = vec3(0.620, 0.780, 0.950);
+        vec3 col = mix(alabaster, gold, 0.30 + 0.22 * vPrism);
+        col = mix(col, sapphire, 0.10 * vPrism * smoothstep(0.25, 0.95, r2));
+        gl_FragColor = vec4(col, a);
+      }`
+  });
+  const riverMist = new THREE.Points(mistGeo, mistMat);
+  riverMist.name = 'LIFE.riverMist';
+  riverMist.frustumCulled = false;
+  riverMist.userData.extOnly = true;
+  /* ONE draw, always: the planar mirror floor re-renders the scene with its
+     own camera, and Points are kept in that glass — so the spray rides a
+     private layer the mirror camera never enables. The eye sees it once. */
+  riverMist.layers.set(1);
+  camera.layers.enable(1);
+  scene.add(riverMist);
+  particleMeshes.push(riverMist);
+  LIFE.riverMist = riverMist;
+
+  /* ONE visibility writer — after the hall cull, so no bird ever clips indoors */
+  let lifeIndoors = false;
+  function lifeVisibility(){
+    const inSanct = camera.position.x > 41 && camera.position.x < 87 &&
+                    camera.position.z > -22 && camera.position.z < 10 && camera.position.y < 18;
+    lifeIndoors = HALL.inside || inSanct;
+    const show = !lifeIndoors && !emergency;
+    doves.visible = show;
+    riverMist.visible = show;
+  }
+  tickers.push((t, dt)=>{ stepDoves(t, dt); lifeVisibility(); });
+
+  /* ---------- THE QA COVENANT ---------- */
+  window.__LIFE_STATS = {
+    get doves(){ return LIFE.doves ? LIFE.doves.count : 0; },
+    get doveTrisPer(){ return DOVE_TRIS; },
+    get doveTris(){ return LIFE.doves ? DOVE_TRIS * LIFE.doves.count : 0; },
+    get mist(){ return LIFE.riverMist ? LIFE.riverMist.geometry.attributes.position.count : 0; },
+    get mistTris(){ return 0; },
+    get triDelta(){ return (LIFE.doves && LIFE.doves.visible) ? DOVE_TRIS * LIFE.doves.count : 0; },
+    get draws(){ return (LIFE.doves && LIFE.doves.visible ? 1 : 0) + (LIFE.riverMist && LIFE.riverMist.visible ? 1 : 0); },
+    get visible(){ return { doves: !!(LIFE.doves && LIFE.doves.visible), mist: !!(LIFE.riverMist && LIFE.riverMist.visible) }; },
+    get indoors(){ return lifeIndoors; },
+    get layers(){ return DOVE_LAYERS.map(L => ({ cx:L.cx, cz:L.cz, y:L.y })); },
+  };
 }
 
 bake();
