@@ -972,6 +972,71 @@
   #hudRail { top:10px; right:10px; padding:3px; gap:1px; max-width:calc(100vw - 20px); }
   #hudRail button { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; }
 }
+/* ---------- 6-REALM CELESTIAL SKY SWITCHER (PLANET KOLOB LUMINOUS SKIES) ---------- */
+#skyRealmWrap {
+  position:fixed; top:16px; left:16px; z-index:12;
+  display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+}
+#skyRealmBtn {
+  display:inline-flex; align-items:center; gap:9px;
+  height:48px; padding:0 15px 0 12px; border-radius:999px;
+  background:rgba(253,249,240,.86);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid rgba(184,142,60,.58);
+  box-shadow:0 8px 26px rgba(42,31,20,.12), inset 0 1px 0 rgba(255,255,255,.88);
+  color:#1c1305; font-family:'Cinzel', serif; font-size:.68rem; font-weight:700;
+  letter-spacing:.12em; text-transform:uppercase; cursor:pointer;
+  transition:all .24s ease; white-space:nowrap; touch-action:manipulation;
+}
+#skyRealmBtn:hover { background:rgba(255,252,244,.95); border-color:rgba(184,142,60,.85); }
+#skyRealmBtn .srDot {
+  width:14px; height:14px; border-radius:50%; flex:none;
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 0 0 1px rgba(184,142,60,.55), 0 0 10px rgba(212,175,55,.45);
+}
+#skyRealmBtn .srChev { width:13px; height:13px; flex:none; opacity:.72; transition:transform .22s ease; }
+#skyRealmWrap.open #skyRealmBtn .srChev { transform:rotate(180deg); }
+#skyRealmMenu {
+  display:flex; flex-direction:column; gap:2px; min-width:248px; padding:6px;
+  border-radius:18px;
+  background:rgba(253,249,240,.94);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  backdrop-filter:blur(22px) saturate(150%);
+  border:1px solid rgba(184,142,60,.58);
+  box-shadow:0 16px 40px rgba(42,31,20,.18), inset 0 1px 0 rgba(255,255,255,.92);
+}
+#skyRealmMenu[hidden] { display:none; }
+.skyOpt {
+  display:flex; align-items:center; gap:10px; width:100%;
+  padding:8px 11px; border-radius:12px; border:1px solid transparent;
+  background:transparent; cursor:pointer; text-align:left;
+  transition:all .18s ease; touch-action:manipulation;
+}
+.skyOpt:hover { background:rgba(218,180,96,.16); }
+.skyOpt.on {
+  background:linear-gradient(135deg, rgba(243,214,137,.44), rgba(212,166,72,.28));
+  border-color:rgba(184,142,60,.55);
+}
+.skyOpt .srDot {
+  width:15px; height:15px; border-radius:50%; flex:none;
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 0 0 1px rgba(154,116,40,.42);
+}
+.skyOpt .srMeta { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.skyOpt .srName {
+  font-family:'Cinzel', serif; font-size:.68rem; font-weight:700;
+  letter-spacing:.10em; text-transform:uppercase; color:#231707;
+}
+.skyOpt .srDesc {
+  font-family:'EB Garamond', Georgia, serif; font-style:italic;
+  font-size:.80rem; color:#6b532b; line-height:1.15;
+}
+@media (max-width: 780px){
+  #skyRealmWrap { top:62px; left:10px; }
+  #skyRealmBtn { height:40px; padding:0 11px 0 9px; font-size:.60rem; gap:7px; }
+  #skyRealmMenu { min-width:224px; }
+}
 /* ---------- CINEMATIC PILGRIMAGE EDITORIAL CAPTION ---------- */
 #pilgrimageCaption {
   position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(10px);
@@ -1189,6 +1254,39 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
   <span>Seek</span>
 </button>
 </div>
+<div id="skyRealmWrap">
+  <button id="skyRealmBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Celestial sky realm" title="Celestial Sky Realms">
+    <span class="srDot" id="skyRealmDot" style="background:linear-gradient(135deg,#4b7dd8,#f7e4bc)"></span>
+    <span id="skyRealmLabel">Celestial Pearl</span>
+    <svg class="srChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div id="skyRealmMenu" role="listbox" aria-label="Choose a celestial sky" hidden>
+    <button type="button" class="skyOpt on" role="option" aria-selected="true" data-sky="0">
+      <span class="srDot" style="background:linear-gradient(135deg,#4b7dd8,#f7e4bc)"></span>
+      <span class="srMeta"><span class="srName">Celestial Pearl</span><span class="srDesc">Classic Eternal City daylight</span></span>
+    </button>
+    <button type="button" class="skyOpt" role="option" aria-selected="false" data-sky="1">
+      <span class="srDot" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)"></span>
+      <span class="srMeta"><span class="srName">Kolob Sapphire Aurora</span><span class="srDesc">Aqua-sapphire ribbons &amp; silver-gold rim</span></span>
+    </button>
+    <button type="button" class="skyOpt" role="option" aria-selected="false" data-sky="2">
+      <span class="srDot" style="background:linear-gradient(135deg,#f59e0b,#fde68a)"></span>
+      <span class="srMeta"><span class="srName">Golden Sovereign</span><span class="srDesc">Amber-gold heaven &amp; honey clouds</span></span>
+    </button>
+    <button type="button" class="skyOpt" role="option" aria-selected="false" data-sky="3">
+      <span class="srDot" style="background:linear-gradient(135deg,#f0abbe,#f6dfb8)"></span>
+      <span class="srMeta"><span class="srName">Rose Alabaster Dawn</span><span class="srDesc">Pearl-rose &amp; champagne-gold tapestry</span></span>
+    </button>
+    <button type="button" class="skyOpt" role="option" aria-selected="false" data-sky="4">
+      <span class="srDot" style="background:linear-gradient(135deg,#10b981,#99f6e4)"></span>
+      <span class="srMeta"><span class="srName">Emerald Prism</span><span class="srDesc">Sea-glass emerald &amp; opal aurora veils</span></span>
+    </button>
+    <button type="button" class="skyOpt" role="option" aria-selected="false" data-sky="5">
+      <span class="srDot" style="background:linear-gradient(135deg,#1d4ed8,#fef08a)"></span>
+      <span class="srMeta"><span class="srName">Starlit Radiant Noon</span><span class="srDesc">Bright azure, vivid constellations &amp; rings</span></span>
+    </button>
+  </div>
+</div>
 <div id="flightCtl">
   <div id="voyageCtl" hidden>
     <button id="voyagePause">Pause</button><button id="voyageAgain">Restart</button>
@@ -1322,7 +1420,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'efe42d2a15cc43579e9ef5a0faa6efcda1455eb4e3c217ff09e13f73294663af';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'41d397ea3f3d1cfe7072105f5e5a7279126cc36ee54e822c22501faede2461ae';
 
 try {
 
@@ -2941,6 +3039,26 @@ const skyUni = {
   uQual:   { value: TIER },
   uCoverBias: { value: 0 },   /* GOAL 5 — the hour thins the cloud decks at the peak */
   uVesp: { value: 0 },        /* LOOP 5 PASS C — vespers depth: zenith→indigo, horizon→amber */
+  /* 6-Realm Celestial Sky & Atmosphere Switcher (Planet Kolob Luminous Skies) */
+  uZenC:       { value: new THREE.Vector3(0.16, 0.34, 0.72) },
+  uMidC:       { value: new THREE.Vector3(0.86, 0.87, 0.92) },
+  uHorC:       { value: new THREE.Vector3(0.98, 0.88, 0.66) },
+  uAurA:       { value: new THREE.Vector3(0.01, 1.16, 0.88) },
+  uAurB:       { value: new THREE.Vector3(0.68, 0.31, 1.24) },
+  uAurAmp:     { value: 1.0 },
+  uAurMode:    { value: 0.0 },
+  uStarAmp:    { value: 1.0 },
+  uPlanetBoost:{ value: 1.0 },
+  uCloudLit:   { value: new THREE.Vector3(1.08, 1.03, 0.94) },
+  uCloudGold:  { value: new THREE.Vector3(1.14, 0.99, 0.74) },
+  uCloudIri:   { value: 0.55 },
+  uSunGlow:    { value: new THREE.Vector3(1.00, 0.91, 0.74) },
+  uVeilTint:   { value: new THREE.Vector3(1.00, 0.95, 0.82) },
+};
+const seaSkyUni = {
+  uSeaHor: { value: new THREE.Vector3(1.00, 0.86, 0.64) },
+  uSeaZen: { value: new THREE.Vector3(0.28, 0.61, 1.00) },
+  uSeaAur: { value: new THREE.Vector3(0.00, 0.00, 0.00) },
 };
 {
   const skyMat = new THREE.ShaderMaterial({
@@ -2956,6 +3074,11 @@ const skyUni = {
       ${distantWorlds}
       uniform sampler2D uDayAtlas; uniform vec3 uSunDir; uniform float uTime; uniform float uQual;
       uniform float uCoverBias; uniform float uVesp;
+      uniform vec3 uZenC; uniform vec3 uMidC; uniform vec3 uHorC;
+      uniform vec3 uAurA; uniform vec3 uAurB; uniform float uAurAmp; uniform float uAurMode;
+      uniform float uStarAmp; uniform float uPlanetBoost;
+      uniform vec3 uCloudLit; uniform vec3 uCloudGold; uniform float uCloudIri;
+      uniform vec3 uSunGlow; uniform vec3 uVeilTint;
       varying vec3 vDir;
 
       float hash(vec2 p){
@@ -2999,16 +3122,16 @@ const skyUni = {
         toSun = dot(toSun,toSun) > 1e-6 ? normalize(toSun) : vec2(1.,0.);
         float f2  = field(p + toSun*0.30, billow, oct);
         float lit = clamp(0.60 + (f - f2)*3.0, 0.0, 1.0);
-        /* white cloud, grey underside — and the lit faces turn gold near the sun */
-        vec3 litC = mix(vec3(1.08,1.03,0.94), vec3(1.14,0.99,0.74), pow(sd,3.0)*0.65);
-        vec3 col = mix(vec3(0.58,0.54,0.52), litC, lit);
+        /* white cloud, pearl underside — lit faces warm with the active realm */
+        vec3 litC = mix(uCloudLit, uCloudGold, pow(sd,3.0)*0.65);
+        vec3 shadeC = mix(vec3(0.58,0.54,0.52), uMidC*0.66, 0.35);
+        vec3 col = mix(shadeC, litC, lit);
         /* silver lining — only thin edges facing the sun cross into bloom */
-        col += vec3(1.0,0.92,0.74) * d*(1.0-d)*2.2 * pow(sd, 5.0);
+        col += uSunGlow * d*(1.0-d)*2.2 * pow(sd, 5.0);
         /* THE NACRE (celestial pass) — mother-of-pearl iridescence breathes
-           along the thin edges, the way clouds shine in a higher air than
-           Earth's. Cosine palette over the raw field; edge-masked, faint. */
+           along the thin edges, scaled by realm prism shimmer. */
         vec3 iri = 0.5 + 0.5*cos(6.2832*(f*1.35 + uTime*0.008 + vec3(0.0, 0.33, 0.67)));
-        col += iri * d*(1.0-d) * 0.55 * (0.25 + 0.75*pow(sd, 2.0));
+        col += iri * d*(1.0-d) * uCloudIri * (0.25 + 0.75*pow(sd, 2.0));
         /* the projection blows up at the rim — hand the deck to the glow */
         d *= smoothstep(0.015, 0.10, dir.y);
         return vec4(col, d);
@@ -3019,27 +3142,34 @@ const skyUni = {
         float sd = max(dot(dir, uSunDir), 0.0);
         int oct  = uQual > 1.5 ? 5 : (uQual > 0.5 ? 4 : 3);
 
-        /* the gradient of the boards: deep warm blue falling to white-gold.
-           VESPERS: the zenith deepens to indigo, the horizon warms amber */
-        vec3 zenC = mix(vec3(0.16,0.34,0.72), vec3(0.10,0.12,0.36), uVesp);
-        vec3 midC = mix(vec3(0.86,0.87,0.92), vec3(0.72,0.62,0.66), uVesp*.8);
-        vec3 horC = mix(vec3(0.98,0.88,0.66), vec3(1.02,0.72,0.44), uVesp*.85);
+        /* 6-realm celestial gradient: luminous perpetual daylight only */
+        vec3 zenC = mix(uZenC, vec3(0.10,0.12,0.36), uVesp);
+        vec3 midC = mix(uMidC, vec3(0.72,0.62,0.66), uVesp*.8);
+        vec3 horC = mix(uHorC, vec3(1.02,0.72,0.44), uVesp*.85);
         vec3 col = mix(midC, zenC, smoothstep(0.10, 0.62, h));
         col = mix(horC, col, smoothstep(0.0, 0.20, h));
 
         // Unbroken daylight across the vault. No luminous disk or central flare.
-        col += vec3(1.,.91,.74)*(.086+.18*sd*sd);
-        col = worlds(col,dir);
+        col += uSunGlow*(.086+.18*sd*sd);
+        vec3 wCol = worlds(col, dir);
+        if (uPlanetBoost > 1.005){
+          float wMask = smoothstep(0.018, 0.14, length(wCol - col));
+          float pb = uPlanetBoost - 1.0;
+          col = mix(wCol, wCol * (1.0 + 0.26*pb) + vec3(0.08, 0.10, 0.14)*pb, wMask);
+        } else {
+          col = wCol;
+        }
 
         // Sky detail stays behind the drifting cloud layers. Rotation in
         // the tangent plane keeps constellations intact across the seam.
-        if(h>.16){
+        if(h>.08){
           vec2 chart=dir.xz/(1.+h);
           float drift=.048*sin(uTime*.018);
           chart=mat2(cos(drift),sin(drift),-sin(drift),cos(drift))*chart;
-          float haze=smoothstep(.16,.51,h);
+          float starHaze=smoothstep(mix(.16,.09,clamp((uStarAmp-1.)*.7,0.,1.)), .48, h);
           vec3 stars=texture2D(uDayAtlas,chart*.5+.5).rgb;
-          vec3 detail=stars*(.52+1.24*stars.g);
+          vec3 detail=stars*(.52+1.24*stars.g)*uStarAmp;
+          // Primary classic Kolob aurora ribbon + realm-shaped celestial curtains
           float curl=sin(5.7*dir.x+2.8*dir.z+uTime*.053);
           float fold=sin(dir.z*11.-dir.x*4.+uTime*.062);
           float lat=h-.61-.113*curl-.052*fold;
@@ -3047,8 +3177,29 @@ const skyUni = {
           float filaments=.72+.22*sin(thread*64.+4.*curl+uTime*.22)
                              +.06*sin(thread*169.+uTime*.51);
           float veil=exp(-abs(lat)*12.)*(.54+.46*filaments);
-          vec3 silk=mix(vec3(.01,1.16,.88),vec3(.68,.31,1.24),smoothstep(-.04,.21,lat));
-          col+=haze*(detail+silk*(veil*.52+.33*exp(-abs(lat+.055)*63.))*filaments);
+          vec3 silk=mix(uAurA,uAurB,smoothstep(-.04,.21,lat));
+          float baseHaze=smoothstep(.16,.51,h);
+          vec3 aurCol=baseHaze*silk*(veil*.52+.33*exp(-abs(lat+.055)*63.))*filaments*min(uAurAmp,1.35);
+
+          // Extended sweeping Kolob aurora & tapestry curtains for active realms (uAurMode > 0)
+          float rm = clamp(uAurMode, 0., 1.);
+          if (rm > 0.01){
+            float phase = uAurMode * 1.18;
+            float wave1 = sin(3.8*dir.x + 2.4*dir.z + phase + uTime*.048)
+                        + 0.45*sin(7.2*dir.z - 5.1*dir.x - phase*.7 + uTime*.071);
+            float wave2 = sin(4.6*dir.z - 3.3*dir.x + phase*1.4 - uTime*.041)
+                        + 0.40*cos(8.8*dir.x + 4.2*dir.z + uTime*.064);
+            float band1 = exp(-abs(h - 0.30 - 0.095*wave1)*11.5);
+            float band2 = exp(-abs(h - 0.48 - 0.085*wave2)*10.0);
+            float rib1  = 0.62 + 0.38*sin((dir.x*.82 + dir.z*.57)*42. + 2.8*wave1 + uTime*.19);
+            float rib2  = 0.64 + 0.36*sin((dir.z*.78 - dir.x*.62)*56. + 2.2*wave2 - uTime*.16);
+            float lowFade = smoothstep(0.08, 0.24, h);
+            vec3 silk1 = mix(uAurA, uAurB, 0.5 + 0.5*sin(dir.x*2.4 - dir.z*2.1 + phase));
+            vec3 silk2 = mix(uAurB, uAurA, smoothstep(0.24, 0.62, h));
+            float extAmp = max(0.0, uAurAmp - 0.85) * 0.42;
+            aurCol += lowFade * (silk1 * band1 * rib1 + silk2 * band2 * rib2 * 0.78) * extAmp;
+          }
+          col += starHaze*detail + aurCol;
         }
 
         /* two decks of living cloud, drifting slowly */
@@ -3064,29 +3215,31 @@ const skyUni = {
           }
         }
 
-        /* THE HIGH GLORY (celestial pass) — this heaven is not Earth's:
-           a breathing veil of white-gold light drifts near the zenith,
-           and the deep blue holds its stars even at noon. Tier-gated;
-           both live inside this same single draw call. */
-        if (uQual > 0.5 && h > 0.30){
+        /* THE HIGH GLORY (celestial pass) — breathing zenith veil & daylight stars */
+        if (uQual > 0.5 && h > 0.18){
           float zen = smoothstep(0.30, 0.62, h);
-          /* the veil — two slow interfering curtains */
           float veil = sin(dir.x*2.6 + uTime*0.021 + fbm(dir.xz*1.7, 3)*2.4)
                      * sin(dir.z*2.1 - uTime*0.016 + 1.7);
           veil = pow(max(veil, 0.0), 2.0);
-          col += vec3(1.0, 0.95, 0.82) * veil * 0.085 * zen * (1.0 - cover);
-          /* the day-stars — faint, patient, high */
-          vec2 cell = floor(dir.xz/max(dir.y,0.35)*38.0);
+          col += uVeilTint * veil * 0.085 * uAurAmp * zen * (1.0 - cover);
+          /* the day-stars — faint in default noon, luminous in Starlit Radiant Noon */
+          float sZen = smoothstep(mix(0.30, 0.16, clamp((uStarAmp-1.)*.6,0.,1.)), 0.58, h);
+          vec2 cell = floor(dir.xz/max(dir.y,0.32)*38.0);
           float star = fract(sin(dot(cell, vec2(127.1, 311.7)))*43758.5453);
-          if (star > 0.9965){
-            vec2 cuv = fract(dir.xz/max(dir.y,0.35)*38.0) - 0.5;
+          float sThresh = mix(0.9965, 0.986, clamp((uStarAmp - 1.0)*0.65, 0.0, 1.0));
+          if (star > sThresh){
+            vec2 cuv = fract(dir.xz/max(dir.y,0.32)*38.0) - 0.5;
             float twk = 0.65 + 0.35*sin(uTime*0.6 + star*90.0);
-            col += vec3(1.0,0.98,0.9) * smoothstep(0.10,0.0,length(cuv)) * 0.16 * twk * zen * (1.0 - cover);
+            float core = smoothstep(0.11, 0.0, length(cuv));
+            float spike = max(smoothstep(0.03,0.0,abs(cuv.x))*smoothstep(0.24,0.0,abs(cuv.y)),
+                              smoothstep(0.03,0.0,abs(cuv.y))*smoothstep(0.24,0.0,abs(cuv.x))) * clamp(uStarAmp-1.0,0.,1.) * 0.55;
+            col += vec3(1.0,0.98,0.92) * (core + spike) * 0.16 * uStarAmp * twk * sZen * (1.0 - cover*0.85);
           }
         }
 
-        /* below the rim the heaven stays warm, never dark */
-        col = mix(col, vec3(1.0,0.90,0.72), smoothstep(0.10,-0.08,dir.y)*0.92);
+        /* below the rim the heaven stays warm & luminous, harmonized with the active realm */
+        vec3 rimCol = mix(horC, vec3(1.0,0.94,0.84), 0.25);
+        col = mix(col, rimCol, smoothstep(0.10,-0.08,dir.y)*0.92);
         gl_FragColor = vec4(col, 1.0);
       }`
   });
@@ -3262,7 +3415,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
      where the projected skyline runs nearly horizontal across the frame. */
   const skylineLo=crestTex(SKYLINE_LO,2172);
   const u={stepsSea:{value:footprints},noiseSea:{value:ripple},west:coastMap('306f'),east:coastMap('9553'),north:coastMap('9f0f'),
-    skyline:{value:skyline},skylineLo:{value:skylineLo},clockSea:{value:0}};
+    skyline:{value:skyline},skylineLo:{value:skylineLo},clockSea:{value:0},...seaSkyUni};
   tickers.push(t=>{u.clockSea.value=t;});
   function add(name,g,m,y=0){
     const body=new THREE.Mesh(g,m);
@@ -3280,6 +3433,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
   const coast=`varying vec3 wp;
     uniform sampler2D noiseSea,west,east,north,skyline,skylineLo;
     uniform vec3 stepsSea[6];uniform float clockSea;
+    uniform vec3 uSeaHor,uSeaZen,uSeaAur;
     /* 16-bit crest height in metres for panel ch: floor(hi*256+lo) over
        65535 maps 0..512 m. Sample exact texels and mix in float so
        hardware linear filtering never glitches across hi/lo byte carries. */
@@ -3371,7 +3525,8 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
         vec3 reflected=shore(p+d*ray+distortion*6.,max(.1,h+distortion.y*14.));
         vec3 n=normalize(vec3(.039*waves.x,1.,.039*waves.y));
         vec3 bounce=reflect(-eye,n);
-        vec3 sky=mix(vec3(1.,.86,.64),vec3(.28,.61,1.),smoothstep(100.,750.,h));
+        vec3 sky=mix(uSeaHor,uSeaZen,smoothstep(100.,750.,h));
+        sky+=uSeaAur*(.42+.58*sin(p.x*.008+p.y*.006+t*.18))*smoothstep(90.,520.,h);
         if(h>135.)sky=worlds(sky,bounce);
         reflected=mix(reflected,sky,smoothstep(135.,330.,h));
         float range=length(cameraPosition-wp);
@@ -14088,10 +14243,8 @@ const APPROACH = { active:true, crossed:false, done:false, crossT:-1, veilMat:nu
     }
     addBox(sx*CW - .4, sx*CW + .4, z0c, z1c);                                 /* parapet collider */
   }
-  P.white.push(xf(new THREE.BoxGeometry(CW*2+1.2, 1.5, .9), 0, .5, z1c));     /* far-end cap */
-  P.gold.push(xf(new THREE.BoxGeometry(CW*2+1.4, .16, 1.0), 0, 1.28, z1c));
-  addBox(-CW-.6, CW+.6, z1c - .45, z1c + .45);
-  platforms.push((x, z)=> (Math.abs(x) <= CW + .2 && z > z0c - .5 && z < z1c) ? 0 : -Infinity);
+  /* Bridge 0 opens cleanly past z=160 onto the Southern Grand Radial Bridge (no far-end wall/collider) */
+  platforms.push((x, z)=> (Math.abs(x) <= CW + .2 && z > z0c - .5 && z < z1c + 1.5) ? 0 : -Infinity);
 
   /* ========== LOOP V-5 — THE BRIDGE OF ANGELS (board 5) ==========
      The arrival becomes a processional bridge: pierced lace crest on the
@@ -14280,8 +14433,8 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
     P.white.push(xf(new THREE.CylinderGeometry(PAD_R, PAD_R, .5, 8), pc0[0], -.25, pc0[1], ga + PI/8));  /* pad slab, top y0 */
     P.goldSt.push(xf(new THREE.RingGeometry(5.05, 5.4, 8).rotateX(-PI/2), pc0[0], .015, pc0[1], ga + PI/8)); /* gold border ring */
     for (let i = 0; i < 8; i++){
-      const ph = i*PI/4;                                     /* pad-local face centres; ph=PI faces the city */
-      if (Math.cos(ph) < -0.92) continue;                    /* the entry face stays open */
+      const ph = i*PI/4;                                     /* pad-local face centres; ph=PI inward, ph=0 outward */
+      if (Math.abs(Math.cos(ph)) > 0.92) continue;           /* both entry & outer bridge exit stay open */
       const rc = W(HW_OUT + 5.7*Math.cos(ph), 5.7*Math.sin(ph));
       const ry = ga + ph + PI/2;                             /* tangent to the rim */
       P.white.push(xf(new THREE.BoxGeometry(.34, .4, 4.2), rc[0], .2, rc[1], ry));   /* rim parapet */
@@ -14308,7 +14461,7 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
     }
     for (let i = 0; i < 8; i++){
       const ph = i*PI/4;
-      if (Math.cos(ph) < -0.92) continue;
+      if (Math.abs(Math.cos(ph)) > 0.92) continue;
       const rc = W(HW_OUT + 5.7*Math.cos(ph), 5.7*Math.sin(ph));
       const ry = ga + ph + PI/2;
       const pan = new THREE.PlaneGeometry(4.2, .88);
@@ -14358,8 +14511,8 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
       };
       for (const al of [141, 156, 171])                     /* three stations, both parapets */
         for (const s of [-1, 1]){ const p = W(al, s*(HW_HALF - .35)); lamp(p[0], p[1]); }
-      for (let i = 0; i < 8; i++){                          /* the pad rim ring (entry face dark) */
-        const ph = i*PI/4; if (Math.cos(ph) < -0.92) continue;
+      for (let i = 0; i < 8; i++){                          /* the pad rim ring (entry & outer bridge exit open) */
+        const ph = i*PI/4; if (Math.abs(Math.cos(ph)) > 0.92) continue;
         const vc = W(HW_OUT + 5.7*Math.cos(ph), 5.7*Math.sin(ph)); lamp(vc[0], vc[1]);
       }
       P.glow.push(xf(new THREE.PlaneGeometry(.95, .95), ac[0], 8.5, ac[1], ga));      /* keystone glow */
@@ -14401,6 +14554,207 @@ const PAD_R = 6.0;   /* GHOST-BUILD-04 — the overlook landing pads at each ter
     hbG.add(mR, mG, mP);
     scene.add(hbG);
   }
+}
+
+/* ================================================================
+   17.6  TWELVE CONNECTED GRAND RADIAL BRIDGES ("All Roads Lead to the Tree")
+   Extends all 12 Gate piers seamlessly across the Crystal Sea to the outer
+   ring aqueduct viaducts (k=1,2,5,6,7,9), the 3D Eastern & Western Sister
+   City waterfront quays (k=4,10), and the four open-bay Coastal Kingdoms
+   (k=0,3,8,11). InstancedMesh arches, sea columns & gilded pier finials
+   keep all 12 bridges strictly inside the 700k exterior triangle budget
+   with zero cast shadows, zero RNG calls, and full pilgrim walkability.
+   ================================================================ */
+const GRAND_BRIDGES = [
+  { k:  0, r0: 159.5, r1: 898.0, y1:  0.00, halfW: 5.4, dest: 'Southern Kingdom Shore' },
+  { k:  1, r0: 185.0, r1: 703.5, y1: 19.60, halfW: 3.9, dest: 'Southeast Viaduct Ring' },
+  { k:  2, r0: 185.0, r1: 728.7, y1: 19.60, halfW: 3.9, dest: 'East-Southeast Viaduct Ring' },
+  { k:  3, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'Eastern Kingdom Shore' },
+  { k:  4, r0: 185.0, r1: 692.0, y1:  4.02, halfW: 3.9, dest: 'Eastern Sister City Quay' },
+  { k:  5, r0: 185.0, r1: 630.2, y1: 19.60, halfW: 3.9, dest: 'Northeast Viaduct Ring' },
+  { k:  6, r0: 185.0, r1: 584.3, y1: 19.60, halfW: 3.9, dest: 'Northern Viaduct Ring' },
+  { k:  7, r0: 185.0, r1: 725.9, y1: 19.60, halfW: 3.9, dest: 'Northwest Viaduct Ring' },
+  { k:  8, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'West-Northwest Kingdom Shore' },
+  { k:  9, r0: 185.0, r1: 770.5, y1: 19.60, halfW: 3.9, dest: 'Western Viaduct Ring' },
+  { k: 10, r0: 185.0, r1: 692.0, y1:  4.02, halfW: 3.9, dest: 'Western Sister City Quay' },
+  { k: 11, r0: 185.0, r1: 898.0, y1:  0.00, halfW: 3.9, dest: 'Southwest Kingdom Shore' },
+];
+function grandBridgeY(b, along){
+  if (b.y1 <= 0.01) return 0;
+  const rampLen = b.y1 > 10 ? 180 : 90;
+  const s0 = b.r1 - rampLen;
+  if (along <= s0) return 0;
+  const u = Math.max(0, Math.min(1, (along - s0) / rampLen));
+  return b.y1 * u * u * (3 - 2 * u);
+}
+{
+  const gbGroup = new THREE.Group();
+  gbGroup.name = 'BRIDGES.grandRadial';
+  gbGroup.userData.extOnly = true;
+
+  const deckParts = [], goldParts = [], balParts = [];
+  const archXforms = [], colXforms = [], postXforms = [];
+
+  /* Helper: build a clean swept ribbon segment from (rA,yA) to (rB,yB) along angle ga */
+  const pushQuad = (arr, p0, p1, p2, p3, u0=0, u1=1, v0=0, v1=1)=>{
+    const g = new THREE.BufferGeometry();
+    const pos = new Float32Array([
+      p0[0],p0[1],p0[2], p1[0],p1[1],p1[2], p2[0],p2[1],p2[2],
+      p0[0],p0[1],p0[2], p2[0],p2[1],p2[2], p3[0],p3[1],p3[2]
+    ]);
+    const uv = new Float32Array([u0,v0, u1,v0, u1,v1, u0,v0, u1,v1, u0,v1]);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.computeVertexNormals();
+    arr.push(g);
+  };
+
+  for (const b of GRAND_BRIDGES){
+    const ga = b.k * PI / 6, sn = Math.sin(ga), cs = Math.cos(ga);
+    const W = (al, cr, y)=> [sn*al + cs*cr, y, cs*al - sn*cr];
+    const hw = b.halfW;
+
+    /* 1. Continuous curved marble deck + side skirts + twin curbs + gold handrails + openwork balustrade */
+    const knots = [];
+    const rampLen = b.y1 > 10 ? 180 : (b.y1 > 0 ? 90 : 0);
+    const rFlatEnd = rampLen > 0 ? Math.max(b.r0, b.r1 - rampLen) : b.r1;
+    knots.push(b.r0);
+    if (rFlatEnd > b.r0 + 1) knots.push(rFlatEnd);
+    if (rampLen > 0){
+      const steps = b.y1 > 10 ? 7 : 4;
+      for (let i = 1; i <= steps; i++) knots.push(rFlatEnd + rampLen * (i / steps));
+    }
+
+    for (let i = 0; i < knots.length - 1; i++){
+      const rA = knots[i], rB = knots[i + 1];
+      const yA = grandBridgeY(b, rA), yB = grandBridgeY(b, rB);
+      const segL = rB - rA;
+      /* Top marble deck surface (winding verified +Y upward normal!) */
+      pushQuad(deckParts, W(rA,-hw,yA), W(rB,-hw,yB), W(rB,hw,yB), W(rA,hw,yA), 0, 1, 0, segL/12);
+      /* Flush 24k golden center processional runner (+Y upward normal) */
+      pushQuad(goldParts, W(rA,-.48,yA+.025), W(rB,-.48,yB+.025), W(rB,.48,yB+.025), W(rA,.48,yA+.025), 0, 1, 0, segL/10);
+      /* Left & right side fascia skirts, beveled curbs, gold handrails & pierced openwork balustrades */
+      for (const s of [-1, 1]){
+        const cx = s * hw, ci = s * (hw - .38);
+        if (s > 0){
+          /* Right outer fascia skirt (+cross outward normal) */
+          pushQuad(deckParts, W(rA,cx,yA-1.08), W(rA,cx,yA+.44), W(rB,cx,yB+.44), W(rB,cx,yB-1.08), 0, 1, 0, segL/12);
+          /* Right curb bevel (upward & inward normal) */
+          pushQuad(deckParts, W(rA,ci,yA), W(rB,ci,yB), W(rB,cx,yB+.44), W(rA,cx,yA+.44), 0, 1, 0, segL/12);
+        } else {
+          /* Left outer fascia skirt (-cross outward normal) */
+          pushQuad(deckParts, W(rA,cx,yA-1.08), W(rB,cx,yB-1.08), W(rB,cx,yB+.44), W(rA,cx,yA+.44), 0, segL/12, 0, 1);
+          /* Left curb bevel (upward & inward normal) */
+          pushQuad(deckParts, W(rA,cx,yA+.44), W(rB,cx,yB+.44), W(rB,ci,yB), W(rA,ci,yA), 0, 1, 0, segL/12);
+        }
+        /* Openwork golden balustrade ribbon (y+.44 .. y+1.26, DoubleSide material) */
+        const rx = s * (hw - .18);
+        pushQuad(balParts, W(rA,rx,yA+.44), W(rB,rx,yB+.44), W(rB,rx,yB+1.26), W(rA,rx,yA+1.26), 0, segL/3.4, 0, 1);
+        /* Continuous 24k gold top handrail ribbon (+Y upward normal) */
+        pushQuad(goldParts, W(rA,rx-.15,yA+1.28), W(rB,rx-.15,yB+1.28), W(rB,rx+.15,yB+1.28), W(rA,rx+.15,yA+1.28), 0, 1, 0, segL/10);
+      }
+    }
+
+    /* 2. Instanced sweeping arch bays + tapered marble sea columns + twin golden obelisk finials */
+    const totalLen = b.r1 - b.r0;
+    const nBays = Math.max(6, Math.round(totalLen / 58));
+    const bayLen = totalLen / nBays;
+    for (let j = 0; j < nBays; j++){
+      const rA = b.r0 + j * bayLen, rB = rA + bayLen, rM = (rA + rB) * 0.5;
+      const yA = grandBridgeY(b, rA), yB = grandBridgeY(b, rB), yM = grandBridgeY(b, rM);
+      const pitch = Math.atan2(yB - yA, bayLen);
+      /* Arch crown sits cleanly at yM - 0.82m right beneath the marble roadbed (zero deck clipping) */
+      archXforms.push({ x: sn*rM, y: yM - 13.55, z: cs*rM, ry: ga, pitch, sx: bayLen / 58.0, sy: 1.0, sz: hw / 3.9 });
+      if (j < nBays - 1){
+        const colTop = yB - 0.65, colBot = -15.5, colH = colTop - colBot;
+        colXforms.push({ x: sn*rB, y: (colTop + colBot)*0.5, z: cs*rB, ry: ga, h: colH, rad: hw / 3.9 });
+        for (const s of [-1, 1]){
+          const px = sn*rB + cs*(s*(hw - .18)), pz = cs*rB - sn*(s*(hw - .18));
+          postXforms.push({ x: px, y: yB, z: pz, ry: ga });
+        }
+      }
+    }
+    /* Ceremonial landing pier twin terminus beacons at outer landing r1 */
+    const yEnd = grandBridgeY(b, b.r1);
+    for (const s of [-1, 1]){
+      const px = sn*(b.r1 - 1.5) + cs*(s*(hw - .18)), pz = cs*(b.r1 - 1.5) - sn*(s*(hw - .18));
+      postXforms.push({ x: px, y: yEnd, z: pz, ry: ga, scale: 1.48 });
+    }
+  }
+
+  /* Commit 3 merged ribbon batches (deck marble, gold rail/runner, openwork balustrade) */
+  const mDeck = new THREE.Mesh(safeMerge(deckParts), MAT.white);
+  mDeck.name = 'BRIDGES.decks'; mDeck.userData.extOnly = true; mDeck.frustumCulled = false;
+  const mGold = new THREE.Mesh(safeMerge(goldParts), MAT.goldSt);
+  mGold.name = 'BRIDGES.goldRunners'; mGold.userData.extOnly = true; mGold.frustumCulled = false;
+  const mBal  = new THREE.Mesh(safeMerge(balParts), P9_MAT.balconyRail);
+  mBal.name   = 'BRIDGES.balustrades'; mBal.userData.extOnly = true; mBal.frustumCulled = false;
+  gbGroup.add(mDeck, mGold, mBal);
+
+  /* Commit 3 InstancedMesh batches (arches, tapered sea columns, golden pier finials) */
+  const _bd = new THREE.Object3D();
+
+  const archGeo = new THREE.TorusGeometry(29.0, 1.30, 3, 6, PI);
+  archGeo.rotateY(PI/2);
+  archGeo.scale(1, 0.42, 1); /* graceful elliptical masonry arch rising cleanly beneath roadbed */
+  const imArch = new THREE.InstancedMesh(archGeo, MAT.white, archXforms.length);
+  imArch.name = 'BRIDGES.arches'; imArch.userData.extOnly = true; imArch.frustumCulled = false;
+  for (let i = 0; i < archXforms.length; i++){
+    const a = archXforms[i];
+    _bd.position.set(a.x, a.y, a.z);
+    _bd.rotation.set(-a.pitch, a.ry, 0, 'YXZ');
+    _bd.scale.set(a.sz, a.sy, a.sx);
+    _bd.updateMatrix();
+    imArch.setMatrixAt(i, _bd.matrix);
+  }
+  imArch.instanceMatrix.needsUpdate = true;
+
+  const colGeo = new THREE.CylinderGeometry(1.30, 1.95, 1.0, 5, 1, true);
+  const imCol = new THREE.InstancedMesh(colGeo, MAT.white, colXforms.length);
+  imCol.name = 'BRIDGES.columns'; imCol.userData.extOnly = true; imCol.frustumCulled = false;
+  for (let i = 0; i < colXforms.length; i++){
+    const c = colXforms[i];
+    _bd.position.set(c.x, c.y, c.z);
+    _bd.rotation.set(0, c.ry, 0);
+    _bd.scale.set(c.rad, c.h, c.rad);
+    _bd.updateMatrix();
+    imCol.setMatrixAt(i, _bd.matrix);
+  }
+  imCol.instanceMatrix.needsUpdate = true;
+
+  const postGeo = new THREE.CylinderGeometry(.06, .24, 1.68, 4, 1, false).rotateY(PI/4).translate(0, .84, 0);
+  const imPost = new THREE.InstancedMesh(postGeo, MAT.goldSt, postXforms.length);
+  imPost.name = 'BRIDGES.goldFinials'; imPost.userData.extOnly = true; imPost.frustumCulled = false;
+  for (let i = 0; i < postXforms.length; i++){
+    const p = postXforms[i];
+    const sc = p.scale || 1;
+    _bd.position.set(p.x, p.y, p.z);
+    _bd.rotation.set(0, p.ry, 0);
+    _bd.scale.setScalar(sc);
+    _bd.updateMatrix();
+    imPost.setMatrixAt(i, _bd.matrix);
+  }
+  imPost.instanceMatrix.needsUpdate = true;
+
+  gbGroup.add(imArch, imCol, imPost);
+  scene.add(gbGroup);
+
+  /* Walkable floor platform closure for all 12 Grand Radial Bridges */
+  platforms.push((x, z)=>{
+    const r = Math.hypot(x, z);
+    if (r < 158 || r > 901) return -Infinity;
+    const a = angOf(x, z);
+    const k = ((Math.round(a / (PI/6)) % 12) + 12) % 12;
+    const b = GRAND_BRIDGES[k];
+    const ga = k * PI / 6;
+    if (angDiff(a, ga) > 0.08) return -Infinity;
+    const along = x * Math.sin(ga) + z * Math.cos(ga);
+    const cross = x * Math.cos(ga) - z * Math.sin(ga);
+    if (along >= b.r0 - 1.5 && along <= b.r1 + 2.5 && Math.abs(cross) <= b.halfW + 0.35){
+      return grandBridgeY(b, along);
+    }
+    return -Infinity;
+  });
 }
 
 /* ================================================================
@@ -14977,45 +15331,58 @@ function resolveCollisions(px, pz, prevR, pvx = player.pos.x, pvz = player.pos.z
      exempt — the rail was clamping the whole arrival bridge to r127.4
      (spawn included) since GOAL 6; the deck's own parapet and far-end
      colliders guard its edges, so the rail stands down over the deck. */
-  if (feetY < 8.0){
-    /* THE CELESTIAL HIGHWAYS — on a corridor the rim rail stands down
-       (as the causeway); beyond the foundation disc the deck edges and
-       the far end clamp the feet so the walker cannot fall into the void. */
+  if (feetY < 24.0){
+    /* THE CELESTIAL HIGHWAYS + TWELVE CONNECTED GRAND RADIAL BRIDGES —
+       on any of the 12 radial bridge corridors, the city rim rail stands down
+       and the bridge parapets + outer terminus smoothly clamp the pilgrim's feet. */
     let onHighway = false;
     {
       const r0 = Math.hypot(px,pz);
-      if (r0 > WALL_R - 2 && r0 < HW_OUT + PAD_R + 3){
+      if (r0 > WALL_R - 2 && r0 < 902){
         const a = angOf(px,pz);
-        const k = Math.round(a / (PI/6));
-        if (k !== 0){
-          const ga = k*PI/6, cs = Math.cos(ga), sn = Math.sin(ga);
-          let cross = px*cs - pz*sn;
-          let along = px*sn + pz*cs;
+        const k = ((Math.round(a / (PI/6)) % 12) + 12) % 12;
+        const b = GRAND_BRIDGES[k];
+        const ga = k*PI/6, cs = Math.cos(ga), sn = Math.sin(ga);
+        let cross = px*cs - pz*sn;
+        let along = px*sn + pz*cs;
+        if (k === 0){
+          /* Gate 0 Causeway + Southern Grand Radial Bridge (r=127..898) */
+          if (along > 125 && along < b.r1 + 4 && Math.abs(cross) <= 7.5){
+            const half = along > 160 ? (b.halfW - PR) : (6.0 - PR);
+            if (Math.abs(cross) > half) cross = Math.sign(cross) * half;
+            if (along > b.r1 - 1.2) along = b.r1 - 1.2;
+            px = sn*along + cs*cross; pz = cs*along - sn*cross;
+            onHighway = true;
+          }
+        } else {
           if (along > WALL_R && along < HW_OUT + .6 && Math.abs(cross) <= HW_HALF) onHighway = true;
-          /* GHOST-BUILD-04 — the walkable region past the disc is the UNION
-             of the deck strip and the terminus pad disc; a stray point clamps
-             to whichever boundary is nearer (deck edge or the pad's rim rail) */
-          if (along > CITY_R && along < HW_OUT + PAD_R + 3 && Math.abs(cross) < PAD_R + 3){
+          if (along > CITY_R && along <= HW_OUT + PAD_R && Math.abs(cross) < PAD_R + 3){
             const half = HW_HALF - PR, padR = PAD_R - PR;
             const pd = Math.hypot(along - HW_OUT, cross);
-            const inDeck = Math.abs(cross) <= half && along <= HW_OUT;
+            const inDeck = Math.abs(cross) <= half && (along <= HW_OUT || along >= b.r0 - 2);
             if (!inDeck && pd > padR){
               const cc = Math.max(-half, Math.min(half, cross));
               const ca = Math.min(along, HW_OUT);
-              const dA = Math.hypot(cross - cc, along - ca);   /* to the deck strip */
-              const dB = pd - padR;                            /* to the pad rim */
+              const dA = Math.hypot(cross - cc, along - ca);
+              const dB = pd - padR;
               if (dA <= dB){ cross = cc; along = ca; }
               else { const s2 = padR / pd; along = HW_OUT + (along - HW_OUT)*s2; cross *= s2; }
               px = sn*along + cs*cross; pz = cs*along - sn*cross;
             }
-            onHighway = true;    /* in the corridor, or just clamped into it */
+            onHighway = true;
+          } else if (along > HW_OUT + PAD_R - 1 && along < b.r1 + 4 && Math.abs(cross) < b.halfW + 3.5){
+            const half = b.halfW - PR;
+            if (Math.abs(cross) > half) cross = Math.sign(cross) * half;
+            if (along > b.r1 - 1.2) along = b.r1 - 1.2;
+            px = sn*along + cs*cross; pz = cs*along - sn*cross;
+            onHighway = true;
           }
         }
       }
     }
     const r = Math.hypot(px,pz);
-    const onCauseway = Math.abs(px) <= 6.25 && pz > 100 && pz < 160.5;
-    if (!onCauseway && !onHighway){
+    const onCauseway = Math.abs(px) <= 6.25 && pz > 100 && pz < 900;
+    if (!onCauseway && !onHighway && feetY < 8.0){
       const a = angOf(px,pz);
       const lim = (angDiff(a,TERR_A) < TERR_HALF) ? TERR_RAIL-.5 : RAIL_R;
       if (r > lim){
@@ -19344,6 +19711,172 @@ const islandDetail=scene.children.filter(o=>(o.isMesh||o.isGroup||o.isPoints) &&
   !o.name.startsWith('KOLOB.')&&!o.name.startsWith('SHORE.')&&!o.name.endsWith('_SACRED_INTERIOR')&&
   o.material?.uniforms!==skyUni&&!o.material?.isShaderMaterial);
 
+/* ---------- 6-REALM CELESTIAL SKY & ATMOSPHERE SWITCHER ---------- */
+const _sunBaseHex = sun.color.getHex();
+const SKY_REALMS = [
+  {
+    key: 'pearl', name: 'Celestial Pearl',
+    swatch: 'linear-gradient(135deg,#4b7dd8,#f7e4bc)',
+    zenC: [0.16, 0.34, 0.72], midC: [0.86, 0.87, 0.92], horC: [0.98, 0.88, 0.66],
+    aurA: [0.01, 1.16, 0.88], aurB: [0.68, 0.31, 1.24], aurAmp: 1.00, aurMode: 0.0,
+    starAmp: 1.00, planetBoost: 1.00,
+    cloudLit: [1.08, 1.03, 0.94], cloudGold: [1.14, 0.99, 0.74], cloudIri: 0.55,
+    sunGlow: [1.00, 0.91, 0.74], veilTint: [1.00, 0.95, 0.82],
+    seaHor: [1.00, 0.86, 0.64], seaZen: [0.28, 0.61, 1.00], seaAur: [0.00, 0.00, 0.00],
+    sunHex: _sunBaseHex, hemiSky: 0xfff6e6, hemiGnd: 0xffebce, fillHex: 0xfff4df,
+    fogHex: 0xd8bd94, cloudSpr: 0xfffdf6, warm: 0.95, coverBias: 0.055,
+  },
+  {
+    key: 'sapphire', name: 'Kolob Sapphire Aurora',
+    swatch: 'linear-gradient(135deg,#06b6d4,#3b82f6)',
+    zenC: [0.05, 0.24, 0.68], midC: [0.54, 0.82, 0.96], horC: [0.94, 0.93, 0.84],
+    aurA: [0.02, 1.40, 1.34], aurB: [0.28, 0.64, 1.50], aurAmp: 2.20, aurMode: 1.0,
+    starAmp: 1.38, planetBoost: 1.22,
+    cloudLit: [1.04, 1.09, 1.14], cloudGold: [1.12, 1.06, 0.88], cloudIri: 0.98,
+    sunGlow: [0.92, 0.97, 1.08], veilTint: [0.76, 0.98, 1.05],
+    seaHor: [0.90, 0.94, 0.88], seaZen: [0.10, 0.56, 1.06], seaAur: [0.04, 0.36, 0.40],
+    sunHex: 0xf4f0e4, hemiSky: 0xf0f8ff, hemiGnd: 0xedf2f5, fillHex: 0xe6f4ff,
+    fogHex: 0xc2d6e8, cloudSpr: 0xf4fbff, warm: 0.50, coverBias: 0.065,
+  },
+  {
+    key: 'golden', name: 'Golden Sovereign',
+    swatch: 'linear-gradient(135deg,#f59e0b,#fde68a)',
+    zenC: [0.22, 0.38, 0.66], midC: [1.08, 0.85, 0.46], horC: [1.14, 0.86, 0.36],
+    aurA: [1.45, 1.02, 0.20], aurB: [1.26, 0.78, 0.32], aurAmp: 2.15, aurMode: 2.0,
+    starAmp: 0.95, planetBoost: 1.10,
+    cloudLit: [1.14, 1.01, 0.70], cloudGold: [1.30, 0.98, 0.40], cloudIri: 0.78,
+    sunGlow: [1.12, 0.92, 0.46], veilTint: [1.14, 0.96, 0.54],
+    seaHor: [1.14, 0.84, 0.36], seaZen: [0.48, 0.62, 0.80], seaAur: [0.38, 0.24, 0.02],
+    sunHex: 0xffe4b0, hemiSky: 0xfff6dc, hemiGnd: 0xffebd0, fillHex: 0xfff0cc,
+    fogHex: 0xe6c382, cloudSpr: 0xfff4d2, warm: 1.12, coverBias: 0.042,
+  },
+  {
+    key: 'rose', name: 'Rose Alabaster Dawn',
+    swatch: 'linear-gradient(135deg,#f0abbe,#f6dfb8)',
+    zenC: [0.30, 0.34, 0.78], midC: [1.08, 0.76, 0.88], horC: [1.08, 0.86, 0.78],
+    aurA: [1.40, 0.60, 0.94], aurB: [0.86, 0.62, 1.38], aurAmp: 2.20, aurMode: 3.0,
+    starAmp: 1.18, planetBoost: 1.16,
+    cloudLit: [1.12, 0.97, 1.04], cloudGold: [1.18, 0.95, 0.84], cloudIri: 1.18,
+    sunGlow: [1.06, 0.88, 0.86], veilTint: [1.08, 0.86, 0.96],
+    seaHor: [1.08, 0.80, 0.84], seaZen: [0.46, 0.46, 0.94], seaAur: [0.36, 0.14, 0.26],
+    /* Keep scene lighting in pure champagne-pearl ivory so Tree canopy stays 0 red pixels */
+    sunHex: 0xfff5e8, hemiSky: 0xfffaf4, hemiGnd: 0xfff2e8, fillHex: 0xfcf4f2,
+    fogHex: 0xe2c4c6, cloudSpr: 0xfff2f6, warm: 0.32, coverBias: 0.048,
+  },
+  {
+    key: 'emerald', name: 'Emerald Prism',
+    swatch: 'linear-gradient(135deg,#10b981,#99f6e4)',
+    zenC: [0.07, 0.42, 0.62], midC: [0.64, 0.93, 0.88], horC: [0.94, 0.96, 0.80],
+    aurA: [0.06, 1.46, 0.96], aurB: [0.46, 1.20, 1.30], aurAmp: 2.25, aurMode: 4.0,
+    starAmp: 1.28, planetBoost: 1.18,
+    cloudLit: [1.02, 1.11, 1.05], cloudGold: [1.08, 1.13, 0.86], cloudIri: 1.38,
+    sunGlow: [0.92, 1.03, 0.92], veilTint: [0.78, 1.06, 0.96],
+    seaHor: [0.88, 0.98, 0.84], seaZen: [0.12, 0.72, 0.76], seaAur: [0.04, 0.38, 0.25],
+    sunHex: 0xf3f7e8, hemiSky: 0xf2fff8, hemiGnd: 0xecf6ee, fillHex: 0xe8fbf2,
+    fogHex: 0xc4ddd4, cloudSpr: 0xf2fff9, warm: 0.48, coverBias: 0.060,
+  },
+  {
+    key: 'starlit', name: 'Starlit Radiant Noon',
+    swatch: 'linear-gradient(135deg,#1d4ed8,#fef08a)',
+    zenC: [0.08, 0.28, 0.78], midC: [0.54, 0.78, 0.98], horC: [0.96, 0.93, 0.80],
+    aurA: [0.36, 0.84, 1.40], aurB: [0.96, 0.88, 1.30], aurAmp: 1.12, aurMode: 5.0,
+    starAmp: 2.65, planetBoost: 1.45,
+    cloudLit: [1.08, 1.09, 1.12], cloudGold: [1.14, 1.08, 0.90], cloudIri: 0.82,
+    sunGlow: [0.98, 0.96, 0.90], veilTint: [0.92, 0.96, 1.06],
+    seaHor: [0.94, 0.92, 0.82], seaZen: [0.14, 0.52, 1.06], seaAur: [0.08, 0.16, 0.32],
+    sunHex: 0xfbf4e4, hemiSky: 0xf6f9ff, hemiGnd: 0xf4f1e8, fillHex: 0xedf4ff,
+    fogHex: 0xc8d8e8, cloudSpr: 0xf7faff, warm: 0.62, coverBias: 0.115,
+  },
+];
+const SKY_REALM_STATE = {
+  idx: 0,
+  warm: SKY_REALMS[0].warm,
+  coverBias: SKY_REALMS[0].coverBias,
+  _cTmp: new THREE.Color(),
+  _vTmp: new THREE.Vector3(),
+};
+function _applySkyRealm(r, alpha){
+  const a = alpha;
+  const lv = (u, arr)=>{ SKY_REALM_STATE._vTmp.set(arr[0], arr[1], arr[2]); if (a >= 1) u.value.copy(SKY_REALM_STATE._vTmp); else u.value.lerp(SKY_REALM_STATE._vTmp, a); };
+  const lf = (u, val)=>{ u.value = a >= 1 ? val : (u.value + (val - u.value) * a); };
+  const lc = (col, hex)=>{ SKY_REALM_STATE._cTmp.setHex(hex); if (a >= 1) col.copy(SKY_REALM_STATE._cTmp); else col.lerp(SKY_REALM_STATE._cTmp, a); };
+  lv(skyUni.uZenC, r.zenC); lv(skyUni.uMidC, r.midC); lv(skyUni.uHorC, r.horC);
+  lv(skyUni.uAurA, r.aurA); lv(skyUni.uAurB, r.aurB);
+  lf(skyUni.uAurAmp, r.aurAmp);
+  if (a >= 1) skyUni.uAurMode.value = r.aurMode;
+  else skyUni.uAurMode.value += (r.aurMode - skyUni.uAurMode.value) * a;
+  lf(skyUni.uStarAmp, r.starAmp); lf(skyUni.uPlanetBoost, r.planetBoost);
+  lv(skyUni.uCloudLit, r.cloudLit); lv(skyUni.uCloudGold, r.cloudGold);
+  lf(skyUni.uCloudIri, r.cloudIri);
+  lv(skyUni.uSunGlow, r.sunGlow); lv(skyUni.uVeilTint, r.veilTint);
+  lv(seaSkyUni.uSeaHor, r.seaHor); lv(seaSkyUni.uSeaZen, r.seaZen); lv(seaSkyUni.uSeaAur, r.seaAur);
+  lc(sun.color, r.sunHex);
+  lc(hemi.color, r.hemiSky);
+  lc(hemi.groundColor, r.hemiGnd);
+  lc(skyFill.color, r.fillHex);
+  if (scene.fog) lc(scene.fog.color, r.fogHex);
+  for (let i = 0; i < cloudSprites.length; i++) lc(cloudSprites[i].material.color, r.cloudSpr);
+  SKY_REALM_STATE.warm = a >= 1 ? r.warm : (SKY_REALM_STATE.warm + (r.warm - SKY_REALM_STATE.warm) * a);
+  SKY_REALM_STATE.coverBias = a >= 1 ? r.coverBias : (SKY_REALM_STATE.coverBias + (r.coverBias - SKY_REALM_STATE.coverBias) * a);
+}
+function _syncSkyRealmUI(){
+  const r = SKY_REALMS[SKY_REALM_STATE.idx];
+  const lbl = document.getElementById('skyRealmLabel');
+  const dot = document.getElementById('skyRealmDot');
+  if (lbl) lbl.textContent = r.name;
+  if (dot) dot.style.background = r.swatch;
+  document.querySelectorAll('#skyRealmMenu .skyOpt').forEach((btn, i)=>{
+    const on = i === SKY_REALM_STATE.idx;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+function setSkyRealm(idOrKey, instant = false){
+  let idx = -1;
+  if (typeof idOrKey === 'number' && Number.isFinite(idOrKey)) idx = Math.max(0, Math.min(SKY_REALMS.length - 1, idOrKey | 0));
+  else if (typeof idOrKey === 'string'){
+    const s = idOrKey.trim().toLowerCase();
+    const asNum = Number(s);
+    if (s !== '' && Number.isFinite(asNum)) idx = Math.max(0, Math.min(SKY_REALMS.length - 1, asNum | 0));
+    else idx = SKY_REALMS.findIndex(r => r.key === s || r.name.toLowerCase() === s || r.name.toLowerCase().includes(s));
+  }
+  if (idx < 0) return SKY_REALMS[SKY_REALM_STATE.idx];
+  SKY_REALM_STATE.idx = idx;
+  if (instant) _applySkyRealm(SKY_REALMS[idx], 1);
+  _syncSkyRealmUI();
+  return SKY_REALMS[idx];
+}
+function stepSkyRealm(dt){
+  _applySkyRealm(SKY_REALMS[SKY_REALM_STATE.idx], Math.min(1, Math.max(0.02, dt * 3.2)));
+}
+{
+  const wrap = document.getElementById('skyRealmWrap');
+  const btn = document.getElementById('skyRealmBtn');
+  const menu = document.getElementById('skyRealmMenu');
+  const closeMenu = ()=>{ if (!wrap || !menu || !btn) return; wrap.classList.remove('open'); menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  if (btn && menu && wrap){
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      wrap.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    menu.addEventListener('click', (e)=>{
+      const opt = e.target.closest('.skyOpt');
+      if (!opt) return;
+      e.stopPropagation();
+      setSkyRealm(Number(opt.dataset.sky), false);
+      closeMenu();
+    });
+    document.addEventListener('click', (e)=>{ if (!wrap.contains(e.target)) closeMenu(); });
+    document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape' && !menu.hidden) closeMenu(); });
+  }
+  const initSky = qs.get('sky');
+  if (initSky !== null) setSkyRealm(initSky, true);
+  else _syncSkyRealmUI();
+}
+
 const _sd = new THREE.Vector3();
 let frameI = 0;
 function animate(){
@@ -19367,7 +19900,8 @@ function animate(){
   _sd.set(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el));
   skyUni.uSunDir.value.copy(_sd);
   skyUni.uTime.value = t;
-  skyUni.uCoverBias.value = .055;
+  stepSkyRealm(dt);
+  skyUni.uCoverBias.value = SKY_REALM_STATE.coverBias;
   skyUni.uVesp.value = 0;
   sun.position.copy(_sd).multiplyScalar(320);
 
@@ -19375,7 +19909,7 @@ function animate(){
                    camera.position.z > -22 && camera.position.z < 10 && camera.position.y < 18;
   INTZ.z += (((HALL.inside || _inSanct) ? 1 : 0) - INTZ.z) * Math.min(1, dt*2.4);
   gradePass.uniforms.uZone.value = INTZ.z * .64;
-  gradePass.uniforms.uWarm.value = .95;
+  gradePass.uniforms.uWarm.value = SKY_REALM_STATE.warm;
   if (HOUR.rayMat) HOUR.rayMat.uniforms.uLen.value = .62 - .28*h + .10*v;
   NACRE.t.value = t;
   RIVER.time.value = t;
@@ -19563,6 +20097,10 @@ window.__CITY = {
     coverBias:+skyUni.uCoverBias.value.toFixed(3),
     rayLen: HOUR.rayMat ? +HOUR.rayMat.uniforms.uLen.value.toFixed(3) : null }; },
   setHour(x){ HOUR.fixed = (x === null || x === undefined) ? null : Math.max(-1, Math.min(1, +x)); },
+  get skyRealm(){ const r = SKY_REALMS[SKY_REALM_STATE.idx]; return { idx: SKY_REALM_STATE.idx, key: r.key, name: r.name }; },
+  get skyRealms(){ return SKY_REALMS.map((r, i) => ({ idx: i, key: r.key, name: r.name })); },
+  setSkyRealm(id, instant = false){ return setSkyRealm(id, !!instant); },
+  get grandBridges(){ return GRAND_BRIDGES.map(b => ({ k: b.k, kind: b.dest, r0: b.r0, r1: b.r1, y0: 0, y1: b.y1, w: +(b.halfW * 2).toFixed(2), angle: +(b.k * PI / 6).toFixed(4) })); },
   get mirror(){ return { on:MIRROR.on, near:MIRROR.near, str:MIRROR.str,
     res: MIRROR.rt ? [MIRROR.rt.width, MIRROR.rt.height] : null }; },
   get proving(){ return PROVING_RESULTS; },
