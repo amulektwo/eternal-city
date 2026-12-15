@@ -1651,7 +1651,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'cd1b623a28518f50d9a5ac3695dc9fd8457ee58f98727f0a047a094ad630d96b';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f64ee5d170b1b74d950493e6a73d518ad89f4aee9853525394268c9bf4407f86';
 
 try {
 
@@ -4165,6 +4165,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
       for(const h of [0,-2.5])putBay(finials,new THREE.BoxGeometry(123,.68,.7),0,y+2.5+h,side*5.1);
       if(side===1)for(const j of [-1,1])for(let n=0;n<8;n++){
         const theta=n*PI/4;
+        if(Math.abs(Math.cos(theta))<0.72)continue;
         putBay(galleries,new THREE.CylinderGeometry(.28,.38,17,5),j*14+Math.sin(theta)*4.6,y+3.8,Math.cos(theta)*4.6);
       }
     }
