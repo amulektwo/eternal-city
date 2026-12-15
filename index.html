@@ -6517,10 +6517,10 @@ let groundMat = null;
   ground.receiveShadow = SHADOWS;
   scene.add(ground);
 
-  P.white.push(xf(new THREE.CylinderGeometry(CITY_R, CITY_R, 9, 96, 1, true), 0, -4.5, 0));
-  P.gold.push(xf(new THREE.TorusGeometry(CITY_R+.15, .45, 8, 96).rotateX(PI/2), 0, -.5, 0));
-  P.white.push(xf(new THREE.CylinderGeometry(CITY_R, 46, 46, 64, 1), 0, -31.5, 0));
-  P.gold.push(xf(new THREE.CylinderGeometry(46, 30, 10, 32), 0, -59.5, 0));
+  P.white.push(xf(new THREE.CylinderGeometry(CITY_R, CITY_R, 9, 64, 1, true), 0, -4.5, 0));
+  P.gold.push(xf(new THREE.TorusGeometry(CITY_R+.15, .45, 8, 64).rotateX(PI/2), 0, -.5, 0));
+  P.white.push(xf(new THREE.CylinderGeometry(CITY_R, 46, 46, 48, 1), 0, -31.5, 0));
+  P.gold.push(xf(new THREE.CylinderGeometry(46, 30, 10, 24), 0, -59.5, 0));
 }
 
 /* ================================================================
@@ -7704,13 +7704,13 @@ function addBuilding(x,z,ry,big,enter){
   let apexY;
   if (rtype === 1){                 /* SPIRE — Phase 10A cathedral stepped octagonal steeple */
     const t1 = 1.5, t2 = 1.15;      /* two inward-stepping octagonal tiers (LOOP 14-A) */
-    P.ivory.push(xf(new THREE.CylinderGeometry(roofBase*.72, roofBase*.88, t1, 8, 1, true), x, h+t1/2, z, ry));
-    P.ivory.push(xf(new THREE.CylinderGeometry(roofBase*.52, roofBase*.66, t2, 8, 1, true), x, h+t1+t2/2, z, ry));
+    P.ivory.push(xf(new THREE.CylinderGeometry(roofBase*.72, roofBase*.88, t1, 6, 1, true), x, h+t1/2, z, ry));
+    P.ivory.push(xf(new THREE.CylinderGeometry(roofBase*.52, roofBase*.66, t2, 6, 1, true), x, h+t1+t2/2, z, ry));
     /* Phase 10A: sculpted gold transition collars, pierced crown band & 4 corner spirelet pinnacles */
-    P.gold.push(xf(new THREE.TorusGeometry(roofBase*.70, .09, 5, 8).rotateX(PI/2), x, h+t1, z, ry));
-    P.gold.push(xf(new THREE.CylinderGeometry(roofBase*.51, roofBase*.55, .40, 8, 1, true), x, h+t1+t2+.14, z, ry));
+    P.gold.push(xf(new THREE.TorusGeometry(roofBase*.70, .09, 5, 6).rotateX(PI/2), x, h+t1, z, ry));
+    P.gold.push(xf(new THREE.CylinderGeometry(roofBase*.51, roofBase*.55, .40, 6, 1, true), x, h+t1+t2+.14, z, ry));
     const sH = roofH*2.0, sBase = roofBase*.48;
-    P.ivory.push(xf(new THREE.ConeGeometry(sBase, sH, 8, 1, true), x, h+t1+t2+sH/2, z, ry));
+    P.ivory.push(xf(new THREE.ConeGeometry(sBase, sH, 6, 1, true), x, h+t1+t2+sH/2, z, ry));
     const tilt = Math.atan2(sBase, sH);
     for (let k = 0; k < 4; k++){
       const ba = ry + k*PI/2 + PI/4;
@@ -7731,9 +7731,9 @@ function addBuilding(x,z,ry,big,enter){
     apexY += 2.9;
   } else if (rtype === 2){          /* DOME — Phase 10B pearl-sapphire mosaic cupola, clerestory drum & lantern crown */
     const drumH = 1.45, domeR = Math.min(w,dpt)*.54;
-    P.domeDrum.push(xf(new THREE.CylinderGeometry(domeR*1.03, domeR*1.07, drumH, 16, 1, true), x, h+drumH/2, z));
-    P.gold.push(xf(new THREE.TorusGeometry(domeR*1.05, .09, 5, 16).rotateX(PI/2), x, h+drumH, z));
-    P.celestialDome.push(xf(new THREE.SphereGeometry(domeR, 16, 10, 0, TAU, 0, PI/2), x, h+drumH, z));
+    P.domeDrum.push(xf(new THREE.CylinderGeometry(domeR*1.03, domeR*1.07, drumH, 12, 1, true), x, h+drumH/2, z));
+    P.gold.push(xf(new THREE.TorusGeometry(domeR*1.05, .09, 5, 12).rotateX(PI/2), x, h+drumH, z));
+    P.celestialDome.push(xf(new THREE.SphereGeometry(domeR, 12, 8, 0, TAU, 0, PI/2), x, h+drumH, z));
     apexY = h + drumH + domeR;
     P.gold.push(xf(new THREE.CylinderGeometry(domeR*.24, domeR*.28, .72, 8, 1, true), x, apexY+.24, z));
     P.celestialDome.push(xf(new THREE.SphereGeometry(domeR*.25, 8, 5, 0, TAU, 0, PI/2), x, apexY+.58, z));
@@ -7814,18 +7814,18 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     const a = deg*D2R;
     const x = Math.sin(a)*r, z = Math.cos(a)*r;
     const h = 34 + (deg%3)*5;
-    P.white.push(xf(new THREE.CylinderGeometry(2.4,3.6,h,8), x, h/2, z));
-    P.gold.push(xf(new THREE.TorusGeometry(3.0,.28,6,16).rotateX(PI/2), x, h*.72, z));
+    P.white.push(xf(new THREE.CylinderGeometry(2.4,3.6,h,6), x, h/2, z));
+    P.gold.push(xf(new THREE.TorusGeometry(3.0,.28,6,12).rotateX(PI/2), x, h*.72, z));
     /* LOOP 14-A: stepped crystalline crown + thin needle (San Diego tongue) */
-    P.ivory.push(xf(new THREE.CylinderGeometry(2.7, 3.3, 2.0, 8), x, h+1.0, z));   /* buttressed tier */
-    P.ivory.push(xf(new THREE.ConeGeometry(2.6, 14, 8), x, h+2.0+7, z));           /* steep needle-cone */
-    P.gold.push(xf(new THREE.ConeGeometry(.22, 6.5, 8), x, h+2.0+14+2.5, z));      /* thin gold needle */
+    P.ivory.push(xf(new THREE.CylinderGeometry(2.7, 3.3, 2.0, 6), x, h+1.0, z));   /* buttressed tier */
+    P.ivory.push(xf(new THREE.ConeGeometry(2.6, 14, 6), x, h+2.0+7, z));           /* steep needle-cone */
+    P.gold.push(xf(new THREE.ConeGeometry(.22, 6.5, 6), x, h+2.0+14+2.5, z));      /* thin gold needle */
     for (let k=0;k<4;k++){
       const b = k*PI/2;
       const px = x+Math.sin(b)*3.4, pz = z+Math.cos(b)*3.4;
-      P.white.push(xf(new THREE.CylinderGeometry(.5,.7,h*.5,6), px, h*.25, pz));
-      P.ivory.push(xf(new THREE.ConeGeometry(.62, 3.6, 6), px, h*.5+1.8, pz));     /* corner spirelet */
-      P.gold.push(xf(new THREE.ConeGeometry(.16, 2.4, 6), px, h*.5+4.2, pz));      /* spirelet needle */
+      P.white.push(xf(new THREE.CylinderGeometry(.5,.7,h*.5,5), px, h*.25, pz));
+      P.ivory.push(xf(new THREE.ConeGeometry(.62, 3.6, 5), px, h*.5+1.8, pz));     /* corner spirelet */
+      P.gold.push(xf(new THREE.ConeGeometry(.16, 2.4, 5), px, h*.5+4.2, pz));      /* spirelet needle */
     }
     addCircle(x,z,4.4);
   }
@@ -7838,26 +7838,26 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
       const a = deg*D2R;
       const x = Math.sin(a)*r, z = Math.cos(a)*r;
       const h = 34 + (deg%3)*5;
-      const lowRing = new THREE.TorusGeometry(3.24, .22, 6, 16); lowRing.rotateX(PI/2);
+      const lowRing = new THREE.TorusGeometry(3.24, .22, 6, 12); lowRing.rotateX(PI/2);
       sc.push(xf(lowRing, x, h*.38, z));
-      const topRing = new THREE.TorusGeometry(2.74, .22, 6, 16); topRing.rotateX(PI/2);
+      const topRing = new THREE.TorusGeometry(2.74, .22, 6, 12); topRing.rotateX(PI/2);
       sc.push(xf(topRing, x, h + 2.05, z));
       for (let k = 0; k < 8; k++){
         const b = k * PI / 4;
         const rx = Math.sin(b), rz = Math.cos(b);
         sc.push(xf(new THREE.BoxGeometry(.22, h*.94, .22), x + rx*3.02, h*.48, z + rz*3.02, b));
-        sc.push(xf(new THREE.ConeGeometry(.28, 1.9, 5), x + rx*2.65, h + 2.95, z + rz*2.65));
+        sc.push(xf(new THREE.ConeGeometry(.28, 1.9, 4), x + rx*2.65, h + 2.95, z + rz*2.65));
       }
       for (let k = 0; k < 4; k++){
         const b = k * PI / 2;
         const px = x + Math.sin(b)*3.4, pz = z + Math.cos(b)*3.4;
-        const sr = new THREE.TorusGeometry(.68, .10, 5, 10); sr.rotateX(PI/2);
+        const sr = new THREE.TorusGeometry(.68, .10, 5, 8); sr.rotateX(PI/2);
         sc.push(xf(sr, px, h*.5, pz));
       }
       /* Phase 10A: mid-steeple pierced golden lantern collar, 4 diagonal spire ribs & finial orb */
-      const midRing = new THREE.TorusGeometry(1.56, .14, 5, 12); midRing.rotateX(PI/2);
+      const midRing = new THREE.TorusGeometry(1.56, .14, 5, 10); midRing.rotateX(PI/2);
       sc.push(xf(midRing, x, h + 7.8, z));
-      sc.push(xf(new THREE.SphereGeometry(.38, 8, 6), x, h + 16.05, z));
+      sc.push(xf(new THREE.SphereGeometry(.38, 6, 5), x, h + 16.05, z));
       const mTilt = Math.atan2(2.6, 14.0);
       for (let k = 0; k < 4; k++){
         const b = k * PI / 2 + PI / 4;
@@ -7968,17 +7968,17 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
   for (let k=0;k<12;k++){
     const [deg,r] = cressetOffsets[k] || [k*30+15,95];
     const a=deg*D2R, x=Math.sin(a)*r, z=Math.cos(a)*r;
-    P.gold.push(xf(new THREE.CylinderGeometry(.16,.24,.42,8), x, .21, z));            /* foot */
-    P.gold.push(xf(new THREE.CylinderGeometry(.11,.13,2.3,8), x, 1.45, z));           /* stem */
-    P.gold.push(xf(new THREE.CylinderGeometry(.66,.28,.55,14,1,true), x, 2.78, z));   /* the OPEN fire-bowl */
-    P.gold.push(xf(new THREE.TorusGeometry(.66,.07,6,16).rotateX(PI/2), x, 3.05, z)); /* bowl rim */
-    P.glow.push(xf(new THREE.CircleGeometry(.52,16).rotateX(-PI/2), x, 2.92, z));     /* glowing coals in the bowl */
+    P.gold.push(xf(new THREE.CylinderGeometry(.16,.24,.42,6), x, .21, z));            /* foot */
+    P.gold.push(xf(new THREE.CylinderGeometry(.11,.13,2.3,6), x, 1.45, z));           /* stem */
+    P.gold.push(xf(new THREE.CylinderGeometry(.66,.28,.55,10,1,true), x, 2.78, z));   /* the OPEN fire-bowl */
+    P.gold.push(xf(new THREE.TorusGeometry(.66,.07,6,12).rotateX(PI/2), x, 3.05, z)); /* bowl rim */
+    P.glow.push(xf(new THREE.CircleGeometry(.52,12).rotateX(-PI/2), x, 2.92, z));     /* glowing coals in the bowl */
     P.glow.push(xf(new THREE.PlaneGeometry(.92,1.7), x, 3.95, z));                    /* the ceremonial flame, clear of the rim */
     P.glow.push(xf(new THREE.PlaneGeometry(.92,1.7), x, 3.95, z, PI/2));
     P.glow.push(xf(new THREE.PlaneGeometry(.6,.6), x, 3.35, z));                      /* the ember heart */
     for (let t=0;t<8;t++){ const ta=t*PI/4;                                           /* POLISH — gold fire-tines crown the bowl (read by day) */
-      P.gold.push(xf(new THREE.ConeGeometry(.055,.34,4), x+Math.sin(ta)*.6, 3.24, z+Math.cos(ta)*.6)); }
-    P.glow.push(xf(new THREE.SphereGeometry(.24,8,6), x, 3.02, z));                    /* POLISH — a bolder ember core glowing among the tines */
+      P.gold.push(xf(new THREE.ConeGeometry(.055,.34,3), x+Math.sin(ta)*.6, 3.24, z+Math.cos(ta)*.6)); }
+    P.glow.push(xf(new THREE.SphereGeometry(.24,6,4), x, 3.02, z));                    /* POLISH — a bolder ember core glowing among the tines */
     addCircle(x, z, .72);
   }
 
@@ -13355,8 +13355,8 @@ laceGold.onBeforeCompile = softenPaving;
     }
   }
   /* — throne hall exterior cornice ring + dais edge band — */
-  LS.push(tileUV(xf(new THREE.CylinderGeometry(17.55, 17.55, .6, 64, 1, true), 0, 13.45, -72), 54));
-  LS.push(tileUV(xf(new THREE.CylinderGeometry(6.58, 6.58, .5, 48, 1, true), 0, .3, -79.5), 20));
+  LS.push(tileUV(xf(new THREE.CylinderGeometry(17.55, 17.55, .6, 48, 1, true), 0, 13.45, -72), 54));
+  LS.push(tileUV(xf(new THREE.CylinderGeometry(6.58, 6.58, .5, 36, 1, true), 0, .3, -79.5), 20));
   /* — gate pylon crown bands (24) — */
   for (let k = 0; k < 12; k++){
     const a = k*PI/6;
@@ -13395,7 +13395,7 @@ laceGold.onBeforeCompile = softenPaving;
   }
   /* LOOP 7 · PASS C — the dome coffered from within (LACE on the
      ceiling — an interior shell in the carved-stone merge, zero draws) */
-  LS.push(tileUV(xf(new THREE.SphereGeometry(16.6, 24, 10, 0, TAU, .36, PI/2 - .52), 0, 11.5, -72), 18, 5));
+  LS.push(tileUV(xf(new THREE.SphereGeometry(16.6, 18, 8, 0, TAU, .36, PI/2 - .52), 0, 11.5, -72), 18, 5));
   /* LOOP 7 · PASS B — the throne door's coffered jamb + lintel */
   for (const s of [-1, 1])
     LS.push(tileUV(xf(new THREE.BoxGeometry(.62, 10.6, .95), 7.35*s, 5.2, -56.2), 1, 5));
@@ -13407,7 +13407,7 @@ laceGold.onBeforeCompile = softenPaving;
   for (const [deg,r] of northCrownSites){
     const a = deg*D2R;
     const x = Math.sin(a)*r, z = Math.cos(a)*r, h = 34 + (deg%3)*5;
-    LS.push(tileUV(xf(new THREE.CylinderGeometry(3.35, 3.35, 1.0, 16, 1, true), x, h-.6, z), 10));
+    LS.push(tileUV(xf(new THREE.CylinderGeometry(3.35, 3.35, 1.0, 12, 1, true), x, h-.6, z), 10));
   }
   /* — PASS C (FACADES) — CORNICE DEPTH: every district façade gains a
      projecting carved-stone cornice just under its gold cap and gilt
@@ -14070,7 +14070,7 @@ laceGold.onBeforeCompile = softenPaving;
         if (b.kind === 'blue'){
           P.crimson.push(xf(new THREE.RingGeometry(b.r0, b.r1, 48).rotateX(-PI/2), cx, .035, cz));
         } else if (b.kind === 'gold'){
-          LG2.push(tileUV(xf(new THREE.RingGeometry(b.r0, b.r1, 48).rotateX(-PI/2), cx, .035, cz), 56, 4));
+          LG2.push(tileUV(xf(new THREE.RingGeometry(b.r0, b.r1, 36).rotateX(-PI/2), cx, .035, cz), 56, 4));
         } else { /* checker — alternating blue/gold tesserae arcs */
           const N2 = b.n, arc = TAU/N2;
           for (let k = 0; k < N2; k++){
