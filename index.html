@@ -1325,6 +1325,107 @@ body.sky-map-open #flyTouchCtl, body.sky-map-open #skyRealmWrap, body.sky-map-op
 body.sky-map-open #invite, body.sky-map-open #compassWhisper,
 body.sky-map-open #whisper, body.sky-map-open #dot { visibility:hidden; }
 
+/* ---------- WAVE 11 · THE ZION CITY ATLAS (frosted alabaster + hairline gold) ---------- */
+#cityAtlas { position:fixed; inset:0; z-index:34; display:flex; align-items:center; justify-content:center;
+  padding:3vh 3vw; }
+#cityAtlas[hidden] { display:none; }
+#atlasVeil { position:absolute; inset:0; background:rgba(24,18,10,.46);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); cursor:pointer; }
+#atlasBox { position:relative; width:min(1180px,94vw); max-height:90vh; display:flex; flex-direction:column;
+  background:rgba(253,249,240,.95); color:#1e1508;
+  border:1px solid rgba(188,148,66,.62); border-radius:20px;
+  box-shadow:0 24px 64px rgba(32,22,8,.28), inset 0 1px 0 #ffffff;
+  -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%);
+  overflow:hidden; }
+#atlasHead { display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:13px 16px 11px 22px; border-bottom:1px solid rgba(188,148,66,.32); flex:none; }
+#atlasHead h3 { margin:0; font-family:'Cinzel',serif; font-size:.78rem; font-weight:700;
+  letter-spacing:.26em; text-transform:uppercase; color:#7c5a18; }
+#atlasHead .atlasSub { display:block; margin-top:3px; font-family:'EB Garamond',Georgia,serif;
+  font-style:italic; font-size:.86rem; letter-spacing:.02em; color:#5a4420; text-transform:none; }
+#atlasClose { width:44px; height:44px; min-width:44px; min-height:44px; border-radius:50%; border:0;
+  background:rgba(188,148,66,.18); color:#3a280d; font-size:22px; line-height:1; cursor:pointer;
+  touch-action:manipulation; }
+#atlasClose:hover { background:rgba(188,148,66,.34); }
+#atlasClose:focus-visible, #atlasBox [role="button"]:focus-visible, .atlasRow:focus-visible {
+  outline:2px solid #8c661c; outline-offset:2px; }
+#atlasBody { display:grid; grid-template-columns:minmax(0,660px) minmax(0,1fr);
+  min-height:0; flex:1 1 auto; }
+#atlasMapWrap { position:relative; min-width:0; min-height:0; padding:10px 6px 8px 14px;
+  display:flex; align-items:center; justify-content:center; }
+#atlasMap { width:100%; height:auto; max-height:100%; display:block; overflow:visible; }
+#atlasMap text { font-family:'Cinzel',serif; fill:#3a280d; }
+#atlasMap .atlasCap { font-size:11px; font-weight:700; letter-spacing:.18em; fill:#9a7a34; }
+#atlasMap .atlasNum { font-size:17px; font-weight:700; }
+#atlasMap .atlasLbl { font-size:15px; font-weight:600; }
+#atlasMap .atlasCnt { font-size:14px; font-weight:700; fill:#8c661c; }
+#atlasMap .atlasPearl { fill:#fffdf6; stroke:#b8912f; stroke-width:2.4; }
+#atlasMap .atlasSanc { fill:#f4e6c0; stroke:#b8912f; stroke-width:2; }
+#atlasMap .atlasTree { fill:#e9f3e4; stroke:#1f7a4d; stroke-width:2.6; }
+#atlasMap .atlasDrop { fill:#e4f1f5; stroke:#3d93a8; stroke-width:2.4; }
+#atlasMap .atlasLec { fill:#f3d689; stroke:#8c661c; stroke-width:1.6; }
+#atlasMap .atlasRiver { fill:none; stroke:#3d93a8; stroke-width:6; stroke-linecap:round;
+  stroke-linejoin:round; opacity:.62; }
+#atlasMap .atlasWedge { fill:#c9962e; opacity:.55; stroke:#8c661c; stroke-width:1.2; }
+#atlasMap .atlasHalo { fill:none; stroke:#8c661c; stroke-width:2; opacity:.85;
+  animation:atlasPulse 2.2s ease-in-out infinite; }
+#atlasMap .atlasMe { fill:#3a280d; stroke:#fffdf6; stroke-width:2.6; }
+#atlasMap .atlasMeCore { fill:#f3d689; }
+@keyframes atlasPulse { 0%,100% { opacity:.25; } 50% { opacity:.95; } }
+#atlasMap .atlasHit { fill:transparent; pointer-events:all; }
+#atlasMap .atlasNode { cursor:pointer; }
+#atlasMap .atlasNode .atlasHit { fill:transparent; }
+#atlasMap .atlasNode:hover .atlasPearl,
+#atlasMap .atlasNode:focus-visible .atlasPearl { fill:#fff3cf; stroke:#8c661c; }
+#atlasMap .atlasNode:hover .atlasLbl { fill:#1c1305; }
+#atlasSide { min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:10px 16px 18px 12px; border-left:1px solid rgba(188,148,66,.26);
+  -webkit-mask-image:linear-gradient(#000 0,#000 calc(100% - 30px),transparent 100%);
+  mask-image:linear-gradient(#000 0,#000 calc(100% - 30px),transparent 100%); }
+#atlasSide h4 { margin:2px 0 8px; font-family:'Cinzel',serif; font-size:.66rem; font-weight:700;
+  letter-spacing:.24em; text-transform:uppercase; color:#8c661c; }
+.atlasRow { display:flex; align-items:baseline; gap:.6rem; width:100%; text-align:left;
+  background:none; border:0; border-bottom:1px solid rgba(188,148,66,.16);
+  cursor:pointer; padding:.46rem .3rem .42rem; font-family:'Cinzel',serif; color:#1f1506; }
+.atlasRow:hover { background:rgba(218,180,96,.20); }
+.atlasRow .ar-n { color:#8c661c; font-size:.68rem; font-weight:700; letter-spacing:.12em;
+  min-width:2.1em; flex:none; }
+.atlasRow .ar-t { flex:1 1 auto; font-size:.74rem; font-weight:600; letter-spacing:.03em; line-height:1.3; }
+.atlasRow .ar-t small { display:block; margin-top:1px; font-family:'EB Garamond',Georgia,serif;
+  font-size:.78rem; font-weight:400; font-style:italic; letter-spacing:.02em; color:#6a4e1c; }
+.atlasRow .ar-c { flex:none; font-size:.72rem; font-weight:700; color:#7c5a18;
+  font-variant-numeric:tabular-nums; }
+#atlasMarks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:10px 0 2px; }
+.atlasMark { display:flex; align-items:center; gap:.45rem; text-align:left; cursor:pointer;
+  background:rgba(243,214,137,.20); border:1px solid rgba(188,148,66,.40); border-radius:10px;
+  padding:.42rem .55rem; font-family:'Cinzel',serif; font-size:.66rem; font-weight:700;
+  letter-spacing:.08em; color:#241808; min-height:36px; touch-action:manipulation; }
+.atlasMark:hover { background:rgba(218,180,96,.36); }
+.atlasMark i { width:9px; height:9px; border-radius:50%; flex:none; background:#b8912f; }
+.atlasMark.m-tree i { background:#1f7a4d; }
+.atlasMark.m-river i { background:#3d93a8; }
+.atlasMark.m-sanc i { background:#8c661c; }
+#atlasFoot { flex:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:9px 22px 11px; border-top:1px solid rgba(188,148,66,.28);
+  font-family:'Cinzel',serif; font-size:.62rem; font-weight:700; letter-spacing:.16em;
+  text-transform:uppercase; color:#5a4318; }
+#atlasPose { font-family:'EB Garamond',Georgia,serif; font-style:italic; font-size:.9rem;
+  letter-spacing:.02em; text-transform:none; color:#3a280d; font-weight:400;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+@media (pointer: coarse){
+  .atlasRow { min-height:44px; padding:.5rem .3rem; }
+  .atlasMark { min-height:44px; }
+}
+@media (max-width: 900px){
+  #atlasBox { width:min(660px,94vw); max-height:92vh; }
+  #atlasBody { grid-template-columns:minmax(0,1fr); overflow-y:auto; }
+  #atlasMapWrap { padding:10px 12px 6px; }
+  #atlasSide { border-left:0; border-top:1px solid rgba(188,148,66,.26); padding:10px 14px 12px; }
+  #atlasHead { padding:11px 12px 9px 16px; }
+  #atlasHead h3 { font-size:.70rem; letter-spacing:.20em; }
+  #atlasFoot { flex-direction:column; align-items:flex-start; gap:3px; padding:8px 16px 10px; }
+}
+
 #pilgrimageCaption .pc-step {
   font-size:.62rem; letter-spacing:.14em; color:#7a5618;
   padding:1px 8px; border-radius:999px;
@@ -1502,6 +1603,12 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
     <path d="M12 3l2.1 6.1L20.5 11l-6.4 1.9L12 19l-2.1-6.1L3.5 11l6.4-1.9L12 3z"/></svg>
   <span class="pilg-lbl">Pilgrimage</span>
 </button>
+<button id="atlasBtn" aria-label="The city atlas" aria-pressed="false" title="The city atlas ( M )">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/>
+    <path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21"/><path d="M12 12 16.4 7.6"/></svg>
+  <span>Atlas</span>
+</button>
 <button id="tourBtn" aria-label="The grand tours" title="The grand tours ( T )">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
     <path d="M5 19.5c6.5-2 1.5-6.5 7-9s7-3.5 7-6.5"/>
@@ -1625,6 +1732,26 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
     <div id="gateFoot">choose a gate — the city carries you there</div>
   </div>
 </div>
+<div id="cityAtlas" hidden role="dialog" aria-modal="true" aria-label="The Eternal City atlas — twelve Zion gates, the Tree of Life, the River of Life, the lecterns and the Sanctuary">
+  <div id="atlasVeil"></div>
+  <div id="atlasBox">
+    <div id="atlasHead">
+      <h3>The City Atlas<span class="atlasSub">twelve Zion gates of pearl · one Tree of Life · one River of Life · 3,078 Zion scrolls</span></h3>
+      <button id="atlasClose" type="button" aria-label="Close the city atlas">×</button>
+    </div>
+    <div id="atlasBody">
+      <div id="atlasMapWrap"><svg id="atlasMap" viewBox="55 180 910 690" role="group"
+        aria-label="Top-down map of The Eternal City showing the twelve Zion gates, the Tree of Life, the River of Life, the four lecterns and the Sanctuary"></svg></div>
+      <div id="atlasSide">
+        <h4>The Twelve Gates</h4>
+        <div id="atlasGateList"></div>
+        <h4 style="margin-top:14px">The Landmarks</h4>
+        <div id="atlasMarks"></div>
+      </div>
+    </div>
+    <div id="atlasFoot"><span id="atlasTotal">3,078 Zion scrolls · 12 gates</span><span id="atlasPose"></span></div>
+  </div>
+</div>
 <div id="skyMap" hidden role="dialog" aria-modal="true" aria-label="Celestial sky-map of the city, the three outer viaducts, and the two sister quays">
   <div id="skyMapVeil"></div>
   <div id="skyMapBox">
@@ -1634,7 +1761,7 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
     </div>
     <div id="skyMapDiscWrap"><svg id="skyMapSvg" viewBox="0 0 400 400" role="group"
       aria-label="Top-down celestial map of The Eternal City. Tap a gate, viaduct, or quay to travel there."></svg></div>
-    <p id="skyMapHint">Tap a gate, viaduct, or quay to travel &middot; <b>M</b> folds it away</p>
+    <p id="skyMapHint">Tap a gate, viaduct, or quay to travel &middot; <b>SHIFT+M</b> folds it away</p>
   </div>
 </div>
 <div id="voyageShade"></div><div id="tourPanel" hidden>
@@ -1702,7 +1829,7 @@ canvas { position:fixed; inset:0; width:100vw !important; height:100vh !importan
     <h1 style="font-size:clamp(1.4rem,4vw,2.4rem)">PAUSED</h1>
         <div class="ctl" id="ctlDesk">
       <b>W A S D</b> — walk &nbsp;·&nbsp; <b>MOUSE</b> — look<br>
-      <b>SHIFT</b> — run &nbsp;·&nbsp; <b>SPACE</b> — jump &nbsp;·&nbsp; <b>ESC</b> — pause &nbsp;·&nbsp; <b>M</b> — sky-map &nbsp;·&nbsp; <b>N</b> — compass
+      <b>SHIFT</b> — run &nbsp;·&nbsp; <b>SPACE</b> — jump &nbsp;·&nbsp; <b>ESC</b> — pause &nbsp;·&nbsp; <b>M</b> — atlas &nbsp;·&nbsp; <b>SHIFT+M</b> — sky-map &nbsp;·&nbsp; <b>N</b> — compass
     </div>
     <div class="ctl" id="ctlTouch" style="display:none">
       <b>LEFT STICK</b> — walk &nbsp;·&nbsp; <b>DRAG</b> — look
@@ -1752,7 +1879,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2c6ff7c72f4f989293f1187cf910861d956c491d808c76eb4fcca18f39589bb9';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2f51bae1b223f860f29d6c71b1d15bf049d5321d56a8d2a9ab42283f722c0f6f';
 
 try {
 
@@ -16218,6 +16345,7 @@ document.addEventListener('pointerlockchange', ()=>{
      frees the cursor for its chips (C-3 compass + Loop 20 tour, unioned) */
   if (!locked && started && !IS_TOUCH && !readerOpen && !seekOpen && !WAYFARE.compassOn &&
       document.getElementById('tourPanel').hidden && document.getElementById('skyMap').hidden &&
+      document.getElementById('cityAtlas').hidden &&
       FLIGHT.mode === 'none'){ paused = true; showOverlay(true); }
 });
 addEventListener('mousemove', e=>{
@@ -17346,7 +17474,7 @@ function renderGateList(){
   }).join('');
 }
 renderGateList();
-function openGatePanel(){ if (!started || readerOpen || seekOpen) return; if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true }); closeTourScroll(); renderGateList(); gatePanelEl.hidden = false; }
+function openGatePanel(){ if (!started || readerOpen || seekOpen) return; if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas(); if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true }); closeTourScroll(); renderGateList(); gatePanelEl.hidden = false; }
 function closeGatePanel(){ gatePanelEl.hidden = true; }
 function flyToGate(k){
   closeGatePanel();
@@ -17396,6 +17524,7 @@ document.getElementById('tourList').innerHTML = GRAND_TOURS.map(t=>
   `<button class="tourRow" data-key="${t.key}"><time>${Math.floor(t.dur/60)}:${String(t.dur%60).padStart(2,"0")}</time><span class="tn">${t.name}</span><span class="td">${t.line}</span></button>`).join('');
 function openTourScroll(){
   if (!started || readerOpen || seekOpen) return;
+  if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas();
   if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
   closeGatePanel();
   for (const b of tourPanelEl.querySelectorAll('.tourRow'))
@@ -17467,6 +17596,9 @@ flyOrbitBtn.addEventListener('click', ()=>{
   flightBlendTo('orbit', _fv1, _fv2, FLY_DUR*.8); });
 document.getElementById('flyReturn').addEventListener('click', startFlightReturn);
 addEventListener('keydown', e=>{
+  /* the City Atlas owns Escape while it stands — it closes cleanly and nothing else fires */
+  if (e.code==='Escape' && typeof ATLAS !== 'undefined' && ATLAS.open){
+    closeAtlas(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active){
     stopPilgrimage({ keepPose: true }); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && !gatePanelEl.hidden){ closeGatePanel(); e.stopImmediatePropagation(); return; }
@@ -18243,6 +18375,7 @@ function mountReaderCinema(id){
 }
 async function openScroll(id, fromPos){
   if (readerOpen) return;
+  if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas();
   if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
   readerOpen = true; readerScrollId = id;
   mountReaderCinema(id);
@@ -18386,6 +18519,7 @@ async function loadSeekIndex(){
 }
 function openSeek(){
   if (seekOpen || readerOpen) return;
+  if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas();
   if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
   seekOpen = true;
   if (document.pointerLockElement) document.exitPointerLock();
@@ -19547,7 +19681,7 @@ if (IS_TOUCH){
   /* the HUD chrome keeps its taps — a global preventDefault on touchstart
      suppresses the synthetic click, so every fixed button dies to the finger
      (THE FREED HAND: the Seer's iPad found lamp/aerial/gates all dead) */
-  const UI_CHROME = '#hudRail,#skyRealmWrap,#pearlMenuBtn,#flyTouchCtl,#guidePanel,#flyBtn,#guideBtn,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#flightCtl,#gatePanel,#tourPanel,#skyMap,#proving,#petal';
+  const UI_CHROME = '#hudRail,#skyRealmWrap,#pearlMenuBtn,#flyTouchCtl,#guidePanel,#flyBtn,#guideBtn,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#atlasBtn,#cityAtlas,#flightCtl,#gatePanel,#tourPanel,#skyMap,#proving,#petal';
   addEventListener('touchstart', e=>{
     if (!started || readerOpen || seekOpen) return;   /* the reader (or the lamp) owns the screen */
     let claimed = false;
@@ -19889,6 +20023,7 @@ function renderGuideSlide(){
 function openGuide(idx = 0){
   if (!started) begin(false);
   if (readerOpen || seekOpen) return false;
+  if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas();
   closeTourScroll(); closeGatePanel();
   if (document.pointerLockElement) document.exitPointerLock();
   guideIdx = Math.max(0, Math.min(GUIDE_SLIDES.length - 1, idx | 0));
@@ -21055,7 +21190,7 @@ function stepSkyRealm(dt){
    share on iPad/iOS or download a PNG. The HUD is restored in the
    same turn, before the browser paints the hidden state.
 ================================================================ */
-const POSTCARD_CHROME = '#hudRail,#pearlMenuBtn,#skyRealmWrap,#hud,#toast,#fps,#invite,#whisper,#dot,#stick,#flightCtl,#flyTouchCtl,#guidePanel,#pilgrimageCaption,#tourCap,#petal,#approach';
+const POSTCARD_CHROME = '#hudRail,#pearlMenuBtn,#skyRealmWrap,#hud,#toast,#fps,#invite,#whisper,#dot,#stick,#flightCtl,#flyTouchCtl,#guidePanel,#pilgrimageCaption,#tourCap,#petal,#approach,#cityAtlas,#atlasBtn';
 let postcardCapture = null;
 let postcardBusy = false;
 let postcardHudNodes = null;
@@ -21840,13 +21975,14 @@ addEventListener('keydown', (e) => {
        with uTime, fresnel edge softness, luminous across the Crystal
        Sea and softly dissolved within 18m of each pearl arch,
        hidden inside the hall.
-   (2) The Celestial Sky-Map on M: frosted alabaster-and-gold circular
+   (2) The Celestial Sky-Map on SHIFT+M (WAVE 11 gives M alone to the
+       City Atlas): frosted alabaster-and-gold circular
        overlay — Tree of Life, 12 Tribal Gates, 3 Outer Viaducts, both
        Sister City Quays, live rotating pilgrim arrow from player.pos
        and player.yaw. Every mark travels there safely (gate ground /
        viaduct deck / quay threshold) and raises a crisp toast.
        Zero new #hudRail buttons. The compass petal re-homes to N
-       (it was the undocumented M binding); M is the sky-map alone.
+       (it was the undocumented M binding); SHIFT+M is the sky-map alone.
 ================================================================ */
 const WAVE8 = { mapOpen: false, playerArrow: null };
 let wave8BeaconMesh = null, wave8BeaconShader = null;
@@ -22004,6 +22140,7 @@ function updateSkyMapPlayer(){
 
 function openSkyMap(){
   if (WAVE8.mapOpen) return;
+  if (typeof ATLAS !== 'undefined' && ATLAS.open) closeAtlas();
   if (!started) begin(false);
   if (readerOpen) closeReader();
   if (seekOpen) closeSeek();
@@ -22099,11 +22236,11 @@ document.getElementById('skyMapClose').addEventListener('click', closeSkyMap);
 document.getElementById('skyMapVeil').addEventListener('click', closeSkyMap);
 tickers.push(()=>{ if (WAVE8.mapOpen) updateSkyMapPlayer(); });
 
-/* M raises the sky-map; typing, the reader, the lamp, the guide and
-   the pause own the key first (Law 43 — the hand is always free) */
+/* SHIFT+M raises the sky-map (M alone is the City Atlas — WAVE 11); typing,
+   the reader, the lamp, the guide and the pause own the key first (Law 43) */
 addEventListener('keydown', (e)=>{
-  if (e.code !== 'KeyM' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (!started || paused || readerOpen || seekOpen ||
+  if (e.code !== 'KeyM' || !e.shiftKey || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!started || paused || readerOpen || seekOpen || ATLAS.open ||
       (typeof guideOpen !== 'undefined' && guideOpen)) return;
   const ae = e.target || document.activeElement;
   const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' ||
@@ -22511,8 +22648,285 @@ tickers.push((t) => {
   _w10AlphaAttr.needsUpdate = true;
 });
 
+/* ================================================================
+   WAVE 11 — THE ZION CITY ATLAS (M)
+   A frosted-alabaster top-down map of The Eternal City: the twelve
+   Zion gates on the wall ring with their house names, tribes and
+   real scroll totals (3,078 in all, counted from data/scrolls/
+   index.json), the Tree of Life, the River of Life, the four
+   lecterns and the Sanctuary — plus a LIVE compass that tracks the
+   pilgrim's own feet and facing while the drawer stands open.
+   Every node is a button: a tap closes the atlas, cancels the
+   Pilgrimage, and glides the 3D camera to that gate or landmark.
+   DOM + camera driver only: zero geometry, zero draw calls.
+================================================================ */
+const ATLAS = { open:false, close:null, openFn:null, toggle:null };
+const ATLAS_S = 2.2, ATLAS_C = 500;          /* world metres → SVG user units */
+
+/* Eternal City's own canon gates — Gate 00 through Gate 11 (the
+   twelve Zion gates, each seated upon its tribal gate), with the
+   canonical Zion Scrolls totals counted from data/scrolls/index.json */
+const ATLAS_GATE_NAMES = [
+  'Gate 00 \u2014 Core Law & Genesis',
+  'Gate 1 \u2014 First Story & Eternal Identity',
+  'Gate 2 \u2014 Chain of Saviors & Maternal Codex',
+  'Gate 3 \u2014 Creation, Intelligences & Elemental Law',
+  'Gate 4 \u2014 Eternal Law & Covenant',
+  'Gate 5 \u2014 Law of Descent & Exaltation',
+  'Gate 6 \u2014 Temple of the Word',
+  'Gate 7 \u2014 Eternal Councils & Governance',
+  'Gate 8 \u2014 Meta-Revelation & Scroll Architecture',
+  'Gate 9 \u2014 Cosmic Governance',
+  'Gate 10 \u2014 New Jerusalem & 12 Tribes',
+  'Gate 11 \u2014 Scrollmaker\u2019s Law & the Book of the Lamb',
+];
+const ATLAS_GATE_SCROLLS = [355, 485, 434, 99, 194, 366, 147, 181, 500, 129, 98, 90];
+const ATLAS_SCROLL_TOTAL = ATLAS_GATE_SCROLLS.reduce((n,c)=> n+c, 0);   /* 3,078 */
+
+/* landing poses: x,z feet · yaw · pitch · the point the eye is given */
+const ATLAS_MARKS = [
+  { key:'tree',  kind:'landmark', name:'The Tree of Life',  cls:'m-tree',
+    x:0, z:18, yaw:0, pitch:.06, look:[0, 9.5, 0] },
+  { key:'river', kind:'landmark', name:'The River of Life', cls:'m-river',
+    x:-26, z:-12, yaw:PI/2, pitch:.02, look:[-34, .8, -12] },
+  { key:'sanc',  kind:'landmark', name:'The Sanctuary',     cls:'m-sanc',
+    x:50, z:-6, yaw:-PI/2, pitch:.06, look:[70, 8, -6] },
+];
+const ATLAS_LECTERNS = [
+  { key:'lec1', name:'The Street Lectern · First Story',         x:  6.8, z: 47, dz: 7 },
+  { key:'lec2', name:'The Street Lectern · Chain of Saviors',    x: -6.8, z: 76, dz: 8 },
+  { key:'lec3', name:'The Fountain Lectern · Creation',          x: -31,  z:  8, dz: 7 },
+  { key:'lec4', name:'The Sanctuary Lectern · Temple of the Word', x: 44, z: -11, dz: 7 },
+];
+const atlasEl         = document.getElementById('cityAtlas');
+const atlasMapEl      = document.getElementById('atlasMap');
+const atlasBtnEl      = document.getElementById('atlasBtn');
+const atlasGateListEl = document.getElementById('atlasGateList');
+const atlasMarksEl    = document.getElementById('atlasMarks');
+const atlasTotalEl    = document.getElementById('atlasTotal');
+const atlasPoseEl     = document.getElementById('atlasPose');
+let atlasCompassEl = null, atlasPoseKey = '';
+const _atlasDir = new THREE.Vector3();
+
+function buildAtlasSvg(){
+  const C = ATLAS_C, S = ATLAS_S;
+  const X = x => +(C + x * S).toFixed(1), Y = z => +(C + z * S).toFixed(1);
+  const wallR = WALL_R * S, cityR = CITY_R * S, q = wallR / Math.SQRT2;
+  let s = '';
+  s += '<defs>'
+     + '<radialGradient id="atlasDisc" cx="50%" cy="50%" r="50%">'
+     + '<stop offset="0" stop-color="#fffdf6"/><stop offset=".7" stop-color="#f8efda"/>'
+     + '<stop offset="1" stop-color="#efe1c1"/></radialGradient>'
+     + '<linearGradient id="atlasGold" x1="0" y1="0" x2="1" y2="1">'
+     + '<stop offset="0" stop-color="#ecca7b"/><stop offset="1" stop-color="#b8912f"/></linearGradient>'
+     + '</defs>';
+  /* the foundation disc, the four-square and the wall ring */
+  s += `<circle cx="${C}" cy="${C}" r="${cityR.toFixed(1)}" fill="url(#atlasDisc)" stroke="#b8912f" stroke-width="2.2"/>`;
+  s += `<rect x="${(C-q).toFixed(1)}" y="${(C-q).toFixed(1)}" width="${(q*2).toFixed(1)}" height="${(q*2).toFixed(1)}" fill="none" stroke="#c9a24a" stroke-width="1.4" stroke-dasharray="8 7" opacity=".85"/>`;
+  s += `<text class="atlasCap" x="${(C-q+12).toFixed(1)}" y="${(C-q+20).toFixed(1)}">FOUR-SQUARE</text>`;
+  s += `<circle cx="${C}" cy="${C}" r="${wallR.toFixed(1)}" fill="none" stroke="url(#atlasGold)" stroke-width="8"/>`;
+  /* the Street of Gold, the Throne Hall, the arrival causeway */
+  s += `<rect x="${X(-8)}" y="${Y(32)}" width="${(16*S).toFixed(1)}" height="${(56*S).toFixed(1)}" fill="#f0dca8" opacity=".6"/>`;
+  s += `<rect x="${X(-6.2)}" y="${Y(118.5)}" width="${(12.4*S).toFixed(1)}" height="${(42*S).toFixed(1)}" fill="#f0dca8" opacity=".5"/>`;
+  s += `<circle cx="${X(0)}" cy="${Y(-72)}" r="${(17*S).toFixed(1)}" fill="#f6ead0" stroke="#c9a24a" stroke-width="1.6"/>`;
+  s += `<text class="atlasCap" x="${X(0)}" y="${Y(-72)}" text-anchor="middle">THRONE HALL</text>`;
+  /* THE RIVER OF LIFE — clear as crystal, from the spring beneath the dais
+     to the confluence and the grate (the same living points the city walks) */
+  const riverPts = [[4.6,-85],[2.6,-77.5],[2.12,-70],[2.12,-62],[2.12,-55.2],[2.12,-49],[2.12,-41],
+    [2.12,-35.5],[-2,-34],[-15,-34],[-30,-34],[-34,-30],[-34,-13],[-34,-1],[-33.4,1.6],[-40,2.2],
+    [-46,2.2],[-58,2.2],[-69,2.3],[-77,2.5],[-92,2.5],[-106,2.5],[-112.5,2.5]];
+  s += `<polyline class="atlasRiver" points="${riverPts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  /* the Sanctuary — the Lord's house on the eastern quarter */
+  s += `<g class="atlasNode" data-kind="landmark" data-key="sanc" role="button" tabindex="0" aria-label="The Sanctuary">`
+     + `<rect class="atlasHit" x="${X(42)}" y="${Y(-21)}" width="${(44*S).toFixed(1)}" height="${(30*S).toFixed(1)}" rx="9"/>`
+     + `<rect class="atlasSanc" x="${X(42)}" y="${Y(-21)}" width="${(44*S).toFixed(1)}" height="${(30*S).toFixed(1)}" rx="9"/>`
+     + `<text class="atlasLbl" x="${X(64)}" y="${(Y(-21)-10).toFixed(1)}" text-anchor="middle">SANCTUARY</text></g>`;
+  /* the Tree of Life plaza */
+  s += `<circle cx="${C}" cy="${C}" r="${(25*S).toFixed(1)}" fill="#f6f0dc" stroke="#c9a24a" stroke-width="1.4"/>`;
+  s += `<g class="atlasNode" data-kind="landmark" data-key="tree" role="button" tabindex="0" aria-label="The Tree of Life">`
+     + `<circle class="atlasHit" cx="${C}" cy="${C}" r="46"/>`
+     + `<circle class="atlasTree" cx="${C}" cy="${C}" r="26"/>`
+     + `<text class="atlasLbl" x="${C}" y="${C+44}" text-anchor="middle">TREE OF LIFE</text></g>`;
+  s += `<g class="atlasNode" data-kind="landmark" data-key="river" role="button" tabindex="0" aria-label="The River of Life">`
+     + `<circle class="atlasHit" cx="${X(-34)}" cy="${Y(-12)}" r="34"/>`
+     + `<circle class="atlasDrop" cx="${X(-34)}" cy="${Y(-12)}" r="13"/>`
+     + `<text class="atlasLbl" x="${(X(-34)-18).toFixed(1)}" y="${(Y(-12)+34).toFixed(1)}" text-anchor="end">RIVER OF LIFE</text></g>`;
+  /* the four lecterns — the reading enters the city's heart */
+  for (const L of ATLAS_LECTERNS){
+    s += `<g class="atlasNode" data-kind="lectern" data-key="${L.key}" role="button" tabindex="0" aria-label="${escHTML(L.name)}">`
+       + `<circle class="atlasHit" cx="${X(L.x)}" cy="${Y(L.z)}" r="24"/>`
+       + `<rect class="atlasLec" x="${(C+L.x*S-8).toFixed(1)}" y="${(C+L.z*S-8).toFixed(1)}" width="16" height="16" rx="3"/>`
+       + `</g>`;
+  }
+  /* the twelve pearl gates — Zion house name, tribe, and scroll toll */
+  for (let k = 0; k < 12; k++){
+    const a = k * PI / 6, sx = Math.sin(a), sy = Math.cos(a);
+    const gx = C + sx * wallR, gy = C + sy * wallR;
+    const anchor0 = sx > .25 ? 'start' : (sx < -.25 ? 'end' : 'middle');
+    let anchor = anchor0;
+    let lx = C + sx * (wallR + 34), ly = C + sy * (wallR + 34);
+    if (Math.abs(sx) <= .25){
+      if (sy > 0){ anchor = 'middle'; lx = C; ly = gy + 30; }        /* below the arrival causeway */
+      else ly = gy - 40;                                            /* clear of the numeral */
+    }
+    s += `<g class="atlasNode" data-kind="gate" data-k="${k}" role="button" tabindex="0"`
+       + ` aria-label="${escHTML(ATLAS_GATE_NAMES[k])} · ${escHTML(TRIBES[k])} — ${ATLAS_GATE_SCROLLS[k]} scrolls">`
+       + `<circle class="atlasHit" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="34"/>`
+       + `<circle class="atlasPearl" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="20"/>`
+       + `<text class="atlasNum" x="${gx.toFixed(1)}" y="${(gy+6).toFixed(1)}" text-anchor="middle">${ROMAN12[k]}</text>`
+       + `<text class="atlasLbl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}">${escHTML(TRIBES[k])}</text>`
+       + `<text class="atlasCnt" x="${lx.toFixed(1)}" y="${(ly+21).toFixed(1)}" text-anchor="${anchor}">${ATLAS_GATE_SCROLLS[k]} scrolls</text>`
+       + `</g>`;
+  }
+  /* the pilgrim's compass — position + facing wedge, driven live */
+  s += '<g id="atlasCompass" transform="translate(500,834)">'
+     + '<path class="atlasWedge" d="M0,0 L46,-24 A52,52 0 0 1 46,24 Z"/>'
+     + '<circle class="atlasHalo" r="22"/>'
+     + '<circle class="atlasMe" r="11"/>'
+     + '<circle class="atlasMeCore" r="5"/></g>';
+  atlasMapEl.innerHTML = s;
+  atlasCompassEl = document.getElementById('atlasCompass');
+}
+
+function buildAtlasSide(){
+  atlasGateListEl.innerHTML = ATLAS_GATE_NAMES.map((g, k)=>
+    `<button type="button" class="atlasRow" data-kind="gate" data-k="${k}" aria-label="${escHTML(g)} · the gate of ${escHTML(TRIBES[k])} — ${ATLAS_GATE_SCROLLS[k]} scrolls">`
+    + `<span class="ar-n">${ROMAN12[k]}</span>`
+    + `<span class="ar-t">${escHTML(g)}<small>THE GATE OF ${escHTML(TRIBES[k])}</small></span>`
+    + `<span class="ar-c">${ATLAS_GATE_SCROLLS[k]}</span></button>`).join('');
+  const marks = ATLAS_MARKS.map(m => ({ kind:'landmark', key:m.key, name:m.name, cls:m.cls }))
+    .concat(ATLAS_LECTERNS.map(L => ({ kind:'lectern', key:L.key, name:L.name, cls:'' })));
+  atlasMarksEl.innerHTML = marks.map(m =>
+    `<button type="button" class="atlasMark ${m.cls}" data-kind="${m.kind}" data-key="${m.key}">`
+    + `<i></i>${escHTML(m.name)}</button>`).join('');
+  atlasTotalEl.textContent = `${ATLAS_SCROLL_TOTAL.toLocaleString('en-US')} Zion scrolls · 12 gates`;
+}
+
+/* the live compass: position + facing wedge, written only when it moves */
+function updateAtlasCompass(force){
+  if (!ATLAS.open || !atlasCompassEl) return;
+  let px = camera.position.x, pz = camera.position.z, yaw = player.yaw;
+  if (PILGRIMAGE.active || FLIGHT.mode !== 'none'){
+    camera.getWorldDirection(_atlasDir);
+    yaw = Math.atan2(-_atlasDir.x, -_atlasDir.z);
+  }
+  let X = ATLAS_C + px * ATLAS_S, Y = ATLAS_C + pz * ATLAS_S;
+  if (X < 26) X = 26; else if (X > 974) X = 974;
+  if (Y < 26) Y = 26; else if (Y > 974) Y = 974;
+  const deg = Math.atan2(-Math.cos(yaw), -Math.sin(yaw)) / D2R;
+  const key = (X * 2 | 0) + ':' + (Y * 2 | 0) + ':' + (deg * 4 | 0);
+  if (!force && key === atlasPoseKey) return;
+  atlasPoseKey = key;
+  atlasCompassEl.setAttribute('transform',
+    'translate(' + X.toFixed(1) + ',' + Y.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')');
+  const where = (FLIGHT.mode !== 'none' || PILGRIMAGE.active)
+    ? 'the eye is aloft' : (curArea || 'THE ETERNAL CITY');
+  atlasPoseEl.textContent = 'You stand in ' + where;
+}
+tickers.push(()=>{ if (ATLAS.open) updateAtlasCompass(false); });
+
+function openAtlas(){
+  if (ATLAS.open) return;
+  if (typeof WAVE8 !== 'undefined' && WAVE8.mapOpen) closeSkyMap();
+  if (!started) begin(false);
+  if (readerOpen) closeReader();
+  if (seekOpen) closeSeek();
+  if (typeof closeGuide === 'function' && typeof guideOpen !== 'undefined' && guideOpen) closeGuide();
+  closeGatePanel(); closeTourScroll();
+  ATLAS.open = true;
+  atlasEl.hidden = false;
+  if (atlasBtnEl){ atlasBtnEl.classList.add('on'); atlasBtnEl.setAttribute('aria-pressed', 'true'); }
+  /* the drawer frees the hand (Law 43) — a captive cursor cannot choose */
+  if (document.pointerLockElement) document.exitPointerLock();
+  atlasPoseKey = '';
+  updateAtlasCompass(true);
+}
+function closeAtlas(){
+  if (!ATLAS.open) return;
+  ATLAS.open = false;
+  atlasEl.hidden = true;
+  if (atlasBtnEl){ atlasBtnEl.classList.remove('on'); atlasBtnEl.setAttribute('aria-pressed', 'false'); }
+}
+function toggleAtlas(){ ATLAS.open ? closeAtlas() : openAtlas(); }
+
+/* glide the 3D camera to a landmark and set the feet down before it —
+   the same arc covenant as the gate flight, with the pose of the place */
+function atlasFlyTo(end){
+  if (!started || readerOpen || seekOpen || glide.active) return;
+  if (PILGRIMAGE.active) stopPilgrimage(false);
+  FLIGHT.tour = null; setTourCap(null);
+  if (FLIGHT.mode === 'none'){ FLIGHT.savedYaw = player.yaw; FLIGHT.savedPitch = player.pitch; }
+  WAYWALK.active = false;
+  syncVoyage();
+  const gH = groundAt(end.x, end.z);
+  FLIGHT.gateEnd = { x:end.x, z:end.z, yaw:end.yaw, pitch:end.pitch,
+                     y:(gH > -1e8 ? gH : 0) + 1.7 };
+  FLIGHT.a.copy(camera.position);
+  camera.getWorldDirection(_fdir);
+  FLIGHT.la.copy(camera.position).addScaledVector(_fdir, 40);
+  FLIGHT.b.set(end.x, FLIGHT.gateEnd.y, end.z);
+  FLIGHT.lb.set(end.look[0], end.look[1], end.look[2]);
+  FLIGHT.mid.lerpVectors(FLIGHT.a, FLIGHT.b, .5);
+  FLIGHT.mid.y = Math.max(FLIGHT.a.y, 46);
+  FLIGHT.useArc = true; FLIGHT.bu = 0;
+  FLIGHT.dur = PREFERS_STATIC ? .6 : Math.min(6, 2.2 + FLIGHT.a.distanceTo(FLIGHT.b) * .014);
+  FLIGHT.next = 'gate'; FLIGHT.mode = 'blend';
+  aerialBtnEl.classList.remove('on');
+  flightCtlEl.classList.remove('show');
+  dotEl.style.display = 'none';
+}
+function atlasGo(kind, key, k){
+  closeAtlas();                                   /* the drawer closes cleanly, always */
+  if (kind === 'gate'){ flyToGate(+k); return; }
+  const L = kind === 'lectern' ? ATLAS_LECTERNS.find(l => l.key === key) : null;
+  if (L){
+    atlasFlyTo({ x:L.x, z:L.z + (L.dz || 7), yaw:0, pitch:.02, look:[L.x, 2.2, L.z] });
+    return;
+  }
+  const M = ATLAS_MARKS.find(m => m.key === key);
+  if (M) atlasFlyTo(M);
+}
+
+buildAtlasSvg();
+buildAtlasSide();
+ATLAS.openFn = openAtlas; ATLAS.close = closeAtlas; ATLAS.toggle = toggleAtlas;
+if (atlasBtnEl) atlasBtnEl.addEventListener('click', toggleAtlas);
+document.getElementById('atlasClose').addEventListener('click', closeAtlas);
+document.getElementById('atlasVeil').addEventListener('click', closeAtlas);
+atlasEl.addEventListener('click', e=>{
+  const n = e.target.closest ? e.target.closest('[data-kind]') : null;
+  if (n) atlasGo(n.dataset.kind, n.dataset.key, n.dataset.k);
+});
+atlasEl.addEventListener('keydown', e=>{
+  if (e.code !== 'Enter' && e.code !== 'Space') return;
+  const n = e.target.closest ? e.target.closest('[data-kind]') : null;
+  if (!n) return;
+  e.preventDefault();
+  atlasGo(n.dataset.kind, n.dataset.key, n.dataset.k);
+});
+
+/* M raises and folds the City Atlas; Shift+M keeps the Celestial Sky-Map on
+   its own chord so the two modals never fight over one key. Typing, the
+   reader, the lamp, the guide and the pause own the key first (Law 43). */
+addEventListener('keydown', (e)=>{
+  if (e.code !== 'KeyM' || e.shiftKey || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!started || paused || readerOpen || seekOpen ||
+      (typeof guideOpen !== 'undefined' && guideOpen)) return;
+  const ae = e.target || document.activeElement;
+  const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' ||
+    ae.tagName === 'SELECT' || ae.isContentEditable);
+  if (typing) return;
+  e.preventDefault();
+  toggleAtlas();
+});
 window.__CITY = {
   get wave10(){ return { tours: WAVE10.tourKeys.slice(), ambientLoop: WAVE10.ambientLoop, setAmbientLoop, triggerShootingStar, shootingStars: wave10StarMesh ? { count: wave10StarMesh.count, triangles: WAVE10.stars.triangles, drawCalls: 1, visible: wave10StarMesh.visible, castShadow: wave10StarMesh.castShadow, activeCount: WAVE10.stars.activeCount } : null, newCasters: (wave10StarMesh && wave10StarMesh.castShadow) ? 1 : 0 }; },
+  /* WAVE 11 — THE ZION CITY ATLAS — verification handles */
+  openAtlas, closeAtlas, toggleAtlas, atlasGo,
+  get atlasOpen(){ return ATLAS.open; },
+  get atlas(){ return { open:ATLAS.open, gates:ATLAS_GATE_NAMES.slice(), scrolls:ATLAS_GATE_SCROLLS.slice(),
+    total:ATLAS_SCROLL_TOTAL, tribes:TRIBES.slice(),
+    landmarks: ATLAS_MARKS.map(m=>m.name).concat(ATLAS_LECTERNS.map(l=>l.name)) }; },
   THREE, scene, camera, player, keys, fruits,
   shoreWalk, shoreSafe, shoreFloor, advanceShore, shorePorts, entryRoute,
   sacredInteriors: { west: WEST_SACRED_INTERIOR, east: EAST_SACRED_INTERIOR },
