@@ -1080,7 +1080,7 @@ body.hud-folded #skyRealmWrap {
   opacity:0; pointer-events:none;
   transform:translateY(-10px) scale(.96);
 }
-@media (max-width: 1180px){
+@media (max-width: 1500px){
   #hudRail { right:72px; padding:4px 5px; gap:1px; }
   #hudRail button { height:44px; padding:0 9px; font-size:.58rem; gap:4px; }
   #hudRail button svg { width:16px; height:16px; }
@@ -1540,6 +1540,41 @@ body.sky-map-open #whisper, body.sky-map-open #dot { visibility:hidden; }
 @media (pointer:coarse){ .onRide #tourCap { bottom:108px !important; } }
 /* Force WebGL canvas full-viewport even when iPad Safari changes DPR or tier */
 canvas { position:fixed; inset:0; width:100vw !important; height:100vh !important; display:block; }
+
+/* ---------- WAVE 12 · SANCTUARY LIVING PICTURE FRAME MODE (K) ---------- */
+#sanctuaryFrame { position:fixed; inset:0; z-index:31; pointer-events:none; opacity:0; transition:opacity .5s ease; }
+body.sanctuary-mode #sanctuaryFrame { opacity:1; }
+#sanctuaryFrame .sf-border { position:absolute; inset:16px; border:2px solid rgba(226,190,110,.9); border-radius:12px;
+  box-shadow:inset 0 0 0 1px rgba(255,246,220,.55), inset 0 0 70px rgba(226,190,110,.16), 0 0 26px rgba(60,42,12,.35); }
+#sanctuaryFrame .sf-corner { position:absolute; width:44px; height:44px; border:3px solid rgba(246,220,150,.95); }
+#sanctuaryFrame .sf-tl { top:8px; left:8px; border-right:0; border-bottom:0; border-top-left-radius:14px; }
+#sanctuaryFrame .sf-tr { top:8px; right:8px; border-left:0; border-bottom:0; border-top-right-radius:14px; }
+#sanctuaryFrame .sf-bl { bottom:8px; left:8px; border-right:0; border-top:0; border-bottom-left-radius:14px; }
+#sanctuaryFrame .sf-br { bottom:8px; right:8px; border-left:0; border-top:0; border-bottom-right-radius:14px; }
+#sanctuaryCaption { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:36;
+  max-width:min(860px, calc(100vw - 48px)); text-align:center; padding:10px 26px 12px;
+  background:rgba(16,11,5,.58); -webkit-backdrop-filter:blur(12px) saturate(140%); backdrop-filter:blur(12px) saturate(140%);
+  border:1px solid rgba(214,176,92,.62); border-radius:14px; color:#f6ead0;
+  font-family:'EB Garamond',Georgia,serif; font-style:italic; font-size:clamp(.86rem,1.9vw,1.06rem); line-height:1.4;
+  opacity:0; visibility:hidden; transition:opacity .5s ease; pointer-events:none; }
+body.sanctuary-mode #sanctuaryCaption { opacity:1; visibility:visible; }
+#sanctuaryCaption .sc-title { display:block; margin-bottom:4px; font-family:'Cinzel',serif; font-style:normal;
+  font-size:.6rem; font-weight:700; letter-spacing:.24em; color:#f3d98b; text-transform:uppercase; }
+#sanctuaryCaption .sc-quote { display:block; }
+#sanctuaryCaption .sc-realm { display:inline-block; margin-top:6px; font-family:'Cinzel',serif; font-style:normal;
+  font-size:.56rem; font-weight:700; letter-spacing:.2em; color:#dcc48a; text-transform:uppercase; }
+#sanctuaryExitBtn { position:fixed; top:18px; right:18px; z-index:37; min-height:44px; min-width:44px; padding:0 16px;
+  display:none; align-items:center; justify-content:center; gap:6px; border-radius:999px;
+  background:rgba(238,222,184,.94); color:#2a1d08; border:1px solid rgba(160,120,44,.85);
+  font-family:'Cinzel',serif; font-size:.64rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  cursor:pointer; touch-action:manipulation; box-shadow:0 6px 20px rgba(24,16,6,.3); }
+body.sanctuary-mode #sanctuaryExitBtn { display:inline-flex; }
+body.sanctuary-mode #hud, body.sanctuary-mode #hudRail, body.sanctuary-mode #skyRealmWrap,
+body.sanctuary-mode #pearlMenuBtn, body.sanctuary-mode #toast, body.sanctuary-mode #fps,
+body.sanctuary-mode #dot, body.sanctuary-mode #stick, body.sanctuary-mode #flightCtl,
+body.sanctuary-mode #flyTouchCtl, body.sanctuary-mode #invite, body.sanctuary-mode #whisper,
+body.sanctuary-mode #compassWhisper, body.sanctuary-mode #tourCap, body.sanctuary-mode #petal,
+body.sanctuary-mode #pilgrimageCaption { visibility:hidden; }
 </style>
 </head>
 <body>
@@ -1879,7 +1914,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'2f51bae1b223f860f29d6c71b1d15bf049d5321d56a8d2a9ab42283f722c0f6f';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'fa4ee48defcfda219d098966ac46e52bb6b12eb8afdf93b9dab59d9e1a0b86d9';
 
 try {
 
@@ -16346,6 +16381,7 @@ document.addEventListener('pointerlockchange', ()=>{
   if (!locked && started && !IS_TOUCH && !readerOpen && !seekOpen && !WAYFARE.compassOn &&
       document.getElementById('tourPanel').hidden && document.getElementById('skyMap').hidden &&
       document.getElementById('cityAtlas').hidden &&
+      !(typeof WAVE12 !== 'undefined' && WAVE12.sanctuary) &&
       FLIGHT.mode === 'none'){ paused = true; showOverlay(true); }
 });
 addEventListener('mousemove', e=>{
@@ -17596,6 +17632,9 @@ flyOrbitBtn.addEventListener('click', ()=>{
   flightBlendTo('orbit', _fv1, _fv2, FLY_DUR*.8); });
 document.getElementById('flyReturn').addEventListener('click', startFlightReturn);
 addEventListener('keydown', e=>{
+  /* WAVE 12 — Sanctuary Living Picture Frame owns Escape while it stands */
+  if (e.code==='Escape' && typeof WAVE12 !== 'undefined' && WAVE12.sanctuary){
+    setSanctuaryMode(false); e.stopImmediatePropagation(); return; }
   /* the City Atlas owns Escape while it stands — it closes cleanly and nothing else fires */
   if (e.code==='Escape' && typeof ATLAS !== 'undefined' && ATLAS.open){
     closeAtlas(); e.stopImmediatePropagation(); return; }
@@ -19681,7 +19720,7 @@ if (IS_TOUCH){
   /* the HUD chrome keeps its taps — a global preventDefault on touchstart
      suppresses the synthetic click, so every fixed button dies to the finger
      (THE FREED HAND: the Seer's iPad found lamp/aerial/gates all dead) */
-  const UI_CHROME = '#hudRail,#skyRealmWrap,#pearlMenuBtn,#flyTouchCtl,#guidePanel,#flyBtn,#guideBtn,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#atlasBtn,#cityAtlas,#flightCtl,#gatePanel,#tourPanel,#skyMap,#proving,#petal';
+  const UI_CHROME = '#hudRail,#skyRealmWrap,#pearlMenuBtn,#flyTouchCtl,#guidePanel,#flyBtn,#guideBtn,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#atlasBtn,#cityAtlas,#sanctuaryBtn,#sanctuaryExitBtn,#flightCtl,#gatePanel,#tourPanel,#skyMap,#proving,#petal';
   addEventListener('touchstart', e=>{
     if (!started || readerOpen || seekOpen) return;   /* the reader (or the lamp) owns the screen */
     let claimed = false;
@@ -20548,7 +20587,7 @@ if (PROVING){
    the far vantages. NO envMapIntensity anywhere near this (Law 31).
    ?mirror=1 forces on · ?mirror=0 forces off · default set by the
    battery verdict below. */
-const MIRROR = { on:false, near:false, rt:null, cam:null, meshes:[], mats:[],
+const MIRROR = { on:false, near:false, rt:null, cam:null, meshes:[], mats:[], glassHide:[],
                  texMat:new THREE.Matrix4(), str:.32 };   /* LOOP 13-C: .5→.32 — the wet marble holds the city without becoming a white sheet of sky (the golden street ran too hot) */
 {
   const MIRROR_DEFAULT = true;    /* the battery kept it: 60fps ×7 HIGH with the
@@ -20689,6 +20728,9 @@ function buildGlass(){
   group.add(heart);
   scene.add(group);
   MIRROR.glass = group;
+  /* WAVE 12 — the Living Atmosphere never enters the mirror pass (0 mirror draws) */
+  if (typeof wave12AtmosGroup !== 'undefined' && wave12AtmosGroup && hide.indexOf(wave12AtmosGroup) < 0)
+    hide.push(wave12AtmosGroup);
   MIRROR.glassHide = hide;
   MIRROR.glassAge = 0;
 }
@@ -21190,7 +21232,7 @@ function stepSkyRealm(dt){
    share on iPad/iOS or download a PNG. The HUD is restored in the
    same turn, before the browser paints the hidden state.
 ================================================================ */
-const POSTCARD_CHROME = '#hudRail,#pearlMenuBtn,#skyRealmWrap,#hud,#toast,#fps,#invite,#whisper,#dot,#stick,#flightCtl,#flyTouchCtl,#guidePanel,#pilgrimageCaption,#tourCap,#petal,#approach,#cityAtlas,#atlasBtn';
+const POSTCARD_CHROME = '#hudRail,#pearlMenuBtn,#skyRealmWrap,#hud,#toast,#fps,#invite,#whisper,#dot,#stick,#flightCtl,#flyTouchCtl,#guidePanel,#pilgrimageCaption,#tourCap,#petal,#approach,#cityAtlas,#atlasBtn,#sanctuaryBtn';
 let postcardCapture = null;
 let postcardBusy = false;
 let postcardHudNodes = null;
@@ -22919,8 +22961,263 @@ addEventListener('keydown', (e)=>{
   e.preventDefault();
   toggleAtlas();
 });
+/* ================================================================
+   WAVE 12 — LIVING ATMOSPHERE + SANCTUARY LIVING PICTURE FRAME MODE (K)
+   (1) Living Atmosphere — wave12AtmosGroup: floating pearl-gold motes
+       and three breathing light veils inside the Sanctuary. Zero
+       shadow casters; excluded from the mirror pass (MIRROR.glassHide).
+   (2) Sanctuary Living Picture Frame Mode — K or #sanctuaryBtn turns
+       the live view into a framed living picture: body.sanctuary-mode
+       hides the HUD and raises the gilded frame + #sanctuaryCaption,
+       Ambient Loop is switched on, Sky Realms and scripture quotes
+       cycle livingly, and the eye glides to the Sanctuary vantage.
+       Escape or #sanctuaryExitBtn restores the HUD cleanly.
+================================================================ */
+const WAVE12 = {
+  sanctuary: false,
+  triangles: 0,
+  drawCalls: 0,
+  quoteIdx: 0,
+  realmT: 0,
+  quoteT: 0,
+  _prevAmbient: false,
+};
+const WAVE12_QUOTES = [
+  { t: 'One thing have I desired of the LORD, that will I seek after: that I may dwell in the house of the LORD all the days of my life, to behold the beauty of the LORD.', r: 'Psalm 27:4' },
+  { t: 'Holiness becometh thine house, O LORD, for ever.', r: 'Psalm 93:5' },
+  { t: 'The LORD is in his holy temple: let all the earth keep silence before him.', r: 'Habakkuk 2:20' },
+  { t: 'Surely the LORD is in this place; and I knew it not.', r: 'Genesis 28:16' },
+  { t: 'Let the beauty of the LORD our God be upon us.', r: 'Psalm 90:17' },
+  { t: 'And I saw no temple therein: for the Lord God Almighty and the Lamb are the temple of it.', r: 'Revelation 21:22' },
+];
+
+/* ---- (1) Living Atmosphere: Sanctuary motes + living light veils ---- */
+const wave12AtmosGroup = new THREE.Group();
+wave12AtmosGroup.name = 'WAVE12.atmosphere';
+let wave12MoteMat = null, wave12Motes = null, wave12VeilMat = null;
+{
+  let seed = 20261216;
+  const srnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const N = 220;
+  const pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++){
+    pos[i*3]   = 42 + srnd() * 46;         /* x — through the Sanctuary nave */
+    pos[i*3+1] = 0.6 + srnd() * 16.5;       /* y — from the floor to the vault */
+    pos[i*3+2] = -22 + srnd() * 32;         /* z — across the Sanctuary's width */
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  wave12MoteMat = new THREE.PointsMaterial({ color: 0xffe9b8, size: .46, sizeAttenuation: true,
+    transparent: true, opacity: .62, depthWrite: false, blending: THREE.AdditiveBlending,
+    toneMapped: false, fog: false });
+  wave12Motes = new THREE.Points(g, wave12MoteMat);
+  wave12Motes.name = 'WAVE12.sanctuaryMotes';
+  wave12Motes.frustumCulled = false;
+  wave12Motes.castShadow = false;
+  wave12AtmosGroup.add(wave12Motes);
+
+  /* three tall living light veils down the Sanctuary nave */
+  const veils = [ { x: 52, y: 9.4, z: -6, w: 5.4, h: 16.4 },
+                  { x: 63, y: 9.7, z: -6, w: 6.0, h: 17.6 },
+                  { x: 74, y: 9.4, z: -6, w: 5.4, h: 16.4 } ];
+  const vp = [], vuv = [], vidx = [];
+  veils.forEach((q, qi) => {
+    const b = qi * 4, hw = q.w / 2, hh = q.h / 2;
+    vp.push(q.x, q.y - hh, q.z - hw,  q.x, q.y - hh, q.z + hw,  q.x, q.y + hh, q.z + hw,  q.x, q.y + hh, q.z - hw);
+    vuv.push(0, 0, 1, 0, 1, 1, 0, 1);
+    vidx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  });
+  const vg = new THREE.BufferGeometry();
+  vg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3));
+  vg.setAttribute('uv', new THREE.Float32BufferAttribute(vuv, 2));
+  vg.setIndex(vidx);
+  wave12VeilMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uTime: { value: 0 }, uOp: { value: .22 }, uTint: { value: new THREE.Color(0xffe4a8) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: [
+      'uniform float uTime; uniform float uOp; uniform vec3 uTint; varying vec2 vUv;',
+      'void main(){',
+      '  float x = smoothstep(0.0, 0.40, vUv.x) * smoothstep(1.0, 0.60, vUv.x);',
+      '  float y = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.46, vUv.y);',
+      '  float sh = 0.72 + 0.28 * sin(uTime * 0.7 + vUv.y * 4.0 + vUv.x * 2.0);',
+      '  float a = x * y * uOp * sh;',
+      '  if (a < 0.004) discard;',
+      '  gl_FragColor = vec4(uTint, a);',
+      '}',
+    ].join('\n'),
+  });
+  const veilMesh = new THREE.Mesh(vg, wave12VeilMat);
+  veilMesh.name = 'WAVE12.livingVeils';
+  veilMesh.frustumCulled = false;
+  veilMesh.castShadow = false;
+  veilMesh.renderOrder = 5;
+  wave12AtmosGroup.add(veilMesh);
+
+  wave12AtmosGroup.traverse(o => { if (o.isMesh || o.isPoints){ o.castShadow = false; o.receiveShadow = false; } });
+  scene.add(wave12AtmosGroup);
+  if (MIRROR.glassHide && !MIRROR.glassHide.includes(wave12AtmosGroup)) MIRROR.glassHide.push(wave12AtmosGroup);
+
+  let tris = 0, draws = 0;
+  wave12AtmosGroup.traverse(o => {
+    if (o.isMesh && o.geometry){
+      const gg = o.geometry;
+      tris += Math.floor((gg.index ? gg.index.count : (gg.attributes.position ? gg.attributes.position.count : 0)) / 3);
+      draws++;
+    } else if (o.isPoints) draws++;
+  });
+  WAVE12.triangles = tris;
+  WAVE12.drawCalls = draws;
+}
+
+/* ---- (2) Sanctuary Living Picture Frame Mode UI ---- */
+{
+  const rail = document.getElementById('hudRail');
+  if (rail && !document.getElementById('sanctuaryBtn')){
+    const b = document.createElement('button');
+    b.id = 'sanctuaryBtn'; b.type = 'button';
+    b.setAttribute('aria-label', 'Sanctuary living picture frame mode');
+    b.setAttribute('aria-pressed', 'false');
+    b.title = 'Sanctuary Living Picture Frame ( K )';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5h17M3.5 14.5h17"/></svg>'
+      + '<span>Sanctuary</span>';
+    rail.appendChild(b);
+  }
+  if (!document.getElementById('sanctuaryCaption')){
+    const cap = document.createElement('div');
+    cap.id = 'sanctuaryCaption';
+    cap.setAttribute('role', 'status');
+    cap.innerHTML = '<span class="sc-title">The Sanctuary · Living Picture Frame</span>'
+      + '<span class="sc-quote"></span><span class="sc-realm"></span>';
+    document.body.appendChild(cap);
+  }
+  if (!document.getElementById('sanctuaryExitBtn')){
+    const ex = document.createElement('button');
+    ex.id = 'sanctuaryExitBtn'; ex.type = 'button';
+    ex.setAttribute('aria-label', 'Exit Sanctuary Living Picture Frame Mode');
+    ex.innerHTML = '<span>✕ Exit Sanctuary</span>';
+    document.body.appendChild(ex);
+  }
+  if (!document.getElementById('sanctuaryFrame')){
+    const fr = document.createElement('div');
+    fr.id = 'sanctuaryFrame';
+    fr.setAttribute('aria-hidden', 'true');
+    fr.innerHTML = '<div class="sf-border"></div><i class="sf-corner sf-tl"></i><i class="sf-corner sf-tr"></i>'
+      + '<i class="sf-corner sf-bl"></i><i class="sf-corner sf-br"></i>';
+    document.body.appendChild(fr);
+  }
+  const sb = document.getElementById('sanctuaryBtn');
+  const exb = document.getElementById('sanctuaryExitBtn');
+  if (sb) sb.addEventListener('click', () => toggleSanctuaryMode());
+  if (exb) exb.addEventListener('click', () => setSanctuaryMode(false));
+}
+
+function _w12RenderCaption(){
+  const cap = document.getElementById('sanctuaryCaption');
+  if (cap){
+    const q = WAVE12_QUOTES[WAVE12.quoteIdx % WAVE12_QUOTES.length];
+    const qe = cap.querySelector('.sc-quote');
+    if (qe) qe.textContent = '\u201C' + q.t + '\u201D \u2014 ' + q.r;
+    const re = cap.querySelector('.sc-realm');
+    if (re){
+      const realm = (typeof SKY_REALMS !== 'undefined' && typeof SKY_REALM_STATE !== 'undefined')
+        ? SKY_REALMS[SKY_REALM_STATE.idx] : null;
+      re.textContent = realm ? ('Living Atmosphere \u00B7 ' + realm.name) : 'Living Atmosphere';
+    }
+  }
+  const sb = document.getElementById('sanctuaryBtn');
+  if (sb){
+    sb.classList.toggle('on', WAVE12.sanctuary);
+    sb.setAttribute('aria-pressed', WAVE12.sanctuary ? 'true' : 'false');
+  }
+}
+function _w12NextQuote(){
+  WAVE12.quoteIdx = (WAVE12.quoteIdx + 1) % WAVE12_QUOTES.length;
+  _w12RenderCaption();
+  return WAVE12_QUOTES[WAVE12.quoteIdx].t;
+}
+function _w12NextRealm(){
+  const n = (typeof SKY_REALMS !== 'undefined') ? SKY_REALMS.length : 0;
+  if (!n) return null;
+  const next = (SKY_REALM_STATE.idx + 1) % n;
+  setSkyRealm(next);
+  _w12RenderCaption();
+  return SKY_REALMS[next];
+}
+function setSanctuaryMode(on){
+  const next = !!on;
+  if (next === WAVE12.sanctuary) return WAVE12.sanctuary;
+  if (next){
+    if (!started) begin(false);
+    if (readerOpen) closeReader();
+    if (seekOpen) closeSeek();
+    if (typeof closeGuide === 'function' && typeof guideOpen !== 'undefined' && guideOpen) closeGuide();
+    closeGatePanel(); closeTourScroll();
+    if (typeof ATLAS !== 'undefined' && ATLAS.open) closeAtlas();
+    if (typeof WAVE8 !== 'undefined' && WAVE8.mapOpen) closeSkyMap();
+    if (typeof FREEFLY !== 'undefined' && FREEFLY.active) setFreeFly(false, { silent: true });
+    WAVE12._prevAmbient = (typeof WAVE10 !== 'undefined') ? WAVE10.ambientLoop : false;
+    WAVE12.sanctuary = true;
+    WAVE12.realmT = 0; WAVE12.quoteT = 0;
+    document.body.classList.add('sanctuary-mode');
+    if (typeof setAmbientLoop === 'function') setAmbientLoop(true);
+    if (document.pointerLockElement) document.exitPointerLock();
+    /* glide to the Sanctuary living-picture vantage when the pilgrim is not already within her walls */
+    const eyeX = camera.position.x, eyeZ = camera.position.z;
+    const inSanct = eyeX > 41 && eyeX < 87 && eyeZ > -22 && eyeZ < 10;
+    if (!inSanct && FLIGHT.mode === 'none' && !FLIGHT.next &&
+        typeof PILGRIMAGE !== 'undefined' && !PILGRIMAGE.active){
+      const gH = groundAt(50, -6);
+      skyMapFlyTo({ x: 50, z: -6, yaw: -PI / 2, pitch: .06,
+                    y: (gH > -1e8 ? gH : 0) + 1.7, look: [70, 8, -6] });
+    }
+    _w12RenderCaption();
+  } else {
+    WAVE12.sanctuary = false;
+    document.body.classList.remove('sanctuary-mode');
+    if (typeof setAmbientLoop === 'function') setAmbientLoop(!!WAVE12._prevAmbient);
+    _w12RenderCaption();
+  }
+  return WAVE12.sanctuary;
+}
+function toggleSanctuaryMode(){ return setSanctuaryMode(!WAVE12.sanctuary); }
+
+/* living breath of the atmosphere + Sanctuary Mode's slow realm/quote tide */
+let _w12LastT = 0;
+tickers.push((t) => {
+  const dt = _w12LastT > 0 ? Math.min(.05, Math.max(.001, t - _w12LastT)) : .016;
+  _w12LastT = t;
+  if (wave12VeilMat && wave12VeilMat.uniforms && wave12VeilMat.uniforms.uTime) wave12VeilMat.uniforms.uTime.value = t;
+  if (wave12Motes){
+    wave12Motes.position.y = Math.sin(t * .42) * .32;
+    wave12Motes.rotation.y = Math.sin(t * .06) * .05;
+  }
+  if (WAVE12.sanctuary){
+    WAVE12.realmT += dt; WAVE12.quoteT += dt;
+    if (WAVE12.realmT >= 16){ WAVE12.realmT = 0; _w12NextRealm(); }
+    if (WAVE12.quoteT >= 12){ WAVE12.quoteT = 0; _w12NextQuote(); }
+  } else { WAVE12.realmT = 0; WAVE12.quoteT = 0; }
+});
+
+/* K toggles Sanctuary Mode; typing, the reader, the lamp, the guide and the
+   pause own the key first (Law 43 — the hand is always free) */
+addEventListener('keydown', (e)=>{
+  if (e.code !== 'KeyK' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!started || paused || readerOpen || seekOpen ||
+      (typeof guideOpen !== 'undefined' && guideOpen)) return;
+  const ae = e.target || document.activeElement;
+  const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' ||
+    ae.tagName === 'SELECT' || ae.isContentEditable);
+  if (typing) return;
+  e.preventDefault();
+  toggleSanctuaryMode();
+});
+
 window.__CITY = {
   get wave10(){ return { tours: WAVE10.tourKeys.slice(), ambientLoop: WAVE10.ambientLoop, setAmbientLoop, triggerShootingStar, shootingStars: wave10StarMesh ? { count: wave10StarMesh.count, triangles: WAVE10.stars.triangles, drawCalls: 1, visible: wave10StarMesh.visible, castShadow: wave10StarMesh.castShadow, activeCount: WAVE10.stars.activeCount } : null, newCasters: (wave10StarMesh && wave10StarMesh.castShadow) ? 1 : 0 }; },
+  /* WAVE 12 — LIVING ATMOSPHERE + SANCTUARY LIVING PICTURE FRAME MODE — verification handles */
+  get wave12(){ return { active: WAVE12.sanctuary, setSanctuaryMode, toggleSanctuaryMode, nextRealm: _w12NextRealm, nextQuote: _w12NextQuote, triangles: WAVE12.triangles, drawCalls: WAVE12.drawCalls, newCasters: 0, mirrorExcluded: MIRROR.glassHide.includes(wave12AtmosGroup) }; },
   /* WAVE 11 — THE ZION CITY ATLAS — verification handles */
   openAtlas, closeAtlas, toggleAtlas, atlasGo,
   get atlasOpen(){ return ATLAS.open; },
