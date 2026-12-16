@@ -1,5 +1,6 @@
 # THE HERALD — deterministic Pages deploys (replaces flaky legacy builds;
 # ZOOM OUT law, 2026-07-08). Static upload, no Jekyll, md5-verifiable.
+# Hardened: stages ONLY public runtime assets (never internal .md docs, tools, or staging).
 name: Deploy Pages
 on:
   push:
@@ -20,9 +21,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Stage runtime files only
+        run: |
+          rm -rf _site
+          mkdir -p _site/data
+          cp index.html _site/
+          if [ -f manifest.webmanifest ]; then cp manifest.webmanifest _site/; fi
+          touch _site/.nojekyll
+          cp -R assets _site/assets
+          cp -R data/scrolls _site/data/scrolls
+          cp data/search-index.json _site/data/search-index.json
+          cp data/scroll-themes.json _site/data/scroll-themes.json
+          cp data/cinema-registry.json _site/data/cinema-registry.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
       - id: deployment
         uses: actions/deploy-pages@v4

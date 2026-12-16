@@ -20,7 +20,7 @@
      (frame-ancestors in meta only warns). Clickjacking is unmitigated on Pages;
      the city has no sensitive action to frame. A proxy/Vercel front could add them. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://lively-cyan-frog-87.hostingersite.com; media-src 'self' https://lively-cyan-frog-87.hostingersite.com; connect-src 'self' https://lively-cyan-frog-87.hostingersite.com https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -58,7 +58,7 @@
   #ov .ctl { color:#7a6430; font-size:clamp(.85rem,2.2vw,1.05rem); line-height:1.9;
     letter-spacing:.12em; padding:0 1.2rem; }
   #ov .ctl b { color:var(--ink); letter-spacing:.18em; }
-  #resumeBtn { margin-top:2rem; padding:.85rem 3.2rem; font-family:inherit;
+  #resumeBtn { margin-top:2rem; min-height:44px; min-width:44px; padding:.85rem 3.2rem; font-family:inherit;
     font-size:clamp(.95rem,2.4vw,1.2rem); letter-spacing:.34em; text-indent:.34em;
     color:var(--ink); background:transparent; border:1px solid var(--gold);
     cursor:pointer; transition:all .35s; }
@@ -243,8 +243,9 @@
   #readerCinema { margin:0 auto .85rem; width:100%; max-width:580px; text-align:center; }
   #readerCinema .cinBar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 .45rem; }
   #readerCinema .cinEyebrow { font-family:'Cinzel', serif; font-size:.58rem; letter-spacing:.22em; color:#8a6d2f; text-transform:uppercase; }
-  #readerCinema .cinFoldBtn { font-family:'Cinzel', serif; font-size:.56rem; letter-spacing:.14em; text-transform:uppercase;
-    padding:.32rem .75rem; border-radius:999px; cursor:pointer; color:#5a4116;
+  #readerCinema .cinFoldBtn { display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; min-width:44px; font-family:'Cinzel', serif; font-size:.56rem; letter-spacing:.14em; text-transform:uppercase;
+    padding:.45rem .9rem; border-radius:999px; cursor:pointer; color:#5a4116;
     background:rgba(255,252,244,.82); border:1px solid rgba(184,145,62,.48);
     transition:all .2s ease; }
   #readerCinema .cinFoldBtn:hover { background:rgba(235,205,128,.35); border-color:#a8802b; }
@@ -257,7 +258,7 @@
   #readerCinema .cinFrame.ready .cinCue { opacity:0; animation:none; }
   #readerCinema video { position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:cover; background:transparent; }
   #readerCinema .cinPearl { display:none; margin:0 auto; align-items:center; justify-content:center; gap:9px;
-    padding:.48rem 1.25rem; border-radius:999px; cursor:pointer;
+    min-height:44px; min-width:44px; padding:.48rem 1.25rem; border-radius:999px; cursor:pointer;
     font-family:'Cinzel', serif; font-size:.64rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:#3d2c10;
     background:radial-gradient(circle at 28% 30%, #ffffff 0%, #fbf4e2 55%, #efe1be 100%);
     border:1px solid rgba(196,158,82,.65);
@@ -321,7 +322,8 @@
     font-size:.56rem; letter-spacing:.22em; color:#8a6d2f; opacity:.8;
     border-top:1px solid rgba(184,145,47,.28); padding-top:.7rem; }
   #reader.loading #readerMark { display:none; }
-  #readerClose, #readerRaw, #readerWalk { padding:.55rem 2.2rem; font-family:'Cinzel', serif;
+  #readerClose, #readerRaw, #readerWalk { display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; min-width:44px; padding:.55rem 2.2rem; font-family:'Cinzel', serif;
     font-size:.72rem; letter-spacing:.3em; text-indent:.3em; color:#5a4718;
     background:transparent; border:1px solid #b8912f; cursor:pointer; transition:all .3s; }
   #readerRaw, #readerWalk { padding:.55rem 1.3rem; font-size:.6rem; opacity:.85; }
@@ -772,8 +774,10 @@
     gap: 6px;
   }
   #titleblock .tools button, #titleblock footer > button {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
   #titleblock footer {
     gap: 11px;
@@ -860,8 +864,10 @@
     gap: 5px;
   }
   #titleblock .close {
-    width: 33px;
-    height: 33px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 @media (max-height: 560px) {
@@ -923,7 +929,7 @@
 #tourBox .td{color:#eee4ce;font-size:1rem;letter-spacing:.02em}
 #tourBox time{float:right;color:#d8be8b;font:14px Georgia}
 #tourBox button:focus-visible{outline:2px solid #ffda85;outline-offset:-3px}
-#tourClose{float:right;width:42px;height:42px;font-size:24px;color:#efd691;background:none;border:0;cursor:pointer;margin:9px}
+#tourClose{float:right;width:44px;height:44px;min-width:44px;min-height:44px;font-size:24px;color:#efd691;background:none;border:0;cursor:pointer;margin:9px}
 #shorePick{display:flex;border-block:1px solid #ecc67844}
 #shorePick button{flex:1;font:16px Cinzel,serif;color:#ffe4a3;cursor:pointer;padding:12px 0;background:#bc813123;border:none}
 #shorePick button+button{border-left:1px solid #ecc67844;background:#417db338}
@@ -1257,12 +1263,17 @@ body.onFreeFly #flyTouchCtl {
 }
 .guideNavBtn:hover:not(:disabled) { background:rgba(243,214,137,.4); border-color:rgba(184,142,60,.85); }
 .guideNavBtn:disabled { opacity:.38; cursor:default; }
-#guideDots { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:14px; }
+#guideDots { display:flex; align-items:center; justify-content:center; gap:0; margin-top:6px; }
 .guideDot {
-  width:9px; height:9px; border-radius:50%; padding:0; border:1px solid rgba(164,120,36,.6);
-  background:rgba(212,175,55,.22); cursor:pointer; transition:all .2s ease;
+  position:relative; display:inline-flex; align-items:center; justify-content:center;
+  width:44px; height:44px; min-width:44px; min-height:44px; padding:0; border:0;
+  background:transparent; cursor:pointer; touch-action:manipulation;
 }
-.guideDot.on { width:24px; border-radius:999px; background:linear-gradient(135deg,#f3d689,#c99634); }
+.guideDot::before {
+  content:""; display:block; width:9px; height:9px; border-radius:50%;
+  border:1px solid rgba(164,120,36,.6); background:rgba(212,175,55,.22); transition:all .2s ease;
+}
+.guideDot.on::before { width:24px; border-radius:999px; background:linear-gradient(135deg,#f3d689,#c99634); }
 /* ---------- CINEMATIC PILGRIMAGE EDITORIAL CAPTION ---------- */
 #pilgrimageCaption {
   position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(10px);
@@ -1324,7 +1335,7 @@ body.onFreeFly #flyTouchCtl {
 body.sky-map-open #hud, body.sky-map-open #hudRail, body.sky-map-open #flightCtl,
 body.sky-map-open #flyTouchCtl, body.sky-map-open #skyRealmWrap, body.sky-map-open #tourCap,
 body.sky-map-open #invite, body.sky-map-open #compassWhisper,
-body.sky-map-open #whisper, body.sky-map-open #dot { visibility:hidden; }
+body.sky-map-open #whisper, body.sky-map-open #dot, body.sky-map-open #ambientLoopBtn { visibility:hidden; }
 
 /* ---------- WAVE 11 · THE ZION CITY ATLAS (frosted alabaster + hairline gold) ---------- */
 #cityAtlas { position:fixed; inset:0; z-index:34; display:flex; align-items:center; justify-content:center;
@@ -1447,12 +1458,12 @@ body.sky-map-open #whisper, body.sky-map-open #dot { visibility:hidden; }
 /* Crisp, dark, generous iPad tap targets for Living Pearl Scroll Cinema */
 #readerCinema .cinEyebrow { color:#4a3512; font-size:.66rem; font-weight:700; }
 #readerCinema .cinFoldBtn { font-size:.70rem; font-weight:700; letter-spacing:.13em; color:#1c1305;
-  padding:.52rem 1.05rem; min-height:38px; touch-action:manipulation;
+  padding:.52rem 1.05rem; min-height:44px; min-width:44px; touch-action:manipulation;
   background:linear-gradient(135deg,#fffcf2,#f2e3bc); border:1.5px solid rgba(172,128,42,.72);
   box-shadow:0 3px 10px rgba(42,31,20,.10); }
 #readerCinema .cinFoldBtn:hover { background:linear-gradient(135deg,#f6dc93,#d9aa4b); }
 #readerCinema .cinPearl { font-size:.74rem; font-weight:700; letter-spacing:.16em; color:#1c1305;
-  padding:.62rem 1.45rem; min-height:42px; touch-action:manipulation;
+  padding:.62rem 1.45rem; min-height:44px; min-width:44px; touch-action:manipulation;
   border:1.5px solid rgba(172,128,42,.75); }
 
 /* Unified Frosted Alabaster Modals: Tours (#tourPanel), Gates (#gatePanel), Seek (#seek) */
@@ -1575,7 +1586,7 @@ body.sanctuary-mode #pearlMenuBtn, body.sanctuary-mode #toast, body.sanctuary-mo
 body.sanctuary-mode #dot, body.sanctuary-mode #stick, body.sanctuary-mode #flightCtl,
 body.sanctuary-mode #flyTouchCtl, body.sanctuary-mode #invite, body.sanctuary-mode #whisper,
 body.sanctuary-mode #compassWhisper, body.sanctuary-mode #tourCap, body.sanctuary-mode #petal,
-body.sanctuary-mode #pilgrimageCaption { visibility:hidden; }
+body.sanctuary-mode #pilgrimageCaption, body.sanctuary-mode #ambientLoopBtn { visibility:hidden; }
 </style>
 </head>
 <body>
@@ -1915,7 +1926,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'cfb2e917b60db5330b52e16051be1cd4110fcc73e056361de2763b3de3c3b455';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'026f597cc4bc77e74c44b2ad415db3ad4060ea19fa590a97c3bf3732324ce7cd';
 
 try {
 
@@ -2063,6 +2074,7 @@ scene.add(sun); scene.add(sun.target);
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromEquirectangular(envC).texture;
   pm.dispose();
+  envC.dispose();
 }
 
 /* post-processing — a composer at every tier (LOW keeps bloom only) */
@@ -2828,6 +2840,7 @@ function safeMerge(parts){
     return g;
   });
   const merged = mergeGeometries(norm, false);
+  for (const g of norm) g.dispose();
   if (!merged) throw new Error('safeMerge: mergeGeometries returned null');
   merged.computeBoundingSphere();
   return merged;
@@ -6326,6 +6339,26 @@ const SLOT_NAMES = ['treeOfLife','throne','fountain','gateArch','angelStatue',
                     'fountainAngel','causewayHost','marketKeeper','nicheFigure','sanctuaryHost'];
 const HEROES = {}, SLOT_STATUS = {};
 function registerHero(slot, group, anchors){ HEROES[slot] = { group, anchors }; }
+let _sharedGltfLoaderPromise = null;
+function getGLTFLoader(){
+  if (!_sharedGltfLoaderPromise){
+    _sharedGltfLoaderPromise = Promise.all([
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/loaders/DRACOLoader.js'),
+    ]).then(([gltfM, dracoM]) => {
+      const gl = new gltfM.GLTFLoader();
+      const draco = new dracoM.DRACOLoader();
+      draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+      gl.setDRACOLoader(draco);
+      return gl;
+    }).catch(err => {
+      _sharedGltfLoaderPromise = null;
+      throw err;
+    });
+  }
+  return _sharedGltfLoaderPromise;
+}
+
 async function initSlots(){
   const entries = {};
   try {
@@ -8052,8 +8085,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         if (((Math.floor(b.x) + Math.floor(b.z)) & 1) === 0) gableList.push(b);
         else crownList.push(b);
       }
-      import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
-        const gl = new GLTFLoader();
+      getGLTFLoader().then(gl => {
         const kitGlass = new THREE.MeshStandardMaterial({
           color:0xfff0c4, emissive:0xffd882, emissiveIntensity:.78, roughness:.22, metalness:.06
         });
@@ -8088,11 +8120,11 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
             resolve();
           }, undefined, err => { console.warn('Phase 17 GLB load error:', url, err); resolve(); });
         });
-        Promise.all([
+        return Promise.all([
           mountVariant('assets/models/cathedral-bay-gable.glb', gableList),
           mountVariant('assets/models/cathedral-bay-crown.glb', crownList),
         ]).then(()=>{ window.__CATHEDRAL_PILOT.loaded = true; });
-      });
+      }).catch(err => { console.warn('Phase 17 GLTFLoader unavailable:', err); window.__CATHEDRAL_PILOT.loaded = true; });
     }
   }
   /* golden garden trees in the open quarters */
@@ -10648,8 +10680,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     rtKit.name = 'PHASE20C.riverTreeKit';
     scene.add(rtKit);
     window.__RIVER_TREE_KIT = { group: rtKit, loaded: false };
-    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
-      const gl = new GLTFLoader();
+    getGLTFLoader().then(gl => {
       const basinWaterMat = new THREE.MeshStandardMaterial({
         color:0x4aa8dc, emissive:0x2a76a8, emissiveIntensity:.58, roughness:.12, metalness:.12
       });
@@ -10694,8 +10725,8 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
           resolve();
         }, undefined, err => { console.warn('Phase 20C tree foot ring GLB error:', err); resolve(); });
       });
-      Promise.all([loadBasin, loadFootRing]).then(()=>{ window.__RIVER_TREE_KIT.loaded = true; });
-    });
+      return Promise.all([loadBasin, loadFootRing]).then(()=>{ window.__RIVER_TREE_KIT.loaded = true; });
+    }).catch(err => { console.warn('Phase 20C GLTFLoader unavailable:', err); window.__RIVER_TREE_KIT.loaded = true; });
   }
 }
 
@@ -10966,8 +10997,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     sancKit.name = 'SANCTUARY.phase18bKit';
     scene.add(sancKit);
     window.__SANCTUARY_KIT = { group: sancKit, loaded: false };
-    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
-      const gl = new GLTFLoader();
+    getGLTFLoader().then(gl => {
       // Rich Chartres sapphire-gold stained glass so the 8 Gothic lancets harmonize with the Rose Window
       const sancGlass = new THREE.MeshStandardMaterial({
         color:0x4b7bb8, emissive:0x3a6ca8, emissiveIntensity:.48, roughness:.18, metalness:.14
@@ -11040,8 +11070,8 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
           resolve();
         }, undefined, err => { console.warn('Phase 20A east apse GLB error:', err); resolve(); });
       });
-      Promise.all([loadPortal, loadButtresses, loadEastApse]).then(()=>{ window.__SANCTUARY_KIT.loaded = true; });
-    });
+      return Promise.all([loadPortal, loadButtresses, loadEastApse]).then(()=>{ window.__SANCTUARY_KIT.loaded = true; });
+    }).catch(err => { console.warn('Phase 18B/20A GLTFLoader unavailable:', err); window.__SANCTUARY_KIT.loaded = true; });
   }
   /* clerestory windows seated on both true faces of the long walls,
      each pane framed in gold tracery */
@@ -11417,8 +11447,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
     /* PHASE 20B — Sculta Cathedral Baldachin & Twin Seven-Branched Golden Lampstands (Rev 4:5)
        Mounted in SANC_CRAFT (culled outside Sanctuary -> +0 exterior tris; 5,094 interior tris) */
     window.__CHANCEL_KIT = { loaded: false };
-    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
-      const gl = new GLTFLoader();
+    getGLTFLoader().then(gl => {
       gl.load('assets/models/sanctuary-chancel-baldachin.glb', gltf => {
         gltf.scene.updateMatrixWorld(true);
         gltf.scene.traverse(o => {
@@ -11436,7 +11465,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
         });
         window.__CHANCEL_KIT.loaded = true;
       }, undefined, err => { console.warn('Phase 20B chancel GLB error:', err); window.__CHANCEL_KIT.loaded = true; });
-    });
+    }).catch(err => { console.warn('Phase 20B GLTFLoader unavailable:', err); window.__CHANCEL_KIT.loaded = true; });
   }
   const flame = new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),
     new THREE.MeshBasicMaterial({ color:0xffe9b0, toneMapped:false }));
@@ -11553,8 +11582,7 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
        Strictly mounted in SANC_CRAFT (culled outside Sanctuary -> +0 exterior tris; <=6,000 interior tris;
        castShadow=receiveShadow=false; 0 red; 0 rng() drift; central 4.0m axial stair 100% open). */
     window.__AMBO_KIT = { loaded: false, tris: 0, railTris: 0 };
-    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader })=>{
-      const gl = new GLTFLoader();
+    getGLTFLoader().then(gl => {
       const countTris = g => g.index ? g.index.count / 3 : g.attributes.position.count / 3;
       const loadAmbo = new Promise(resolve => {
         gl.load('assets/models/sanctuary-scroll144-ambo.glb', gltf => {
@@ -11598,8 +11626,8 @@ const northCrownSites = [[158,112],[166,112],[174,101],[186,101],[194,112]];
           resolve();
         }, undefined, err => { console.warn('Phase 20D chancel rail GLB error:', err); resolve(); });
       });
-      Promise.all([loadAmbo, loadRail]).then(()=>{ window.__AMBO_KIT.loaded = true; });
-    });
+      return Promise.all([loadAmbo, loadRail]).then(()=>{ window.__AMBO_KIT.loaded = true; });
+    }).catch(err => { console.warn('Phase 20D GLTFLoader unavailable:', err); window.__AMBO_KIT.loaded = true; });
     addCircle(lecX, lecZ, .7);
   }
   /* ========== THE SANCTUARY SEATED — choir stalls flank the nave ==========
@@ -16351,16 +16379,16 @@ addEventListener('keydown', e=>{
     if (e.code==='Escape'){ e.preventDefault(); closeSeek(); }
     return;
   }
-  keys[e.code]=true;
-  if (e.code==='Space') e.preventDefault();
+  if (!e.metaKey && !e.ctrlKey && !e.altKey) keys[e.code]=true;
+  if (e.code==='Space' && !e.metaKey && !e.ctrlKey && !e.altKey) e.preventDefault();
   /* Esc re-furls an open scroll BEFORE it may pause the city */
   if (e.code==='Escape' && WAYWALK.active){ skipWayWalk(); return; }
-  if (e.code==='KeyC' && started && !paused && !readerOpen && !seekOpen){
+  if (e.code==='KeyC' && !(e.metaKey || e.ctrlKey || e.altKey) && started && !paused && !readerOpen && !seekOpen){
     toggleCandle(); return;
   }
   if (e.code==='Escape' && readerOpen){ closeReader(); return; }
   /* "/" or Cmd/Ctrl-K lights the lamp */
-  if ((e.code==='Slash' || ((e.metaKey||e.ctrlKey) && e.code==='KeyK'))
+  if (((e.code==='Slash' && !(e.metaKey || e.ctrlKey || e.altKey) && !e.shiftKey) || ((e.metaKey||e.ctrlKey) && !e.altKey && e.code==='KeyK'))
       && started && !paused && !readerOpen){
     e.preventDefault(); openSeek(); return;
   }
@@ -16373,6 +16401,13 @@ addEventListener('keyup',   e=>{ keys[e.code]=false; });
 addEventListener('blur',    ()=>{ for (const k in keys) keys[k]=false; });
 
 const canvasEl = renderer.domElement;
+canvasEl.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  console.warn('WebGL context lost — awaiting restoration.');
+}, false);
+canvasEl.addEventListener('webglcontextrestored', () => {
+  console.info('WebGL context restored.');
+}, false);
 let dragLook = false, lastX=0, lastY=0;
 document.addEventListener('pointerlockchange', ()=>{
   const locked = document.pointerLockElement === canvasEl;
@@ -16380,6 +16415,7 @@ document.addEventListener('pointerlockchange', ()=>{
      open is expected — they own the screen; so is losing it aloft — the wing
      frees the cursor for its chips (C-3 compass + Loop 20 tour, unioned) */
   if (!locked && started && !IS_TOUCH && !readerOpen && !seekOpen && !WAYFARE.compassOn &&
+      gatePanelEl.hidden && !(typeof guideOpen !== 'undefined' && guideOpen) &&
       document.getElementById('tourPanel').hidden && document.getElementById('skyMap').hidden &&
       document.getElementById('cityAtlas').hidden &&
       !(typeof WAVE12 !== 'undefined' && WAVE12.sanctuary) &&
@@ -17511,7 +17547,7 @@ function renderGateList(){
   }).join('');
 }
 renderGateList();
-function openGatePanel(){ if (!started || readerOpen || seekOpen) return; if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas(); if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true }); closeTourScroll(); renderGateList(); gatePanelEl.hidden = false; }
+function openGatePanel(){ if (!started || readerOpen || seekOpen) return; if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas(); if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true }); closeTourScroll(); renderGateList(); gatePanelEl.hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
 function closeGatePanel(){ gatePanelEl.hidden = true; }
 function flyToGate(k){
   closeGatePanel();
@@ -17645,22 +17681,27 @@ addEventListener('keydown', e=>{
   if (e.code==='Escape' && !tourPanelEl.hidden){ closeTourScroll(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && FLIGHT.mode!=='none' && FLIGHT.next!=='landed'){
     startFlightReturn(); e.stopImmediatePropagation(); return; }
-  if (e.code==='KeyV' && started && !readerOpen && !seekOpen) enterAerial();
   if (e.code==='Escape' && typeof guideOpen !== 'undefined' && guideOpen){
     closeGuide(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && typeof FREEFLY !== 'undefined' && FREEFLY.active){
     setFreeFly(false); e.stopImmediatePropagation(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const typingEl = e.target;
+  const typing = typingEl && (typingEl.tagName === 'INPUT' || typingEl.tagName === 'TEXTAREA' ||
+    typingEl.tagName === 'SELECT' || typingEl.isContentEditable);
+  if (typing) return;
+  if (e.code==='KeyV' && started && !readerOpen && !seekOpen) enterAerial();
   if (e.code==='KeyF' && started && !readerOpen && !seekOpen && !guideOpen){
     setFreeFly(!FREEFLY.active); e.stopImmediatePropagation(); return; }
   if ((e.key==='?' || (e.code==='Slash' && e.shiftKey)) && started && !readerOpen && !seekOpen){
     guideOpen ? closeGuide() : openGuide(0); e.stopImmediatePropagation(); return; }
+  if (e.code==='KeyG' && !e.repeat && started && !paused && !readerOpen && !seekOpen && !(typeof guideOpen !== 'undefined' && guideOpen)){
+    gatePanelEl.hidden ? openGatePanel() : closeGatePanel(); e.stopImmediatePropagation(); return; }
   if (e.code==='KeyT' && started && !readerOpen && !seekOpen)
     tourPanelEl.hidden ? openTourScroll() : closeTourScroll();
-  if (e.code==='KeyP' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey){
-    const typingEl = e.target;
-    const typing = typingEl && (typingEl.tagName === 'INPUT' || typingEl.tagName === 'TEXTAREA' ||
-      typingEl.tagName === 'SELECT' || typingEl.isContentEditable);
-    if (!typing){ e.preventDefault(); capturePostcard(); }
+  if (e.code==='KeyP' && !e.repeat){
+    if (!started || paused || readerOpen || seekOpen || (typeof guideOpen !== 'undefined' && guideOpen) || (typeof ATLAS !== 'undefined' && ATLAS.open) || (typeof WAVE8 !== 'undefined' && WAVE8.mapOpen)) return;
+    e.preventDefault(); capturePostcard();
   }
 }, true);
 
@@ -18526,7 +18567,7 @@ document.getElementById('readerVeil').addEventListener('click', closeReader);
    (title + excerpt, lazily fetched once). Choosing a scroll carries the
    walker to its vault-house anchor and opens the reader there. The lamp
    shares the reader's gating so the city stands still while it burns. */
-let seekOpen = false, seekIndex = null, seekLoadState = 'cold';
+let seekOpen = false, seekIndex = null, seekLoadState = 'cold', seekLoadPromise = null;
 let scrollThemes = null, scrollThemesLoad = null;
 function loadScrollThemes(){
   if (scrollThemes) return Promise.resolve(scrollThemes);
@@ -18545,17 +18586,29 @@ const seekEl = document.getElementById('seek');
 const seekInput = document.getElementById('seekInput');
 const seekResults = document.getElementById('seekResults');
 
-async function loadSeekIndex(){
+function loadSeekIndex(){
   loadScrollThemes();
-  if (seekLoadState !== 'cold') return;
+  if (seekLoadState === 'lit') return Promise.resolve(seekIndex);
+  if (seekLoadState === 'loading' && seekLoadPromise) return seekLoadPromise;
   seekLoadState = 'loading';
-  try {
-    const res = await fetch(`data/search-index.json?v=${DATA_VERSION}`);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    seekIndex = await res.json();
-    seekLoadState = 'lit';
-    if (seekOpen) renderSeek();
-  } catch { seekLoadState = 'cold'; }
+  seekLoadPromise = fetch(`data/search-index.json?v=${DATA_VERSION}`)
+    .then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(data => {
+      seekIndex = Array.isArray(data) ? data : [];
+      seekLoadState = 'lit';
+      if (seekOpen) renderSeek();
+      return seekIndex;
+    })
+    .catch(() => {
+      seekLoadState = 'cold';
+      seekLoadPromise = null;
+      if (seekOpen) renderSeek();
+      return null;
+    });
+  return seekLoadPromise;
 }
 function openSeek(){
   if (seekOpen || readerOpen) return;
@@ -19617,6 +19670,7 @@ function buildGateVaults(index){
       walkToLandmark(+b.dataset.tx, +b.dataset.tz);
     });
     addEventListener('keydown', (e)=>{
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.code !== 'KeyN' || !started || readerOpen || seekOpen) return;
       showPetal(!WAYFARE.compassOn);
     });
@@ -19665,7 +19719,8 @@ function buildGateVaults(index){
         const bearing = Math.atan2(-dx, -dz) - player.yaw;
         const R2 = petal.clientWidth/2 - 16;
         const px3 = Math.sin(-bearing)*R2, py3 = -Math.cos(bearing)*R2;
-        return `<button class="pmark" data-tx="${tg.x.toFixed(2)}" data-tz="${tg.z.toFixed(2)}" style="transform:translate(calc(-50% + ${px3.toFixed(0)}px), calc(-50% + ${py3.toFixed(0)}px))">${tg.n}<span class="pdist">${Math.round(dist)}m</span></button>`;
+        const safeName = (typeof escHTML === 'function') ? escHTML(tg.n) : String(tg.n);
+        return `<button class="pmark" data-tx="${tg.x.toFixed(2)}" data-tz="${tg.z.toFixed(2)}" style="transform:translate(calc(-50% + ${px3.toFixed(0)}px), calc(-50% + ${py3.toFixed(0)}px))">${safeName}<span class="pdist">${Math.round(dist)}m</span></button>`;
       }).join('');
     });
   }
@@ -19721,7 +19776,7 @@ if (IS_TOUCH){
   /* the HUD chrome keeps its taps — a global preventDefault on touchstart
      suppresses the synthetic click, so every fixed button dies to the finger
      (THE FREED HAND: the Seer's iPad found lamp/aerial/gates all dead) */
-  const UI_CHROME = '#hudRail,#skyRealmWrap,#pearlMenuBtn,#flyTouchCtl,#guidePanel,#flyBtn,#guideBtn,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#atlasBtn,#cityAtlas,#sanctuaryBtn,#sanctuaryExitBtn,#flightCtl,#gatePanel,#tourPanel,#skyMap,#proving,#petal';
+  const UI_CHROME = '#hudRail,#skyRealmWrap,#pearlMenuBtn,#flyTouchCtl,#guidePanel,#flyBtn,#guideBtn,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#atlasBtn,#cityAtlas,#sanctuaryBtn,#sanctuaryExitBtn,#ambientLoopBtn,#flightCtl,#gatePanel,#tourPanel,#skyMap,#proving,#petal';
   addEventListener('touchstart', e=>{
     if (!started || readerOpen || seekOpen) return;   /* the reader (or the lamp) owns the screen */
     let claimed = false;
@@ -20065,10 +20120,10 @@ function openGuide(idx = 0){
   if (readerOpen || seekOpen) return false;
   if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas();
   closeTourScroll(); closeGatePanel();
-  if (document.pointerLockElement) document.exitPointerLock();
   guideIdx = Math.max(0, Math.min(GUIDE_SLIDES.length - 1, idx | 0));
   renderGuideSlide();
   guideOpen = true;
+  if (document.pointerLockElement) document.exitPointerLock();
   if (guidePanelEl) guidePanelEl.hidden = false;
   if (guideBtnEl) guideBtnEl.classList.add('on');
   return true;
@@ -20416,6 +20471,7 @@ function begin(lockMouse=true){
   }
 }
 document.getElementById('enter').addEventListener('click', e=>{ e.stopPropagation(); begin(); });
+document.getElementById('resumeBtn').addEventListener('click', e=>{ e.stopPropagation(); begin(); });
 ovEl.addEventListener('click', ()=>{ if (ovEl.classList.contains('paused')) begin(); });
 
 /* deep-link spawn — share a viewpoint or test a vantage:
@@ -21233,7 +21289,7 @@ function stepSkyRealm(dt){
    share on iPad/iOS or download a PNG. The HUD is restored in the
    same turn, before the browser paints the hidden state.
 ================================================================ */
-const POSTCARD_CHROME = '#hudRail,#pearlMenuBtn,#skyRealmWrap,#hud,#toast,#fps,#invite,#whisper,#dot,#stick,#flightCtl,#flyTouchCtl,#guidePanel,#pilgrimageCaption,#tourCap,#petal,#approach,#cityAtlas,#atlasBtn,#sanctuaryBtn';
+const POSTCARD_CHROME = '#hudRail,#pearlMenuBtn,#skyRealmWrap,#hud,#toast,#fps,#invite,#whisper,#dot,#stick,#flightCtl,#flyTouchCtl,#guidePanel,#pilgrimageCaption,#tourCap,#petal,#approach,#cityAtlas,#atlasBtn,#sanctuaryBtn,#ambientLoopBtn';
 let postcardCapture = null;
 let postcardBusy = false;
 let postcardHudNodes = null;
@@ -22459,12 +22515,11 @@ let wave10StarMesh = null;
     ).join('');
   }
 
-  /* Ambient Sanctuary Auto-Loop toggle (>= 44px touch target, kept outside
-     #tourPanel so it stays reachable even when the tour panel is closed) */
-  if (!document.getElementById('ambientLoopBtn')){
+  /* Ambient Sanctuary Auto-Loop toggle inside #tourFoot (>= 44px touch target) */
+  const tourFootEl = document.getElementById('tourFoot');
+  if (tourFootEl && !document.getElementById('ambientLoopBtn')){
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:35;display:flex;justify-content:center;pointer-events:none;';
-    wrap.style.pointerEvents = 'auto';
+    wrap.style.cssText = 'margin-top:.55rem;display:flex;justify-content:center;';
     const btn = document.createElement('button');
     btn.id = 'ambientLoopBtn';
     btn.type = 'button';
@@ -22473,7 +22528,7 @@ let wave10StarMesh = null;
       'min-height:44px;min-width:190px;padding:0 16px;border-radius:999px;',
       'border:1px solid rgba(212,175,55,.48);background:rgba(212,175,55,.10);',
       'color:#f3d98b;font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.14em;',
-      'cursor:pointer;transition:background .2s ease,border-color .2s ease;',
+      'cursor:pointer;transition:background .2s ease,border-color .2s ease;touch-action:manipulation;',
     ].join('');
     const syncAmbientBtn = () => {
       btn.setAttribute('aria-pressed', String(WAVE10.ambientLoop));
@@ -22487,7 +22542,7 @@ let wave10StarMesh = null;
       if (WAVE10.ambientLoop && FLIGHT.mode !== 'tour') startGrandTour('bridges');
     });
     wrap.appendChild(btn);
-    document.body.appendChild(wrap);
+    tourFootEl.appendChild(wrap);
     WAVE10._syncBtn = syncAmbientBtn;
   }
 }

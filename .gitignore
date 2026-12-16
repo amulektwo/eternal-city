@@ -1,6 +1,9 @@
 .DS_Store
 node_modules
 .env
+.env.*
+*.pem
+*.key
 data/_APPENDIX/
 
 # harness copies + vendored three (probe header law: NEVER committed)
