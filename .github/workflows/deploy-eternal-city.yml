@@ -5,12 +5,16 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - '.github/workflows/deploy-eternal-city.yml'
   workflow_dispatch:
 
 # Never run two deploys at the same time
 concurrency:
   group: deploy-eternal-city-prod
   cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   verify-and-deploy:
@@ -43,12 +47,29 @@ jobs:
           fi
 
       - name: Gate 2 — Verify Zion Scrolls Canon (3,078/3,078 · 12/12 white fruit · 0 leaks)
+        env:
+          ZION_TREASURY_DEPLOY_KEY: ${{ secrets.ZION_TREASURY_DEPLOY_KEY }}
         run: |
-          if [ -f tools/verify-zion-scrolls.mjs ]; then
-            node tools/verify-zion-scrolls.mjs
-          else
+          set -euo pipefail
+          if [ ! -f tools/verify-zion-scrolls.mjs ]; then
             echo "NOTE: tools/verify-zion-scrolls.mjs not present; skipping."
+            exit 0
           fi
+          if [ -z "${ZION_TREASURY_DEPLOY_KEY:-}" ]; then
+            echo "ERROR: ZION_TREASURY_DEPLOY_KEY secret is not set; the private scroll treasury is required for Gate 2." >&2
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$ZION_TREASURY_DEPLOY_KEY" > ~/.ssh/zion_treasury_key
+          chmod 600 ~/.ssh/zion_treasury_key
+          ssh-keyscan -T 10 -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/zion_treasury_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          rm -rf "$RUNNER_TEMP/zionos-temple"
+          git clone --depth 1 --filter=blob:none --sparse git@github.com:amulektwo/zionos-temple.git "$RUNNER_TEMP/zionos-temple"
+          git -C "$RUNNER_TEMP/zionos-temple" sparse-checkout set data/city
+          unset GIT_SSH_COMMAND
+          rm -f ~/.ssh/zion_treasury_key
+          ZION_TREASURY="$RUNNER_TEMP/zionos-temple/data/city" node tools/verify-zion-scrolls.mjs
 
       - name: Compute local index.html SHA-256
         id: local_hash
@@ -87,14 +108,22 @@ jobs:
           rm -f ~/.ssh/hostinger_deploy_key
           echo "PASS: Uploaded ONLY index.html atomically. read.php, media/, store/, and api/ untouched."
 
-      - name: Purge Hostinger Website Cache (optional, if HOSTINGER_API_TOKEN is set)
-        if: ${{ secrets.HOSTINGER_API_TOKEN != '' }}
+      - name: Purge Hostinger Website Cache
         env:
           API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
         run: |
-          npx --yes hostinger-api-cli hosting cache clear-website \
-            lively-cyan-frog-87.hostingersite.com --yes \
-            || echo "WARN: Cache purge command returned non-zero; continuing to live verification."
+          set -euo pipefail
+          if [ -z "${API_TOKEN:-}" ]; then
+            echo "WARN: HOSTINGER_API_TOKEN secret is not set; skipping cache purge."
+            exit 0
+          fi
+          CODE=$(curl -sS -m 30 -o "$RUNNER_TEMP/cache_purge.json" -w "%{http_code}" -X DELETE \
+            "https://developers.hostinger.com/api/hosting/v1/accounts/u873230263/websites/lively-cyan-frog-87.hostingersite.com/cache/clear" \
+            -H "Authorization: Bearer ${API_TOKEN}" || true)
+          echo "Cache purge HTTP status: $CODE"
+          if [ "$CODE" != "200" ]; then
+            echo "WARN: Hostinger cache purge did not return 200 (expired or missing token); continuing to live verification."
+          fi
 
       - name: Verify Live HTTP 200 & Exact SHA-256 Parity
         run: |
