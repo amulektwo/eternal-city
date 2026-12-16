@@ -1966,7 +1966,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'855a930b85be19c4e188c23cd7f5759743eaaa40a9ad221a0b2e37c209bfd158';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ef8c6f75595eceb43908a75df6b686ed355381223f2d76bfdb53f838e26193dc';
 
 try {
 
@@ -5064,88 +5064,7 @@ const shoreStairs=[{from:749,to:766.6,y:4.015},{from:800.5,to:819.6,y:13.015}];
     });
   }
 
-  /* ================================================================
-     WAVE 5 · LANTERNS OF PRAISE
-     240 alabaster-gold lanterns, one InstancedMesh, one draw call.
-     They rise from both Sister City waterfront quays and loop back
-     while invisible, so the rise never pops. castShadow stays false.
-     A local mulberry32 stream — the city's global rng() is untouched.
-  ================================================================ */
-  {
-    const LANTERN_N = 240;
-    const praiseRng = mulberry32(0xB1A5E5);
-    const body = new THREE.CylinderGeometry(0.15, 0.19, 0.58, 5, 1, true);
-    const cap = new THREE.ConeGeometry(0.21, 0.22, 5);
-    cap.translate(0, 0.38, 0);
-    const foot = new THREE.CylinderGeometry(0.08, 0.10, 0.16, 5);
-    foot.translate(0, -0.36, 0);
-    const geo = mergeGeometries([body, cap, foot].map(g => g.index ? g.toNonIndexed() : g));
-    geo.computeVertexNormals();
-    const aLantern = new Float32Array(LANTERN_N * 4);
-    geo.setAttribute('aLantern', new THREE.InstancedBufferAttribute(aLantern, 4));
-    const praiseTime = { value: 0 };
-    const lanternMat = new THREE.MeshStandardMaterial({
-      color: 0xfff6ea, emissive: 0xffe1a8, emissiveIntensity: 3.15,
-      roughness: 0.4, metalness: 0.18, envMapIntensity: 0.55,
-    });
-    lanternMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = praiseTime;
-      shader.vertexShader =
-        'attribute vec4 aLantern;\nvarying float vLife;\nuniform float uTime;\n' +
-        shader.vertexShader.replace('#include <begin_vertex>', `
-          float uL = fract(aLantern.x + uTime * aLantern.y);
-          vLife = sin(uL * 3.14159265);
-          float sL = max(vLife, 0.001) * (0.78 + 0.4 * fract(aLantern.x * 13.17));
-          vec3 transformed = position * sL;
-          transformed.x += sin(uTime * 0.65 + aLantern.x * 6.2831853) * aLantern.w * uL;
-          transformed.y += uL * aLantern.z;
-          transformed.z += cos(uTime * 0.52 + aLantern.x * 6.2831853) * aLantern.w * 0.6 * uL;
-        `);
-      shader.fragmentShader = 'varying float vLife;\n' + shader.fragmentShader.replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
-         totalEmissiveRadiance *= vLife * vLife;`
-      );
-    };
-    lanternMat.customProgramCacheKey = () => 'wave5-praise-lantern';
-    const mesh = new THREE.InstancedMesh(geo, lanternMat, LANTERN_N);
-    mesh.name = 'PRAISE.lanterns';
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
-    mesh.frustumCulled = false;
-    mesh.userData.extOnly = true;
-    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    const dummy = new THREE.Object3D();
-    let li = 0;
-    for (const port of shorePorts){
-      for (const side of [-1, 1]){
-        for (let k = 0; k < 60; k++){
-          const along = k / 59;
-          const lx = side * (10.15 + praiseRng() * 4.15);
-          const lz = 717.2 + along * 28.5 + (praiseRng() - 0.5) * 0.8;
-          const cs = Math.cos(port.angle), sn = Math.sin(port.angle);
-          const wx = lx * cs + lz * sn, wz = lz * cs - lx * sn;
-          dummy.position.set(wx, 4.55, wz);
-          dummy.rotation.set(0, praiseRng() * TAU, 0);
-          dummy.scale.set(1, 1, 1);
-          dummy.updateMatrix();
-          mesh.setMatrixAt(li, dummy.matrix);
-          const o = li * 4;
-          aLantern[o]     = praiseRng();
-          aLantern[o + 1] = 0.038 + praiseRng() * 0.028;
-          aLantern[o + 2] = 14 + praiseRng() * 18;
-          aLantern[o + 3] = 0.18 + praiseRng() * 0.55;
-          li++;
-        }
-      }
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-    if (mesh.boundingSphere) mesh.boundingSphere.radius += 48;
-    scene.add(mesh);
-    praiseLanternMesh = mesh;
-    tickers.push((t) => { praiseTime.value = t; });
-  }
+  /* Wave 5 floating sky lanterns removed — Sister City quays remain clean in daylight */
 
   /* ================================================================
      PHASE 16C · THE SACRED INTERIORS OF THE SISTER CITIES
