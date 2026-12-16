@@ -22,6 +22,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://lively-cyan-frog-87.hostingersite.com; media-src 'self' https://lively-cyan-frog-87.hostingersite.com; connect-src 'self' https://lively-cyan-frog-87.hostingersite.com https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://lively-cyan-frog-87.hostingersite.com/">
+<meta property="og:image:alt" content="The Eternal City — golden spires, the Tree of Life, and the pearl gates of the 12-gate holy city">
+<meta name="twitter:image:alt" content="The Eternal City — golden spires, the Tree of Life, and the pearl gates of the 12-gate holy city">
 <link rel="icon" href="data:,">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,6 +42,8 @@
 <style>
   :root { --gold:#d4af37; --gold-lt:#f3d98b; --ink:#5a4718; }
   * { box-sizing:border-box; }
+  .sr-only { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   html,body { margin:0; padding:0; width:100%; height:100%; overflow:hidden;
     background:#f7ecd7; font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif; }
   canvas { display:block; touch-action:none; }
@@ -129,7 +134,8 @@
   #flightCtl.show { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
   #flightCtl button { font-family:'Cinzel',serif; font-size:.66rem; letter-spacing:.22em;
     color:var(--gold); background:rgba(12,8,2,.55); border:1px solid rgba(212,175,55,.45);
-    border-radius:22px; padding:.62rem 1.5rem .55rem; cursor:pointer; transition:all .3s; }
+    border-radius:22px; padding:.62rem 1.5rem .55rem; cursor:pointer; transition:all .3s;
+    display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
   #flightCtl button:hover { border-color:var(--gold); box-shadow:0 0 18px rgba(212,175,55,.35); }
   #flightCtl button.on { background:rgba(212,175,55,.88); color:#1a1206; }
   @media (pointer:coarse){ #flightCtl { bottom:162px; } }
@@ -1587,6 +1593,39 @@ body.sanctuary-mode #dot, body.sanctuary-mode #stick, body.sanctuary-mode #fligh
 body.sanctuary-mode #flyTouchCtl, body.sanctuary-mode #invite, body.sanctuary-mode #whisper,
 body.sanctuary-mode #compassWhisper, body.sanctuary-mode #tourCap, body.sanctuary-mode #petal,
 body.sanctuary-mode #pilgrimageCaption, body.sanctuary-mode #ambientLoopBtn { visibility:hidden; }
+/* ---------- WAVE 13 · GATE THRESHOLD WHISPER (#gateWhisper) ---------- */
+#gateWhisper { position:fixed; left:50%; top:22%; transform:translate(-50%, -8px); z-index:33;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  max-width:calc(100vw - 32px); min-width:min(360px, calc(100vw - 32px)); box-sizing:border-box;
+  padding:13px 34px 12px; text-align:center; pointer-events:none;
+  background:linear-gradient(180deg, rgba(253,249,240,.91), rgba(247,238,219,.87));
+  -webkit-backdrop-filter:blur(16px) saturate(138%); backdrop-filter:blur(16px) saturate(138%);
+  border:1px solid rgba(188,148,66,.62); border-radius:14px;
+  box-shadow:0 14px 38px rgba(38,26,10,.22), inset 0 1px 0 rgba(255,255,255,.92),
+    inset 0 0 0 3px rgba(255,250,236,.44);
+  opacity:0; visibility:hidden;
+  transition:opacity .5s ease, transform .5s ease, visibility 0s linear .5s; }
+#gateWhisper.show { opacity:1; visibility:visible; transform:translate(-50%, 0);
+  transition:opacity .5s ease, transform .5s ease, visibility 0s linear 0s; }
+#gateWhisper .gw-rule { display:block; width:158px; max-width:52vw; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(178,134,52,.78) 28%, rgba(238,210,140,.96) 50%, rgba(178,134,52,.78) 72%, transparent); }
+#gateWhisper .gw-kicker { display:block; margin:6px 0 2px; font-family:'Cinzel',serif; font-weight:600;
+  font-size:clamp(.56rem,1.15vw,.68rem); letter-spacing:.22em; text-transform:uppercase; color:#7a5a18; }
+#gateWhisper .gw-kicker i { font-style:normal; color:#b8912f; margin:0 .5em; }
+#gateWhisper .gw-stone { display:block; font-family:'Cormorant Garamond', Georgia, serif; font-weight:600;
+  font-size:clamp(1.45rem,3.4vw,2.1rem); line-height:1.04; letter-spacing:.26em; text-indent:.26em;
+  color:#2c1e0a; text-shadow:0 1px 0 rgba(255,255,255,.9), 0 0 18px rgba(226,190,110,.42); }
+#gateWhisper .gw-sub { display:block; margin-top:4px; font-family:'EB Garamond',Georgia,serif; font-style:italic;
+  font-size:clamp(.72rem,1.4vw,.9rem); letter-spacing:.04em; color:#6a5224; }
+#gateWhisper .gw-rule:last-child { margin-top:6px; }
+body.sanctuary-mode #gateWhisper, body.sky-map-open #gateWhisper, body.atlas-open #gateWhisper {
+  opacity:0 !important; visibility:hidden !important; transition:none !important; }
+@media (max-width:520px){
+  #gateWhisper { top:19%; padding:11px 18px 10px; min-width:min(290px, calc(100vw - 28px)); }
+}
+@media (prefers-reduced-motion: reduce){
+  #gateWhisper, #gateWhisper.show { transition:none !important; transform:translate(-50%,0) !important; }
+}
 </style>
 </head>
 <body>
@@ -1594,7 +1633,7 @@ body.sanctuary-mode #pilgrimageCaption, body.sanctuary-mode #ambientLoopBtn { vi
 <div id="hud"><span id="area"></span><div id="compassWhisper"></div></div>
 <div id="toast"></div>
 
-<div id="reader" hidden>
+<div id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="readerTitle">
   <div id="readerVeil"></div>
   <div id="readerPanel">
     <div id="readerThread" aria-hidden="true"><i></i></div>
@@ -1771,10 +1810,10 @@ body.sanctuary-mode #pilgrimageCaption, body.sanctuary-mode #ambientLoopBtn { vi
   <button id="flyOrbit">ORBIT</button>
   <button id="flyReturn">RETURN</button>
 </div>
-<div id="gatePanel" hidden>
+<div id="gatePanel" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div id="gateVeil"></div>
   <div id="gateBox">
-    <h3>THE TWELVE GATES</h3>
+    <h3 id="gateTitle">THE TWELVE GATES</h3>
     <div id="gateList"></div>
     <div id="gateFoot">choose a gate — the city carries you there</div>
   </div>
@@ -1811,10 +1850,10 @@ body.sanctuary-mode #pilgrimageCaption, body.sanctuary-mode #ambientLoopBtn { vi
     <p id="skyMapHint">Tap a gate, viaduct, or quay to travel &middot; <b>SHIFT+M</b> folds it away</p>
   </div>
 </div>
-<div id="voyageShade"></div><div id="tourPanel" hidden>
+<div id="voyageShade"></div><div id="tourPanel" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle">
   <div id="tourVeil"></div>
   <div id="tourBox">
-    <button id="tourClose" aria-label="Close tours">×</button><h3>Celestial Voyages</h3>
+    <button id="tourClose" aria-label="Close tours">×</button><h3 id="tourTitle">Celestial Voyages</h3>
     <div id="shorePick"><button data-shore="west">Land west<small>Golden spires</small></button><button data-shore="east">Land east<small>Blue domes</small></button></div>
     <button id="freeSea">✧　Walk freely on the water　→</button>
     <div id="tourList"></div>
@@ -1828,9 +1867,10 @@ body.sanctuary-mode #pilgrimageCaption, body.sanctuary-mode #ambientLoopBtn { vi
     <div class="pc-beat"></div>
   </div>
 </div>
-<div id="seek" hidden>
+<div id="seek" hidden role="dialog" aria-modal="true" aria-labelledby="seekTitle">
   <div id="seekVeil"></div>
   <div id="seekBox">
+    <h2 id="seekTitle" class="sr-only">Search Scripture</h2>
     <input id="seekInput" type="text" placeholder="Search by title or number…" autocomplete="off" spellcheck="false">
     <div id="seekResults"></div>
     <div id="seekFoot">CHOOSE A SCROLL TO READ</div>
@@ -1926,7 +1966,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'026f597cc4bc77e74c44b2ad415db3ad4060ea19fa590a97c3bf3732324ce7cd';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'f0fc3c0e5917cd9721f1995ddaa30550858ef6e25265d958bd3471d6ad97cc22';
 
 try {
 
@@ -6531,8 +6571,8 @@ async function initSlots(){
    6.6  THE TRANSFIGURATION — real light, real stone
    The quarried CC0 assets (assets/LICENSES.md) become the city's
    master light and materials at runtime:
-     assets/hdri/golden_sky_{2k|1k}.hdr → PMREM → scene.environment
-       (2k on the high tier, 1k feeds mobile)
+     assets/hdri/golden_sky_1k.hdr → PMREM → scene.environment
+       (1k feeds every tier; the 2k master stays on disk)
      assets/textures/marble/*           → MAT.white, city-wide
      assets/textures/gold/*             → MAT.gold + MAT.goldSt
    Every element falls back to the procedural canvas version on any
@@ -6544,7 +6584,7 @@ async function initTransfiguration(){
   /* real HDRI environment light */
   try {
     const { RGBELoader } = await import('three/addons/loaders/RGBELoader.js');
-    const res = HIGH ? '2k' : '1k';
+    const res = '1k';
     const hdr = await new RGBELoader().loadAsync(`assets/hdri/golden_sky_${res}.hdr`);
     /* L-5 THE EVEN HEAVEN — the golden heaven remains; the baked sun
        does not. Forensic (2026-08-11, cos-weighted, solid-angle true):
@@ -16581,6 +16621,47 @@ const vaultGroups  = [];   /* the scroll stations: 12 gate vaults + 4 lecterns *
 let readerOpen = false, readerScrollId = null;
 const PREFERS_STATIC = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Shared modal focus trap: saves the opener, keeps Tab / Shift+Tab inside the
+   visible focusables of the active dialog, and restores focus on close. */
+const FOCUS_TRAPS = new Map();
+const FOCUSABLE_SEL = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function trapFocus(modalEl){
+  if (!modalEl || FOCUS_TRAPS.has(modalEl)) return;
+  const trigger = document.activeElement;
+  const visible = () => [...modalEl.querySelectorAll(FOCUSABLE_SEL)].filter(el => {
+    if (el.hidden || el.disabled || el.tabIndex < 0) return false;
+    const cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
+  });
+  const onKey = (e) => {
+    if (e.key !== 'Tab') return;
+    if ([...FOCUS_TRAPS.keys()].pop() !== modalEl) return;
+    const items = visible();
+    if (!items.length){ e.preventDefault(); return; }
+    const first = items[0], last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!modalEl.contains(active)){ e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+    if (e.shiftKey && active === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last){ e.preventDefault(); first.focus(); }
+  };
+  document.addEventListener('keydown', onKey, true);
+  FOCUS_TRAPS.set(modalEl, { trigger, onKey });
+  if (!modalEl.contains(document.activeElement)){
+    const items = visible();
+    if (items.length) items[0].focus({ preventScroll:true });
+  }
+}
+function releaseFocus(modalEl){
+  const rec = FOCUS_TRAPS.get(modalEl);
+  if (!rec) return;
+  FOCUS_TRAPS.delete(modalEl);
+  document.removeEventListener('keydown', rec.onKey, true);
+  const t = rec.trigger;
+  if (t && t.isConnected && typeof t.focus === 'function'){
+    try { t.focus({ preventScroll:true }); } catch { try { t.focus(); } catch {} }
+  }
+}
+
 const readerEl    = document.getElementById('reader');
 const readerPanel = document.getElementById('readerPanel');
 const readerLabel = document.getElementById('readerLabel');
@@ -17547,8 +17628,20 @@ function renderGateList(){
   }).join('');
 }
 renderGateList();
-function openGatePanel(){ if (!started || readerOpen || seekOpen) return; if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas(); if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true }); closeTourScroll(); renderGateList(); gatePanelEl.hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
-function closeGatePanel(){ gatePanelEl.hidden = true; }
+function openGatePanel(){
+  if (!started || readerOpen || seekOpen) return;
+  if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas();
+  if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
+  closeTourScroll();
+  renderGateList();
+  gatePanelEl.hidden = false;
+  trapFocus(gatePanelEl);
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+function closeGatePanel(){
+  gatePanelEl.hidden = true;
+  releaseFocus(gatePanelEl);
+}
 function flyToGate(k){
   closeGatePanel();
   if (!started || readerOpen || seekOpen || glide.active) return;
@@ -17603,11 +17696,15 @@ function openTourScroll(){
   for (const b of tourPanelEl.querySelectorAll('.tourRow'))
     b.classList.toggle('playing', !!FLIGHT.tour && FLIGHT.tour.key === b.dataset.key);
   tourPanelEl.hidden = false;
+  trapFocus(tourPanelEl);
   /* the scroll frees the hand (Law 43) — a captive cursor cannot choose */
   if (document.pointerLockElement) document.exitPointerLock();
 }
 document.getElementById('tourClose').onclick=closeTourScroll;
-function closeTourScroll(){ tourPanelEl.hidden = true; }
+function closeTourScroll(){
+  tourPanelEl.hidden = true;
+  releaseFocus(tourPanelEl);
+}
 function startGrandTour(key){
   if (typeof setFreeFly === 'function' && FREEFLY.active) setFreeFly(false, { silent: true, keepAirPos: true });
   if (typeof closeGuide === 'function' && guideOpen) closeGuide();
@@ -18491,6 +18588,7 @@ async function openScroll(id, fromPos){
       readerWalkBtn.hidden = false;
   });
   readerEl.hidden = false;
+  trapFocus(readerEl);
   readerEl.classList.add('loading');
   readerPanel.classList.remove('animate-unfurl','animate-refurl');
   readerSeal.classList.remove('seal-break');
@@ -18542,6 +18640,7 @@ function closeReader(){
   if (!readerOpen) return;
   clearReaderCinema();
   readerOpen = false; readerScrollId = null; readerDoc = null; readerRawMode = false;
+  releaseFocus(readerEl);
   readerThread.classList.remove('on');
   const finish = ()=>{ readerEl.hidden = true; readerTheme.textContent = ''; readerPanel.classList.remove('animate-refurl'); };
   if (!PREFERS_STATIC){
@@ -18617,15 +18716,17 @@ function openSeek(){
   seekOpen = true;
   if (document.pointerLockElement) document.exitPointerLock();
   seekEl.hidden = false;
+  trapFocus(seekEl);
   seekInput.value = '';
   renderSeek();
   loadSeekIndex().then(renderSeek);
   loadScrollThemes().then(()=>{ if (seekOpen) renderSeek(); });
-  setTimeout(()=> seekInput.focus(), 40);
+  setTimeout(()=>{ if (seekOpen) seekInput.focus(); }, 40);
 }
 function closeSeek(){
   if (!seekOpen) return;
   seekOpen = false; seekEl.hidden = true; seekInput.blur();
+  releaseFocus(seekEl);
 }
 function seekQuery(q){
   if (!seekIndex) return [];
@@ -20788,6 +20889,9 @@ function buildGlass(){
   /* WAVE 12 — the Living Atmosphere never enters the mirror pass (0 mirror draws) */
   if (typeof wave12AtmosGroup !== 'undefined' && wave12AtmosGroup && hide.indexOf(wave12AtmosGroup) < 0)
     hide.push(wave12AtmosGroup);
+  /* WAVE 13 — foundation shimmer, river radiance and bridge inlay stay out of the mirror pass */
+  if (typeof wave13MirrorHide !== 'undefined' && wave13MirrorHide)
+    for (const o of wave13MirrorHide) if (o && hide.indexOf(o) < 0) hide.push(o);
   MIRROR.glassHide = hide;
   MIRROR.glassAge = 0;
 }
@@ -22933,6 +23037,7 @@ function openAtlas(){
   closeGatePanel(); closeTourScroll();
   ATLAS.open = true;
   atlasEl.hidden = false;
+  document.body.classList.add('atlas-open');
   if (atlasBtnEl){ atlasBtnEl.classList.add('on'); atlasBtnEl.setAttribute('aria-pressed', 'true'); }
   /* the drawer frees the hand (Law 43) — a captive cursor cannot choose */
   if (document.pointerLockElement) document.exitPointerLock();
@@ -22943,6 +23048,7 @@ function closeAtlas(){
   if (!ATLAS.open) return;
   ATLAS.open = false;
   atlasEl.hidden = true;
+  document.body.classList.remove('atlas-open');
   if (atlasBtnEl){ atlasBtnEl.classList.remove('on'); atlasBtnEl.setAttribute('aria-pressed', 'false'); }
 }
 function toggleAtlas(){ ATLAS.open ? closeAtlas() : openAtlas(); }
@@ -23270,10 +23376,530 @@ addEventListener('keydown', (e)=>{
   toggleSanctuaryMode();
 });
 
+/* ================================================================
+   WAVE 13 — ARCHITECTURAL BEAUTY & LIVING MAJESTY
+   (1) WAVE13.foundationJewels — 12 Foundation Jewels Fresnel Shimmer:
+       custom additive rim / inner-fire shader over the gemstone course
+       (both wall faces, exact twelve-tier stone mapping), 1 draw call,
+       0 shadow casters, excluded from the LAW 31 mirror pass.
+   (2) WAVE13.riverRadiance — Living River of Life Caustic Ribbon:
+       scrolling anisotropic crystal-gold specular ribbon + soft
+       pearlescent bank glow from the Throne spring past the Tree plaza
+       to the west canal; 1 draw call, < 1,500 tris, 0 casters,
+       excluded from the mirror pass.
+   (3) WAVE13.bridgeGold — Grand Radial Bridge Gilded Inlay & Horizon
+       Depth: one InstancedMesh (12 bridges) of warm golden center-inlay
+       light catchers whose pulses travel inward toward the Throne;
+       1 draw call, 0 casters, excluded from the mirror pass.
+   (4) #gateWhisper — Gate Threshold Whisper: crossing under any of the
+       12 Pearly Gates fades in a calligraphic nameplate (Gate + Tribe +
+       Foundation stone) for 2.6s, then fades out cleanly. Hidden in
+       Sanctuary mode (K), Sky-Map and City Atlas; respects
+       prefers-reduced-motion.
+   Plus interior distance LOD: the Throne and Sanctuary inner craft only
+   draw when the eye is near their halls (reclaims ~47k entry triangles
+   with zero visible change to the Entry Horizon).
+================================================================ */
+const WAVE13 = {
+  foundationJewels: { triangles: 0, drawCalls: 1, newCasters: 0, tiers: 12 },
+  riverRadiance:    { triangles: 0, drawCalls: 1, newCasters: 0 },
+  bridgeGold:       { triangles: 0, drawCalls: 1, newCasters: 0, instances: 0 },
+  gateWhisper: {
+    duration: 2600, fadeMs: 500, active: false, shownAt: 0, gate: -1,
+    gateLabel: '', gateTitle: '', tribe: '', stone: '', stoneDesc: '', ord: '',
+    triggerCount: 0, hiddenReason: '', visible: false, lastGate: -1, lastTriggerAt: -1,
+  },
+};
+const wave13MirrorHide = [];
+const WAVE13_STONE_META = [
+  ['JASPER','deep red, opaque and waxy-banded'],
+  ['SAPPHIRE','glassy blue depth'],
+  ['CHALCEDONY','warm translucent rose agate'],
+  ['EMERALD','columnar green prisms'],
+  ['SARDONYX','white-banded on warm red'],
+  ['SARDIUS','glassy blood-red carnelian'],
+  ['CHRYSOLITE','peridot gold-green'],
+  ['BERYL','the sea-blue stone'],
+  ['TOPAZ','clean gold light'],
+  ['CHRYSOPRASE','apple-green, seated as jade'],
+  ['JACINTH','violet-blue depth'],
+  ['AMETHYST','the twelfth, crowning'],
+];
+const WAVE13_ORDS = ['first','second','third','fourth','fifth','sixth',
+                     'seventh','eighth','ninth','tenth','eleventh','twelfth'];
+const WAVE13_GATE_META = WAVE13_ORDS.map((ord, k) => {
+  const raw = (typeof ATLAS_GATE_NAMES !== 'undefined' && ATLAS_GATE_NAMES[k])
+    ? ATLAS_GATE_NAMES[k] : ('Gate ' + k);
+  const cut = raw.indexOf(' \u2014 ');
+  const label = cut >= 0 ? raw.slice(0, cut) : raw;
+  const title = cut >= 0 ? raw.slice(cut + 3) : '';
+  return { k, label, title, tribe: TRIBES[k], stone: WAVE13_STONE_META[k][0],
+           stoneDesc: WAVE13_STONE_META[k][1], ord };
+});
+
+/* ---- (1) Foundation Jewels Fresnel Shimmer (1 draw call, 0 casters) ---- */
+const wave13FoundationGroup = new THREE.Group();
+wave13FoundationGroup.name = 'WAVE13.foundationJewels';
+let wave13FoundationMat = null;
+{
+  const SEGN = 108, HALF_ANG = PI / SEGN;
+  const yLo = .24, yHi = 1.36;                 /* footing + two .56 gemstone courses */
+  const rOut = WALL_R + 1.1 + .065;            /* just proud of the outer wall face */
+  const rIn  = WALL_R - 1.1 - .065;            /* just proud of the inner wall face */
+  const pos = [], side = [], idx = [];
+  const addQuad = (r, s, a0, a1) => {
+    const n = pos.length / 3;
+    for (const [a, y] of [[a0, yLo], [a1, yLo], [a1, yHi], [a0, yHi]]){
+      pos.push(Math.sin(a) * r, y, Math.cos(a) * r);
+      side.push(s);
+    }
+    idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  };
+  for (let i = 0; i < SEGN; i++){
+    const a = (i + .5) / SEGN * TAU;
+    let open = angDiff(a, TERR_A) < TERR_OPEN;
+    for (let k = 0; k < 12 && !open; k++)
+      if (angDiff(a, k * PI / 6) < GATE_HALF + .012) open = true;
+    if (open) continue;
+    const a0 = a - HALF_ANG, aM = a, a1 = a + HALF_ANG;
+    for (const [r, s] of [[rOut, 1], [rIn, -1]]){
+      addQuad(r, s, a0, aM);
+      addQuad(r, s, aM, a1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 1));
+  g.setIndex(idx);
+  const GEM_STONE_W = ((Math.PI * 2 * WALL_R) / (SEGN * 6)).toFixed(7);
+  wave13FoundationMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    uniforms: { uTime: { value: 0 }, uAmp: { value: 1.36 } },
+    vertexShader: `
+      attribute float aSide;
+      varying vec3 vW; varying float vSide;
+      void main(){
+        vW = (modelMatrix * vec4(position, 1.0)).xyz;
+        vSide = aSide;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float uTime, uAmp;
+      varying vec3 vW; varying float vSide;
+      void main(){
+        vec3 jewels[12];
+        jewels[0]  = vec3(0.545, 0.149, 0.118);
+        jewels[1]  = vec3(0.118, 0.247, 0.561);
+        jewels[2]  = vec3(0.741, 0.451, 0.404);
+        jewels[3]  = vec3(0.110, 0.478, 0.310);
+        jewels[4]  = vec3(0.639, 0.247, 0.196);
+        jewels[5]  = vec3(0.706, 0.220, 0.110);
+        jewels[6]  = vec3(0.620, 0.600, 0.160);
+        jewels[7]  = vec3(0.310, 0.659, 0.753);
+        jewels[8]  = vec3(0.851, 0.604, 0.204);
+        jewels[9]  = vec3(0.247, 0.647, 0.471);
+        jewels[10] = vec3(0.278, 0.220, 0.549);
+        jewels[11] = vec3(0.416, 0.247, 0.627);
+        float ang = atan(vW.x, vW.z);
+        if (ang < 0.0) ang += 6.2831853;
+        float arc = ang * 118.5;
+        float localY = vW.y - 0.24;
+        float row = floor(localY / 0.56);
+        float u = arc / ${GEM_STONE_W} + row * 0.5;
+        float colId = floor(u);
+        float bay = floor(colId / 6.0);
+        float shift = 2.0 * mod(5.0 * bay, 6.0);
+        int k = int(mod(5.0 * (2.0 * colId + row) + shift, 12.0));
+        vec3 jc = jewels[k];
+        vec3 N = normalize(vec3(sin(ang) * vSide, 0.0, cos(ang) * vSide));
+        vec3 V = normalize(cameraPosition - vW);
+        float ndv = clamp(dot(N, V), 0.0, 1.0);
+        float rim = pow(1.0 - ndv, 3.2);
+        float fk = float(k);
+        float cyc = uTime * (0.42 + 0.035 * fk);
+        float waveA = 0.5 + 0.5 * sin(arc * 0.62 + cyc * 1.2 + localY * 2.4 + fk * 0.7);
+        float waveB = 0.5 + 0.5 * sin(arc * 1.48 - cyc * 1.7 - localY * 3.0 + fk * 1.9);
+        float glint = pow(clamp(waveA * waveB, 0.0, 1.0), 4.0);
+        float heart = 0.5 + 0.5 * sin(arc * 3.2 + localY * 11.0 + cyc * 2.1 + fk * 2.3);
+        float pulse = 0.72 + 0.28 * sin(cyc * 1.4 + fk);
+        float inner = 0.18 + 0.82 * heart * heart;
+        float dist = length(cameraPosition - vW);
+        float att = mix(0.42, 1.0, smoothstep(320.0, 34.0, dist));
+        float lum = uAmp * att * pulse
+          * (0.055 + rim * (0.24 + 0.28 * glint)
+             + glint * 0.95 * (0.35 + 0.65 * inner)
+             + 0.07 * inner);
+        vec3 col = mix(jc, vec3(1.0, 0.97, 0.88), glint * 0.40) * lum;
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+  const mesh = new THREE.Mesh(g, wave13FoundationMat);
+  mesh.name = 'WAVE13.foundationShimmer';
+  mesh.frustumCulled = false;
+  mesh.castShadow = false; mesh.receiveShadow = false;
+  mesh.renderOrder = 4;
+  wave13FoundationGroup.add(mesh);
+  scene.add(wave13FoundationGroup);
+  wave13MirrorHide.push(wave13FoundationGroup);
+  if (MIRROR.glassHide && !MIRROR.glassHide.includes(wave13FoundationGroup))
+    MIRROR.glassHide.push(wave13FoundationGroup);
+  WAVE13.foundationJewels.triangles = idx.length / 3;
+  WAVE13.foundationJewels.drawCalls = 1;
+}
+
+/* ---- (2) Living River of Life Caustic Ribbon (1 draw, <1,500 tris) ---- */
+const wave13RiverGroup = new THREE.Group();
+wave13RiverGroup.name = 'WAVE13.riverRadiance';
+let wave13RiverMat = null;
+{
+  const legs = [
+    [ 2.12, -72.7,   2.12, -55.5, .42],   /* the spring rill beside the Throne dais */
+    [ 2.12, -55.4,   2.12, -34.0, .42],   /* down the throne approach */
+    [ 2.12, -34.0,  -34.0, -34.0, .42],   /* skirting the Tree plaza */
+    [-34.0, -34.0,  -34.0,   2.2, .42],   /* north past the court */
+    [-34.0,   2.2,  -72.6,   2.2, .46],   /* west channel to the wall grate */
+  ];
+  const COLS = 4, RIB_Y = .128;
+  const pos = [], uv = [], wat = [], idx = [];
+  for (const [x0, z0, x1, z1, w] of legs){
+    const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+    if (len < .01) continue;
+    const tx = dx / len, tz = dz / len;
+    const px = tz, pz = -tx;                 /* across the channel */
+    const totalW = w + 1.04;                 /* water + both pearlescent banks */
+    const wf = w / totalW;
+    const nSeg = Math.max(6, Math.ceil(len / 2.4));
+    const base = pos.length / 3;
+    for (let j = 0; j <= nSeg; j++){
+      const along = len * j / nSeg;
+      const cx = x0 + tx * along, cz = z0 + tz * along;
+      for (let c = 0; c <= COLS; c++){
+        const u = c / COLS, off = (u - .5) * totalW;
+        pos.push(cx + px * off, RIB_Y, cz + pz * off);
+        uv.push(u, along);
+        wat.push(wf);
+      }
+    }
+    const stride = COLS + 1;
+    for (let j = 0; j < nSeg; j++)
+      for (let c = 0; c < COLS; c++){
+        const a = base + j * stride + c, b = a + 1, d = a + stride, e = d + 1;
+        idx.push(a, d, b, b, d, e);
+      }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aWater', new THREE.Float32BufferAttribute(wat, 1));
+  g.setIndex(idx);
+  wave13RiverMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+    uniforms: { uTime: { value: 0 }, uAmp: { value: 2.0 }, uFlowSp: { value: PREFERS_STATIC ? .18 : 1.0 } },
+    vertexShader: `
+      attribute float aWater;
+      varying vec2 vUv; varying vec3 vW; varying float vWater;
+      void main(){
+        vUv = uv; vWater = aWater;
+        vW = (modelMatrix * vec4(position, 1.0)).xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float uTime, uAmp, uFlowSp;
+      varying vec2 vUv; varying vec3 vW; varying float vWater;
+      void main(){
+        float band = abs(vUv.x * 2.0 - 1.0);
+        float wf = vWater;
+        float core = 1.0 - smoothstep(wf * 0.15, wf * 1.42, band);
+        float bank = smoothstep(wf * 0.82, wf * 1.28, band)
+                   * (1.0 - smoothstep(0.72, 0.99, band));
+        float s = vUv.y;
+        float t = uTime * uFlowSp;
+        float ac = (vUv.x - 0.5) * 2.0;
+        float n1 = sin(s * 0.72 - t * 1.55 + ac * 5.5);
+        float n2 = sin(s * 1.95 - t * 2.45 - ac * 10.5 + 1.3);
+        float n3 = sin(s * 4.60 - t * 3.70 + ac * 17.0 + 2.4);
+        float streak = pow(clamp(n1 * n2 * 0.5 + 0.5, 0.0, 1.0), 4.0);
+        float fine = pow(clamp(n3 * 0.5 + 0.5, 0.0, 1.0), 7.0);
+        float aniso = streak * (0.45 + 0.55 * fine);
+        float vein = 1.0 - smoothstep(0.015, 0.11, abs(ac) + 0.025 * sin(s * 1.7 - t * 1.9));
+        float glint = pow(clamp(0.5 + 0.5 * sin(s * 2.7 - t * 2.8 + ac * 2.2), 0.0, 1.0), 7.0);
+        float shimmer = 0.74 + 0.26 * sin(t * 1.4 + s * 0.42);
+        vec3 gold = vec3(1.00, 0.76, 0.36);
+        vec3 amber = vec3(1.00, 0.64, 0.24);
+        vec3 crystal = vec3(1.00, 0.95, 0.82);
+        vec3 pearl = mix(vec3(0.86, 0.94, 1.00), vec3(1.00, 0.86, 0.76),
+                         0.5 + 0.5 * sin(s * 0.9 + t * 1.1));
+        vec3 goldCol = mix(gold, amber, clamp(vein * 0.65 + glint * 0.45, 0.0, 1.0));
+        vec3 col = goldCol * core * (0.16 + aniso * 1.45 + vein * 0.72 + glint * 0.48);
+        col += crystal * core * glint * 0.55;
+        col += pearl * bank * (0.42 * shimmer + 0.28 * aniso);
+        gl_FragColor = vec4(col * uAmp, 1.0);
+      }`,
+  });
+  const mesh = new THREE.Mesh(g, wave13RiverMat);
+  mesh.name = 'WAVE13.riverCausticRibbon';
+  mesh.frustumCulled = false;
+  mesh.castShadow = false; mesh.receiveShadow = false;
+  mesh.renderOrder = 6;
+  wave13RiverGroup.add(mesh);
+  scene.add(wave13RiverGroup);
+  wave13MirrorHide.push(wave13RiverGroup);
+  if (MIRROR.glassHide && !MIRROR.glassHide.includes(wave13RiverGroup))
+    MIRROR.glassHide.push(wave13RiverGroup);
+  WAVE13.riverRadiance.triangles = idx.length / 3;
+  WAVE13.riverRadiance.drawCalls = 1;
+}
+
+/* ---- (3) Grand Radial Bridge Gilded Inlay (instanced, 1 draw call) ---- */
+const wave13BridgeGroup = new THREE.Group();
+wave13BridgeGroup.name = 'WAVE13.bridgeGold';
+let wave13BridgeMat = null;
+{
+  const R0 = 186.0, R1 = 404.0, LEN = R1 - R0, MID = (R0 + R1) * .5;
+  /* Every bridge deck is flat (grandBridgeY = 0) across r 186..404. */
+  const geo = new THREE.PlaneGeometry(.78, LEN, 1, 18).rotateX(-PI / 2);
+  wave13BridgeMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+    uniforms: { uTime: { value: 0 }, uAmp: { value: 1.45 } },
+    vertexShader: `
+      varying vec2 vUv; varying vec3 vW;
+      void main(){
+        vUv = uv;
+        vec4 wp = vec4(position, 1.0);
+        #ifdef USE_INSTANCING
+          wp = instanceMatrix * wp;
+        #endif
+        wp = modelMatrix * wp;
+        vW = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `
+      uniform float uTime, uAmp;
+      varying vec2 vUv; varying vec3 vW;
+      void main(){
+        float across = abs(vUv.x * 2.0 - 1.0);
+        float strip = smoothstep(1.0, 0.10, across);
+        float core = 1.0 - smoothstep(0.0, 0.34, across);
+        float ends = smoothstep(0.0, 0.035, vUv.y) * (1.0 - smoothstep(0.945, 1.0, vUv.y));
+        /* crests travel toward the Throne (increasing vUv.y) */
+        float w1 = 0.5 + 0.5 * sin(vUv.y * 46.0 - uTime * 1.35);
+        float w2 = 0.5 + 0.5 * sin(vUv.y * 109.0 - uTime * 2.15 + vUv.x * 5.0);
+        float p1 = pow(w1, 13.0);
+        float p2 = pow(w2, 24.0);
+        float breathe = 0.72 + 0.28 * sin(uTime * 0.9 + vW.x * 0.02 + vW.z * 0.02);
+        float lum = strip * (0.09 + 1.30 * p1 + 0.55 * p2)
+                  * (0.55 + 0.45 * core) * ends * breathe;
+        vec3 col = mix(vec3(1.00, 0.62, 0.18), vec3(1.00, 0.92, 0.66),
+                       clamp(core * 0.55 + p1 * 0.55, 0.0, 1.0));
+        gl_FragColor = vec4(col * lum * uAmp, 1.0);
+      }`,
+  });
+  const im = new THREE.InstancedMesh(geo, wave13BridgeMat, GRAND_BRIDGES.length);
+  im.name = 'WAVE13.bridgeGoldInlay';
+  im.frustumCulled = false;
+  im.castShadow = false; im.receiveShadow = false;
+  im.renderOrder = 5;
+  const dm = new THREE.Object3D();
+  GRAND_BRIDGES.forEach((b, i) => {
+    const ga = b.k * PI / 6;
+    dm.position.set(Math.sin(ga) * MID, .038, Math.cos(ga) * MID);
+    dm.rotation.set(0, ga, 0);
+    dm.scale.set(1, 1, 1);
+    dm.updateMatrix();
+    im.setMatrixAt(i, dm.matrix);
+  });
+  im.instanceMatrix.needsUpdate = true;
+  wave13BridgeGroup.add(im);
+  scene.add(wave13BridgeGroup);
+  wave13MirrorHide.push(wave13BridgeGroup);
+  if (MIRROR.glassHide && !MIRROR.glassHide.includes(wave13BridgeGroup))
+    MIRROR.glassHide.push(wave13BridgeGroup);
+  WAVE13.bridgeGold.triangles = (geo.index ? geo.index.count : geo.attributes.position.count) / 3 * GRAND_BRIDGES.length;
+  WAVE13.bridgeGold.instances = GRAND_BRIDGES.length;
+  WAVE13.bridgeGold.drawCalls = 1;
+}
+
+/* ---- (4) Gate Threshold Whisper (#gateWhisper) ---- */
+const wave13GateWhisperEl = (() => {
+  let el = document.getElementById('gateWhisper');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'gateWhisper';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-atomic', 'true');
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<span class="gw-rule" aria-hidden="true"></span> '
+      + '<span class="gw-kicker"><span class="gw-gate"></span><i>\u00B7</i><span class="gw-tribe"></span></span> '
+      + '<span class="gw-stone"></span> '
+      + '<span class="gw-sub"></span> '
+      + '<span class="gw-rule" aria-hidden="true"></span>';
+    document.body.appendChild(el);
+  }
+  return el;
+})();
+function _w13WhisperHiddenReason(){
+  if (!started) return 'not-started';
+  if (paused) return 'paused';
+  if (WAVE12.sanctuary) return 'sanctuary';
+  if (typeof WAVE8 !== 'undefined' && WAVE8.mapOpen) return 'sky-map';
+  if (typeof ATLAS !== 'undefined' && ATLAS.open) return 'atlas';
+  return '';
+}
+function _w13SyncWhisperClass(){
+  const st = WAVE13.gateWhisper, el = wave13GateWhisperEl;
+  const reason = _w13WhisperHiddenReason();
+  const show = !!(st.active && !reason);
+  st.hiddenReason = reason;
+  if (!el) return;
+  if (show !== st.visible){
+    st.visible = show;
+    el.classList.toggle('show', show);
+    el.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
+}
+function _w13TriggerGateWhisper(k){
+  const m = WAVE13_GATE_META[k];
+  if (!m) return false;
+  const st = WAVE13.gateWhisper;
+  st.gate = m.k; st.gateLabel = m.label; st.gateTitle = m.title;
+  st.tribe = m.tribe; st.stone = m.stone; st.stoneDesc = m.stoneDesc; st.ord = m.ord;
+  st.active = true; st.shownAt = performance.now();
+  st.triggerCount++; st.lastGate = m.k; st.lastTriggerAt = st.shownAt;
+  const el = wave13GateWhisperEl;
+  if (el){
+    const q = (sel) => el.querySelector(sel);
+    if (q('.gw-gate')) q('.gw-gate').textContent = m.label;
+    if (q('.gw-tribe')) q('.gw-tribe').textContent = 'Tribe of ' + m.tribe;
+    if (q('.gw-stone')) q('.gw-stone').textContent = m.stone;
+    if (q('.gw-sub')) q('.gw-sub').textContent = 'the ' + m.ord + ' foundation \u00B7 ' + m.stoneDesc;
+  }
+  st.visible = false;                 /* force the class toggle below */
+  _w13SyncWhisperClass();
+  return true;
+}
+
+/* Interior distance LOD — Throne + Sanctuary inner craft draw only near
+   their halls; reclaims entry triangles with zero entry-view change. */
+const _w13InteriorLOD = [], _w13LODSeen = new Set();
+let _w13LODNext = 0;
+function _w13ScanInteriorLOD(){
+  for (const o of scene.children){
+    if (_w13LODSeen.has(o)) continue;
+    const nm = o.name || '';
+    if (nm === 'HERO.throne'){
+      _w13LODSeen.add(o);
+      _w13InteriorLOD.push({ o, cx: 0, cy: 4, cz: -79.4, r: 150, inHallCull: HALL.cull.includes(o) });
+    } else if (nm === 'SANCTUARY.sacredCraft' || nm === 'SANCTUARY.altarHeart'){
+      _w13LODSeen.add(o);
+      _w13InteriorLOD.push({ o, cx: 62, cy: 10, cz: -6, r: 120, inHallCull: HALL.cull.includes(o) });
+    }
+  }
+}
+_w13ScanInteriorLOD();
+
+/* ---- WAVE 13 ticker: shimmer/river/bridge clocks, LOD, gate crossing ---- */
+let _w13PrevProbe = null;
+tickers.push((t, dt) => {
+  if (wave13FoundationMat) wave13FoundationMat.uniforms.uTime.value = t;
+  if (wave13RiverMat) wave13RiverMat.uniforms.uTime.value = t;
+  if (wave13BridgeMat) wave13BridgeMat.uniforms.uTime.value = t;
+  if (t >= _w13LODNext){
+    _w13LODNext = t + .35;
+    _w13ScanInteriorLOD();
+  }
+  if (_w13InteriorLOD.length){
+    const cp = camera.position;
+    for (const x of _w13InteriorLOD){
+      const dx = cp.x - x.cx, dy = cp.y - x.cy, dz = cp.z - x.cz;
+      const base = !(x.inHallCull && HALL.inside);
+      const want = base && (dx * dx + dy * dy + dz * dz) < x.r * x.r;
+      if (x.o.visible !== want) x.o.visible = want;
+    }
+  }
+  const st = WAVE13.gateWhisper;
+  const cp = camera.position;
+  const pr = Math.hypot(cp.x, cp.z);
+  if (_w13PrevProbe && started && !paused){
+    const prevR = _w13PrevProbe.r;
+    const crossed = (prevR - WALL_R) * (pr - WALL_R) < 0
+      && Math.abs(prevR - pr) < 9
+      && Math.abs(prevR - WALL_R) < 8 && Math.abs(pr - WALL_R) < 8
+      && cp.y > .4 && cp.y < 9.2;
+    if (crossed){
+      const ang = angOf(cp.x, cp.z);
+      let best = -1, bestD = 1e9;
+      for (let k = 0; k < 12; k++){
+        const d = angDiff(ang, k * PI / 6) * WALL_R;
+        if (d < bestD){ bestD = d; best = k; }
+      }
+      if (best >= 0 && bestD < 2.6) _w13TriggerGateWhisper(best);
+    }
+  }
+  _w13PrevProbe = { r: pr, x: cp.x, z: cp.z };
+  const nowMs = performance.now();
+  if (st.active && nowMs - st.shownAt >= st.duration) st.active = false;
+  _w13SyncWhisperClass();
+});
+
 window.__CITY = {
   get wave10(){ return { tours: WAVE10.tourKeys.slice(), ambientLoop: WAVE10.ambientLoop, setAmbientLoop, triggerShootingStar, shootingStars: wave10StarMesh ? { count: wave10StarMesh.count, triangles: WAVE10.stars.triangles, drawCalls: 1, visible: wave10StarMesh.visible, castShadow: wave10StarMesh.castShadow, activeCount: WAVE10.stars.activeCount } : null, newCasters: (wave10StarMesh && wave10StarMesh.castShadow) ? 1 : 0 }; },
   /* WAVE 12 — LIVING ATMOSPHERE + SANCTUARY LIVING PICTURE FRAME MODE — verification handles */
   get wave12(){ return { active: WAVE12.sanctuary, setSanctuaryMode, toggleSanctuaryMode, nextRealm: _w12NextRealm, nextQuote: _w12NextQuote, triangles: WAVE12.triangles, drawCalls: WAVE12.drawCalls, newCasters: 0, mirrorExcluded: MIRROR.glassHide.includes(wave12AtmosGroup) }; },
+  /* WAVE 13 — ARCHITECTURAL BEAUTY & LIVING MAJESTY — verification handles */
+  get wave13(){
+    const st = WAVE13.gateWhisper;
+    const remaining = st.active ? Math.max(0, st.duration - (performance.now() - st.shownAt)) : 0;
+    const el = wave13GateWhisperEl;
+    const cs = el && getComputedStyle ? getComputedStyle(el) : null;
+    const fj = wave13FoundationGroup, rr = wave13RiverGroup, bg = wave13BridgeGroup;
+    let casters = 0;
+    for (const g of [fj, rr, bg]) g.traverse(o => { if (o.castShadow) casters++; });
+    const lodHidden = _w13InteriorLOD.filter(x => !x.o.visible).map(x => x.o.name);
+    return {
+      foundationJewels: {
+        group: fj.name, tiers: 12, triangles: WAVE13.foundationJewels.triangles,
+        drawCalls: 1, newCasters: 0, visible: fj.visible,
+        mirrorExcluded: MIRROR.glassHide.includes(fj), meshes: fj.children.length,
+      },
+      riverRadiance: {
+        group: rr.name, triangles: WAVE13.riverRadiance.triangles,
+        drawCalls: 1, newCasters: 0, visible: rr.visible,
+        mirrorExcluded: MIRROR.glassHide.includes(rr), meshes: rr.children.length,
+      },
+      bridgeGold: {
+        group: bg.name, triangles: WAVE13.bridgeGold.triangles,
+        drawCalls: 1, instances: WAVE13.bridgeGold.instances, newCasters: 0,
+        visible: bg.visible, mirrorExcluded: MIRROR.glassHide.includes(bg),
+        instanced: !!(bg.children[0] && bg.children[0].isInstancedMesh),
+      },
+      gateWhisper: {
+        el: !!el, present: !!document.getElementById('gateWhisper'),
+        active: st.active, shown: !!(el && el.classList.contains('show')),
+        visible: !!st.visible, computedVisibility: cs ? cs.visibility : null,
+        computedOpacity: cs ? +(parseFloat(cs.opacity) || 0).toFixed(3) : null,
+        durationMs: st.duration, fadeMs: st.fadeMs,
+        remainingMs: Math.round(remaining),
+        gate: st.gate, gateLabel: st.gateLabel, gateTitle: st.gateTitle,
+        tribe: st.tribe, stone: st.stone, stoneDesc: st.stoneDesc, ord: st.ord,
+        triggerCount: st.triggerCount, hiddenReason: st.hiddenReason,
+        text: el ? el.textContent.trim().replace(/\s+/g, ' ') : '',
+        reducedMotion: PREFERS_STATIC,
+        hiddenInSanctuary: WAVE12.sanctuary || !!(el && document.body.classList.contains('sanctuary-mode')),
+        hiddenInSkyMap: !!(typeof WAVE8 !== 'undefined' && WAVE8.mapOpen),
+        hiddenInAtlas: !!(typeof ATLAS !== 'undefined' && ATLAS.open),
+      },
+      gates: WAVE13_GATE_META.map(m => ({ k: m.k, gate: m.label, title: m.title, tribe: m.tribe, stone: m.stone })),
+      interiorLOD: { managed: _w13InteriorLOD.length, hidden: lodHidden },
+      newCasters: casters,
+      mirrorExcluded: wave13MirrorHide.every(o => MIRROR.glassHide.includes(o)),
+      reducedMotion: PREFERS_STATIC,
+    };
+  },
   /* WAVE 11 — THE ZION CITY ATLAS — verification handles */
   openAtlas, closeAtlas, toggleAtlas, atlasGo,
   get atlasOpen(){ return ATLAS.open; },
