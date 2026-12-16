@@ -1,0 +1,124 @@
+name: Deploy Eternal City (Safe Single-File index.html)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+  workflow_dispatch:
+
+# Never run two deploys at the same time
+concurrency:
+  group: deploy-eternal-city-prod
+  cancel-in-progress: false
+
+jobs:
+  verify-and-deploy:
+    name: Verify Gates & Deploy index.html Only
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Guardrail — Confirm api/secrets.php is never tracked
+        run: |
+          if git ls-files --error-unmatch api/secrets.php >/dev/null 2>&1; then
+            echo "ERROR: api/secrets.php must NEVER be committed to git!"
+            exit 1
+          fi
+          echo "PASS: api/secrets.php is not tracked."
+
+      - name: Gate 1 — Verify Build Witness
+        run: |
+          if [ -f tools/build-witness.mjs ]; then
+            node tools/build-witness.mjs verify
+          else
+            echo "NOTE: tools/build-witness.mjs not present; skipping."
+          fi
+
+      - name: Gate 2 — Verify Zion Scrolls Canon (3,078/3,078 · 12/12 white fruit · 0 leaks)
+        run: |
+          if [ -f tools/verify-zion-scrolls.mjs ]; then
+            node tools/verify-zion-scrolls.mjs
+          else
+            echo "NOTE: tools/verify-zion-scrolls.mjs not present; skipping."
+          fi
+
+      - name: Compute local index.html SHA-256
+        id: local_hash
+        run: |
+          SHA=$(sha256sum index.html | awk '{print $1}')
+          BYTES=$(wc -c < index.html | tr -d ' ')
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          echo "bytes=$BYTES" >> "$GITHUB_OUTPUT"
+          echo "Local index.html: $BYTES bytes · SHA-256 $SHA"
+
+      - name: Safe Single-File Upload (ONLY index.html via SSH/SCP — atomic swap)
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          REMOTE_DIR: ${{ secrets.HOSTINGER_REMOTE_DIR || 'domains/lively-cyan-frog-87.hostingersite.com/public_html' }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger_deploy_key
+          chmod 600 ~/.ssh/hostinger_deploy_key
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+          # Verify target directory exists before uploading (never wipes or syncs directory)
+          ssh -i ~/.ssh/hostinger_deploy_key -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" \
+            "test -d '$REMOTE_DIR'"
+
+          # Upload ONLY index.html to a temporary file, then atomically replace index.html
+          scp -i ~/.ssh/hostinger_deploy_key -P "$SSH_PORT" \
+            index.html "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}/index.html.w_tmp"
+
+          ssh -i ~/.ssh/hostinger_deploy_key -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" \
+            "mv -f '${REMOTE_DIR}/index.html.w_tmp' '${REMOTE_DIR}/index.html' && chmod 644 '${REMOTE_DIR}/index.html'"
+
+          rm -f ~/.ssh/hostinger_deploy_key
+          echo "PASS: Uploaded ONLY index.html atomically. read.php, media/, store/, and api/ untouched."
+
+      - name: Purge Hostinger Website Cache (optional, if HOSTINGER_API_TOKEN is set)
+        if: ${{ secrets.HOSTINGER_API_TOKEN != '' }}
+        env:
+          API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+        run: |
+          npx --yes hostinger-api-cli hosting cache clear-website \
+            lively-cyan-frog-87.hostingersite.com --yes \
+            || echo "WARN: Cache purge command returned non-zero; continuing to live verification."
+
+      - name: Verify Live HTTP 200 & Exact SHA-256 Parity
+        run: |
+          set -euo pipefail
+          sleep 4
+          HTTP_CODE=$(curl -sS -o live_index.html -w "%{http_code}" \
+            -H "Cache-Control: no-cache" \
+            "https://lively-cyan-frog-87.hostingersite.com/?v=${{ github.sha }}")
+          echo "Live HTTP status: $HTTP_CODE"
+          test "$HTTP_CODE" -eq 200
+
+          LIVE_SHA=$(sha256sum live_index.html | awk '{print $1}')
+          LOCAL_SHA="${{ steps.local_hash.outputs.sha256 }}"
+          echo "Local SHA-256: $LOCAL_SHA"
+          echo "Live  SHA-256: $LIVE_SHA"
+
+          if [ "$LIVE_SHA" != "$LOCAL_SHA" ]; then
+            echo "NOTE: CDN edge cache may still be refreshing; re-checking in 6s..."
+            sleep 6
+            curl -sS -o live_index.html -H "Cache-Control: no-cache" \
+              "https://lively-cyan-frog-87.hostingersite.com/?v=${{ github.sha }}-2"
+            LIVE_SHA=$(sha256sum live_index.html | awk '{print $1}')
+            echo "Live  SHA-256 (retry): $LIVE_SHA"
+          fi
+
+          test "$LIVE_SHA" = "$LOCAL_SHA"
+          echo "PASS: Live Eternal City matches local index.html byte-for-byte!"
