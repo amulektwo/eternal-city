@@ -2064,7 +2064,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'72df3a1dc6ce5a2e85135c82114d4aff320b07b4e5a7028fcff61da913515a1b';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'378955ffd8759340eee3e4c8ce5bc40819794833a98b9feefb0e834e407aa1dd';
 
 try {
 
@@ -18576,9 +18576,9 @@ function updateReaderNav(){
   if (readerCopyBtn) readerCopyBtn.disabled = loading || !readerDoc;
 }
 let readerNavToken = 0;
-async function navigateReader(delta){
+async function navigateReader(delta, directTarget){
   if (!readerOpen) return;
-  const target = delta < 0 ? readerNeighbors.prev : readerNeighbors.next;
+  const target = directTarget || (delta < 0 ? readerNeighbors.prev : readerNeighbors.next);
   if (!target || target.id == null) return;
   const id = String(target.id);
   const token = ++readerNavToken;
@@ -18621,6 +18621,8 @@ async function navigateReader(delta){
       readerSeal.style.opacity = doc.sealed ? '0' : '1';
     }
     updateReaderNav();
+    saveLastRead(id, doc);
+    syncReaderBookmarkUI();
   } catch(err){
     if (!readerOpen || readerScrollId !== id || token !== readerNavToken) return;
     readerEl.classList.remove('loading');
@@ -18743,7 +18745,8 @@ function resumeLastRead(){
   const curId = readerScrollId ? String(readerScrollId) : '';
   const last = (readerPrevRead && readerPrevRead.id && readerPrevRead.id !== curId) ? readerPrevRead : readLastRead();
   if (!last || !last.id) return;
-  if (typeof openScroll === 'function') openScroll(last.id);
+  if (readerOpen && typeof navigateReader === 'function') navigateReader(0, { id: last.id, t: last.title || '' });
+  else if (typeof openScroll === 'function') openScroll(last.id);
 }
 if (readerCopyBtn) readerCopyBtn.addEventListener('click', copyReaderPassage);
 if (readerBookmarkBtn) readerBookmarkBtn.addEventListener('click', toggleReaderBookmark);
