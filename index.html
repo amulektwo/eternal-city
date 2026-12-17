@@ -366,6 +366,62 @@
     border-radius:8px; cursor:pointer; touch-action:manipulation; display:inline-flex;
     align-items:center; justify-content:center; }
   #readerBmShelf .bmDel:hover { background:#9a3b1e; color:#fff; border-color:#9a3b1e; }
+  /* WAVE 6 — ILLUMINATED SANCTUARY READER: CANDLELIGHT MODE, INSTANT JUMP, JOURNEY & SHARE */
+  #readerJourney { font-family:'Cinzel', serif; font-size:.55rem; letter-spacing:.2em;
+    color:#8a6d2f; text-align:center; margin:-.45rem 0 .65rem; opacity:.88; }
+  #readerJourney:empty { display:none; }
+  #readerJumpPanel[hidden] { display:none; }
+  #readerJumpPanel { width:100%; border:1px solid rgba(184,145,47,.5); border-radius:10px;
+    background:rgba(250,245,232,.97); padding:.45rem; box-sizing:border-box;
+    display:flex; flex-direction:column; gap:.35rem; }
+  #readerJumpInput { width:100%; min-height:44px; padding:.5rem .8rem; box-sizing:border-box;
+    font-family:'EB Garamond', Georgia, serif; font-size:1.05rem; color:#2A1F14;
+    background:#fffdf7; border:1px solid rgba(184,145,47,.55); border-radius:8px; outline:none; }
+  #readerJumpInput:focus { border-color:#b8912f; box-shadow:0 0 0 2px rgba(184,145,47,.25); }
+  #readerJumpResults { max-height:200px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    display:flex; flex-direction:column; gap:.25rem; }
+  #readerJumpResults .jmBtn { width:100%; min-height:44px; text-align:left; padding:.45rem .75rem;
+    font-family:'EB Garamond', Georgia, serif; font-size:.98rem; color:#3d2f0e;
+    background:rgba(233,222,193,.42); border:1px solid rgba(184,145,47,.32); border-radius:8px;
+    cursor:pointer; touch-action:manipulation; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+  #readerJumpResults .jmBtn:hover { background:#b8912f; color:#fff; }
+  #readerJumpResults .jmHint { font-family:'Cinzel', serif; font-size:.55rem; letter-spacing:.12em;
+    color:#8a6d2f; padding:.4rem .5rem; text-align:center; }
+  #readerTools button.candleOn { background:#2a2013; color:#f3d689; border-color:#d4af37; }
+  #readerPanel.candlelight {
+    background:linear-gradient(178deg,#1a140d 0%,#1f180f 45%,#15100a 100%);
+    box-shadow:0 0 64px rgba(212,175,55,.32), inset 0 0 80px rgba(0,0,0,.45);
+    border:1px solid rgba(212,175,55,.35); }
+  #readerPanel.candlelight #readerLabel,
+  #readerPanel.candlelight #readerMeta,
+  #readerPanel.candlelight #readerJourney,
+  #readerPanel.candlelight #readerMark { color:#d8b24c; }
+  #readerPanel.candlelight #readerTitle,
+  #readerPanel.candlelight #readerBody,
+  #readerPanel.candlelight #readerBody .sx h3 { color:#efe4cb; }
+  #readerPanel.candlelight #readerTheme { color:#d9c8a2; }
+  #readerPanel.candlelight #readerBody .scripture,
+  #readerPanel.candlelight #readerBody .sx > p.dcap::first-letter { color:#e2be62; }
+  #readerPanel.candlelight #readerBody .sx blockquote { color:#d6c7a7; border-left-color:rgba(216,178,76,.55); }
+  #readerPanel.candlelight #readerBody .plate { background:rgba(38,29,18,.82); border-color:rgba(212,175,55,.35); }
+  #readerPanel.candlelight #readerBody::-webkit-scrollbar-thumb { background:rgba(212,175,55,.45); }
+  #readerPanel.candlelight #readerTools button {
+    color:#edd9a8; background:rgba(42,32,19,.88); border-color:rgba(212,175,55,.48); }
+  #readerPanel.candlelight #readerTools button:hover:not(:disabled),
+  #readerPanel.candlelight #readerTools button.bookmarked,
+  #readerPanel.candlelight #readerTools button.speaking,
+  #readerPanel.candlelight #readerTools button.copied { background:#cfa042; color:#1a1308; border-color:#e2c672; }
+  #readerPanel.candlelight #readerBmShelf,
+  #readerPanel.candlelight #readerJumpPanel { background:rgba(26,20,13,.96); border-color:rgba(212,175,55,.48); }
+  #readerPanel.candlelight #readerJumpInput { background:#120e08; color:#efe4cb; border-color:rgba(212,175,55,.5); }
+  #readerPanel.candlelight #readerBmShelf .bmJump,
+  #readerPanel.candlelight #readerBmShelf .bmDel,
+  #readerPanel.candlelight #readerJumpResults .jmBtn {
+    color:#efe4cb; background:rgba(45,35,21,.75); border-color:rgba(212,175,55,.35); }
+  #readerPanel.candlelight #readerBmShelf .bmJump:hover,
+  #readerPanel.candlelight #readerJumpResults .jmBtn:hover { background:#cfa042; color:#1a1308; }
+  #readerPanel.candlelight #readerActions button { color:#f3d689; border-color:rgba(212,175,55,.65); }
+  #readerPanel.candlelight #readerActions button:hover { background:#cfa042; color:#1a1308; }
   #readerActions { display:flex; flex-wrap:wrap; gap:.8rem; justify-content:center; align-items:center; }
   @media (max-width:520px){
     #readerActions { gap:.45rem; width:100%; }
@@ -1734,6 +1790,7 @@ body.sanctuary-mode #gateWhisper, body.sky-map-open #gateWhisper, body.atlas-ope
     <h2 id="readerTitle"></h2>
     <div id="readerTheme"></div>
     <div id="readerMeta"></div>
+    <div id="readerJourney" aria-live="polite"></div>
     <div id="readerLoading">THE SEAL BREAKS…</div>
     <div id="readerCinema" hidden></div>
     <div id="readerBody"></div>
@@ -1750,10 +1807,17 @@ body.sanctuary-mode #gateWhisper, body.sky-map-open #gateWhisper, body.atlas-ope
           <button id="readerBookmark" type="button" aria-pressed="false" aria-label="Bookmark scroll">☆ Bookmark</button>
           <button id="readerSavedBtn" type="button" hidden aria-expanded="false" aria-controls="readerBmShelf" aria-label="View saved bookmarks">Saved (0)</button>
           <button id="readerListen" type="button" aria-pressed="false" aria-label="Listen to scroll">🔊 Listen</button>
+          <button id="readerJumpBtn" type="button" aria-expanded="false" aria-controls="readerJumpPanel" aria-label="Jump to any archive scroll">⌕ Jump</button>
+          <button id="readerThemeBtn" type="button" aria-pressed="false" aria-label="Toggle Candlelight reading theme">☾ Candlelight</button>
+          <button id="readerShareBtn" type="button" aria-label="Share direct link to this scroll">⤴ Share</button>
           <button id="readerResume" type="button" hidden aria-label="Resume last read scroll">Resume</button>
         </div>
       </div>
       <div id="readerBmShelf" hidden role="region" aria-label="Saved bookmarked scrolls"></div>
+      <div id="readerJumpPanel" hidden role="region" aria-label="Jump to archive scroll">
+        <input id="readerJumpInput" type="search" autocomplete="off" spellcheck="false" placeholder="Jump to scroll (by title or scroll ID)…" aria-label="Search archive scrolls" />
+        <div id="readerJumpResults"></div>
+      </div>
       <div id="readerActions">
         <button id="readerWalk" hidden>WALK THERE</button>
         <button id="readerRaw" hidden>RAW VERBATIM</button>
@@ -2083,7 +2147,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'a245be2e0b04b6a64b7fa2e43f8416e04f2470e703bb974f4ef0779986724d04';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'69b1c028d18b35f56432bc589fbc91952e0460dbf227133e65d7213d0e0a4810';
 
 try {
 
@@ -16607,6 +16671,9 @@ addEventListener('keydown', e=>{
     if (e.code==='Escape'){ e.preventDefault(); closeSeek(); }
     return;
   }
+  /* typing in a form field (e.g. the reader's Jump search) must never drive the city or swallow Space */
+  const typingTag = e.target && e.target.tagName;
+  if (typingTag === 'INPUT' || typingTag === 'TEXTAREA' || typingTag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
   if (!e.metaKey && !e.ctrlKey && !e.altKey) keys[e.code]=true;
   if (e.code==='Space' && !e.metaKey && !e.ctrlKey && !e.altKey) e.preventDefault();
   /* Esc re-furls an open scroll BEFORE it may pause the city */
@@ -18564,6 +18631,13 @@ const readerResumeBtn = document.getElementById('readerResume');
 const readerSavedBtn = document.getElementById('readerSavedBtn');
 const readerListenBtn = document.getElementById('readerListen');
 const readerBmShelf = document.getElementById('readerBmShelf');
+const readerJourneyEl = document.getElementById('readerJourney');
+const readerJumpBtn = document.getElementById('readerJumpBtn');
+const readerJumpPanel = document.getElementById('readerJumpPanel');
+const readerJumpInput = document.getElementById('readerJumpInput');
+const readerJumpResults = document.getElementById('readerJumpResults');
+const readerThemeBtn = document.getElementById('readerThemeBtn');
+const readerShareBtn = document.getElementById('readerShareBtn');
 let readerCloseTimer = 0;
 function applyReaderFont(){
   if (!readerBody) return;
@@ -18999,6 +19073,221 @@ window.__ecWave5 = {
   getSavedList: getSavedBookmarksList,
   renderShelf: renderBookmarkShelf
 };
+/* WAVE 6 — ILLUMINATED SANCTUARY READER: CANDLELIGHT THEME, INSTANT JUMP, JOURNEY & SHARE */
+const READER_THEME_KEY = 'ec_reader_theme';
+const READER_READ_KEY = 'ec_read_scrolls';
+const TOTAL_ARCHIVE_SCROLLS = 3078;
+
+function getReaderTheme(){
+  try { return localStorage.getItem(READER_THEME_KEY) === 'candlelight' ? 'candlelight' : 'ivory'; }
+  catch { return 'ivory'; }
+}
+function applyReaderTheme(mode){
+  const dark = mode === 'candlelight';
+  if (readerPanel) readerPanel.classList.toggle('candlelight', dark);
+  if (readerThemeBtn){
+    readerThemeBtn.classList.toggle('candleOn', dark);
+    readerThemeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    readerThemeBtn.textContent = dark ? '☀ Ivory' : '☾ Candlelight';
+  }
+}
+function setReaderTheme(mode){
+  const m = mode === 'candlelight' ? 'candlelight' : 'ivory';
+  try { localStorage.setItem(READER_THEME_KEY, m); } catch(err){}
+  applyReaderTheme(m);
+  return m;
+}
+function toggleReaderTheme(){
+  return setReaderTheme(getReaderTheme() === 'candlelight' ? 'ivory' : 'candlelight');
+}
+
+function readJourneyList(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(READER_READ_KEY) || '[]');
+    return Array.isArray(raw) ? raw.map(String) : [];
+  } catch { return []; }
+}
+function recordScrollRead(id){
+  if (!id) return;
+  const sid = String(id);
+  const list = readJourneyList();
+  if (!list.includes(sid)){
+    list.push(sid);
+    try { localStorage.setItem(READER_READ_KEY, JSON.stringify(list)); } catch(err){}
+  }
+  syncJourneyUI();
+}
+function syncJourneyUI(){
+  if (!readerJourneyEl) return;
+  const n = readJourneyList().length;
+  if (n <= 0){ readerJourneyEl.textContent = ''; return; }
+  const total = (Array.isArray(seekIndex) && seekIndex.length) ? seekIndex.length : TOTAL_ARCHIVE_SCROLLS;
+  const pct = Math.min(100, Math.round((n / total) * 100));
+  readerJourneyEl.textContent = 'SANCTUARY JOURNEY · ' + n.toLocaleString() + ' / ' + total.toLocaleString() + ' SCROLLS READ (' + pct + '%)';
+}
+
+function normQuery(str){
+  return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function searchReaderScrolls(query){
+  const q = normQuery(query);
+  const pool = [];
+  if (typeof sphereShelf !== 'undefined' && Array.isArray(sphereShelf)){
+    for (const sp of sphereShelf) pool.push(sp);
+  }
+  if (Array.isArray(seekIndex)){
+    for (const r of seekIndex) pool.push(r);
+  }
+  if (!pool.length) return [];
+  if (!q) return pool.slice(0, 8);
+  const tokens = q.split(' ').filter(Boolean);
+  const exact = [], prefix = [], partial = [];
+  for (const r of pool){
+    const title = normQuery(scrubTitle(r.t || '') || r.t || '');
+    const sid = normQuery(r.id || '');
+    const hay = title + ' ' + sid;
+    if (!tokens.every(tok => hay.includes(tok))) continue;
+    if (title === q || sid === q) exact.push(r);
+    else if (title.startsWith(q) || sid.startsWith(q)) prefix.push(r);
+    else partial.push(r);
+    if (exact.length + prefix.length + partial.length >= 24) break;
+  }
+  return exact.concat(prefix, partial).slice(0, 8);
+}
+function renderJumpResults(){
+  if (!readerJumpResults) return;
+  readerJumpResults.textContent = '';
+  const q = readerJumpInput ? readerJumpInput.value : '';
+  if (!Array.isArray(seekIndex) || !seekIndex.length){
+    const h = document.createElement('div');
+    h.className = 'jmHint';
+    h.textContent = 'Loading archive index…';
+    readerJumpResults.appendChild(h);
+    if (typeof loadSeekIndex === 'function') loadSeekIndex().then(()=>{ if (readerJumpPanel && !readerJumpPanel.hidden) renderJumpResults(); });
+    return;
+  }
+  const hits = searchReaderScrolls(q);
+  if (!hits.length){
+    const h = document.createElement('div');
+    h.className = 'jmHint';
+    h.textContent = 'No matching scroll found — try a title or scroll ID';
+    readerJumpResults.appendChild(h);
+    return;
+  }
+  for (const hit of hits){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'jmBtn';
+    const cleanTitle = (typeof scrubTitle === 'function' ? scrubTitle(hit.t || '') : '') || hit.t || ('Scroll ' + hit.id);
+    btn.textContent = cleanTitle;
+    btn.addEventListener('click', ()=>{
+      toggleJumpPanel(false);
+      if (String(readerScrollId) === String(hit.id)) return;
+      if (readerOpen && typeof navigateReader === 'function') navigateReader(0, { id: hit.id, t: hit.t });
+      else if (typeof openScroll === 'function') openScroll(hit.id);
+    });
+    readerJumpResults.appendChild(btn);
+  }
+}
+function toggleJumpPanel(force){
+  if (!readerJumpPanel || !readerJumpBtn) return;
+  const open = typeof force === 'boolean' ? force : readerJumpPanel.hidden;
+  if (open && readerBmShelf && !readerBmShelf.hidden){
+    readerBmShelf.hidden = true;
+    if (readerSavedBtn) readerSavedBtn.setAttribute('aria-expanded', 'false');
+  }
+  readerJumpPanel.hidden = !open;
+  readerJumpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open){
+    renderJumpResults();
+    if (readerJumpInput){ setTimeout(()=>{ try { readerJumpInput.focus(); } catch(err){} }, 30); }
+  }
+}
+
+/* Keep Jump & Saved Bookmarks shelves mutually exclusive */
+const _wave5ToggleShelf = toggleBookmarkShelf;
+toggleBookmarkShelf = function(force){
+  const willOpen = typeof force === 'boolean' ? force : (readerBmShelf ? readerBmShelf.hidden : false);
+  if (willOpen && readerJumpPanel && !readerJumpPanel.hidden) toggleJumpPanel(false);
+  return _wave5ToggleShelf(force);
+};
+
+function getScrollShareUrl(){
+  const sid = readerScrollId ? String(readerScrollId) : '';
+  const base = window.location.origin + window.location.pathname;
+  if (!sid) return base;
+  return base + '?scroll=' + encodeURIComponent(sid);
+}
+async function shareCurrentScroll(){
+  const url = getScrollShareUrl();
+  const title = (readerTitle && readerTitle.textContent.trim()) ? (readerTitle.textContent.trim() + ' — The Eternal City') : 'The Eternal City';
+  if (navigator.share){
+    try {
+      await navigator.share({ title, text: 'Read ' + title, url });
+      return true;
+    } catch(err){
+      if (err && err.name === 'AbortError') return false;
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(url);
+      if (typeof showToast === 'function') showToast('Scroll link copied');
+      return true;
+    }
+  } catch(err){}
+  if (typeof showToast === 'function') showToast(url);
+  return true;
+}
+
+/* Record reading progress whenever bookmark UI syncs on a loaded scroll */
+const _wave5SyncBmUI = syncReaderBookmarkUI;
+syncReaderBookmarkUI = function(){
+  _wave5SyncBmUI();
+  if (readerScrollId) recordScrollRead(readerScrollId);
+  else syncJourneyUI();
+};
+
+if (readerThemeBtn) readerThemeBtn.addEventListener('click', toggleReaderTheme);
+if (readerJumpBtn) readerJumpBtn.addEventListener('click', ()=> toggleJumpPanel());
+if (readerShareBtn) readerShareBtn.addEventListener('click', shareCurrentScroll);
+if (readerJumpInput){
+  readerJumpInput.addEventListener('input', renderJumpResults);
+  readerJumpInput.addEventListener('keydown', e=>{
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      const first = readerJumpResults && readerJumpResults.querySelector('.jmBtn');
+      if (first) first.click();
+    } else if (e.key === 'Escape'){
+      e.preventDefault();
+      e.stopPropagation();
+      toggleJumpPanel(false);
+    }
+  });
+}
+document.addEventListener('keydown', e=>{
+  if (!readerOpen) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '/'){
+    e.preventDefault();
+    toggleJumpPanel(true);
+  }
+});
+
+window.__ecWave6 = {
+  getTheme: getReaderTheme,
+  setTheme: setReaderTheme,
+  toggleTheme: toggleReaderTheme,
+  toggleJump: toggleJumpPanel,
+  searchScrolls: searchReaderScrolls,
+  getShareUrl: getScrollShareUrl,
+  getReadScrolls: readJourneyList,
+  getReadCount: ()=> readJourneyList().length
+};
+applyReaderTheme(getReaderTheme());
+syncJourneyUI();
 syncListenBtn();
 syncReaderBookmarkUI();
 applyReaderFont();
@@ -19442,6 +19731,8 @@ function closeReader(){
   if (typeof stopReaderSpeech === 'function') stopReaderSpeech();
   if (readerBmShelf) readerBmShelf.hidden = true;
   if (readerSavedBtn) readerSavedBtn.setAttribute('aria-expanded', 'false');
+  if (readerJumpPanel) readerJumpPanel.hidden = true;
+  if (readerJumpBtn) readerJumpBtn.setAttribute('aria-expanded', 'false');
   if (!readerOpen) return;
   clearReaderCinema();
   readerOpen = false; readerScrollId = null; readerDoc = null; readerRawMode = false;
