@@ -2147,7 +2147,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'69b1c028d18b35f56432bc589fbc91952e0460dbf227133e65d7213d0e0a4810';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ff75cc02b9cc7b31654d4c12ede5db6eeaa1ab56c746228d1d3f2af7690cca46';
 
 try {
 
@@ -19121,7 +19121,8 @@ function syncJourneyUI(){
   if (!readerJourneyEl) return;
   const n = readJourneyList().length;
   if (n <= 0){ readerJourneyEl.textContent = ''; return; }
-  const total = (Array.isArray(seekIndex) && seekIndex.length) ? seekIndex.length : TOTAL_ARCHIVE_SCROLLS;
+  let total = TOTAL_ARCHIVE_SCROLLS;
+  try { if (Array.isArray(seekIndex) && seekIndex.length) total = seekIndex.length; } catch(err){ /* seekIndex TDZ before its let declaration at init */ }
   const pct = Math.min(100, Math.round((n / total) * 100));
   readerJourneyEl.textContent = 'SANCTUARY JOURNEY · ' + n.toLocaleString() + ' / ' + total.toLocaleString() + ' SCROLLS READ (' + pct + '%)';
 }
