@@ -2147,7 +2147,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ff75cc02b9cc7b31654d4c12ede5db6eeaa1ab56c746228d1d3f2af7690cca46';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'347249f456996301a2cf3a8fbf84cc3a61f9870374ef8751c5c702e0edd6391d';
 
 try {
 
@@ -6854,6 +6854,127 @@ let motesMat, motes;
     if (typeof window._godRaysTargetOpacity === 'number'){
       godRaysMat4.opacity = window._godRaysTargetOpacity * breath;
     }
+  });
+
+  /* WAVE 7 (VISUALS ONLY) — GOLDEN SANCTUARY CROWN HALO + RIVER-OF-LIFE SHIMMER MOTES
+     Pure vanilla Three.js Sprite & PointsMaterial (0 custom shaders, +2 draws, 0 red, reduced-motion safe) */
+  const crownTex7 = canvasTex(256, (g, w, h) => {
+    const gr = g.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+    gr.addColorStop(0.00, 'rgba(255,254,248,0.92)');
+    gr.addColorStop(0.18, 'rgba(255,248,224,0.68)');
+    gr.addColorStop(0.42, 'rgba(248,228,166,0.28)');
+    gr.addColorStop(0.64, 'rgba(255,244,206,0.16)');
+    gr.addColorStop(0.78, 'rgba(245,222,158,0.06)');
+    gr.addColorStop(1.00, 'rgba(245,222,158,0.0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+  });
+  const crownMat7 = new THREE.SpriteMaterial({
+    map: crownTex7, color: 0xfff8e2, transparent: true, opacity: 0.22,
+    depthWrite: false, blending: THREE.AdditiveBlending, fog: false
+  });
+  const sanctuaryCrown7 = new THREE.Sprite(crownMat7);
+  sanctuaryCrown7.name = 'LIGHT.sanctuaryCrown';
+  sanctuaryCrown7.position.set(0, 68, 0);
+  sanctuaryCrown7.scale.set(68, 68, 1);
+  sanctuaryCrown7.castShadow = false;
+  sanctuaryCrown7.receiveShadow = false;
+  sanctuaryCrown7.userData.extOnly = true;
+  scene.add(sanctuaryCrown7);
+  window._sanctuaryCrown = sanctuaryCrown7;
+  window._sanctuaryCrownMat = crownMat7;
+
+  const riverLegs7 = [
+    [ 2.12, -55.4,  2.12, -34.0 ],
+    [ 2.33, -34.0, -34.0, -34.0 ],
+    [-34.0, -34.21,-34.0,   2.2 ],
+    [-33.79,  2.2, -72.6,   2.2 ],
+  ];
+  const RM_N = 180;
+  const rmRng = mulberry32(7722);
+  const rmPos = new Float32Array(RM_N * 3);
+  const rmCol = new Float32Array(RM_N * 3);
+  const rmLegIdx = new Uint8Array(RM_N);
+  const rmU0 = new Float32Array(RM_N);
+  const rmSpd = new Float32Array(RM_N);
+  const rmOff = new Float32Array(RM_N);
+  const rmPhase = new Float32Array(RM_N);
+  for (let i = 0; i < RM_N; i++){
+    const li = i % riverLegs7.length;
+    rmLegIdx[i] = li;
+    const u = rmRng();
+    rmU0[i] = u;
+    rmSpd[i] = 0.018 + rmRng() * 0.024;
+    rmOff[i] = (rmRng() - 0.5) * 0.65;
+    rmPhase[i] = rmRng() * TAU;
+    const [x0, z0, x1, z1] = riverLegs7[li];
+    rmPos[i*3]   = x0 + (x1 - x0) * u + rmOff[i] * 0.4;
+    rmPos[i*3+1] = 0.35 + rmRng() * 2.2;
+    rmPos[i*3+2] = z0 + (z1 - z0) * u + rmOff[i] * 0.4;
+    /* Alternate crystal-aqua (#dff9ff) and warm champagne-gold (#fff2c8) — zero red */
+    if (i % 2 === 0){
+      rmCol[i*3] = 0.87; rmCol[i*3+1] = 0.98; rmCol[i*3+2] = 1.00;
+    } else {
+      rmCol[i*3] = 1.00; rmCol[i*3+1] = 0.95; rmCol[i*3+2] = 0.78;
+    }
+  }
+  const rmGeo7 = new THREE.BufferGeometry();
+  rmGeo7.setAttribute('position', new THREE.BufferAttribute(rmPos, 3));
+  rmGeo7.setAttribute('color', new THREE.BufferAttribute(rmCol, 3));
+  const rmTex7 = canvasTex(64, (g, w, h) => {
+    const gr = g.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+    gr.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+    gr.addColorStop(0.35, 'rgba(242,252,255,0.78)');
+    gr.addColorStop(0.72, 'rgba(248,236,196,0.22)');
+    gr.addColorStop(1.0, 'rgba(248,236,196,0.0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+  });
+  const rmMat7 = new THREE.PointsMaterial({
+    map: rmTex7, size: 0.46, sizeAttenuation: true, vertexColors: true,
+    transparent: true, opacity: 0.68, depthWrite: false,
+    blending: THREE.AdditiveBlending, fog: false
+  });
+  const riverMotes7 = new THREE.Points(rmGeo7, rmMat7);
+  riverMotes7.name = 'LIGHT.riverMotes';
+  riverMotes7.castShadow = false;
+  riverMotes7.receiveShadow = false;
+  riverMotes7.frustumCulled = false;
+  riverMotes7.userData.extOnly = true;
+  scene.add(riverMotes7);
+  particleMeshes.push(riverMotes7);
+  window._riverMotes = riverMotes7;
+  window._riverMotesMat = rmMat7;
+  window.__ecWave7 = {
+    get sanctuaryCrown(){ return window._sanctuaryCrown || null; },
+    get sanctuaryCrownMat(){ return window._sanctuaryCrownMat || null; },
+    get riverMotes(){ return window._riverMotes || null; },
+    get riverMotesMat(){ return window._riverMotesMat || null; }
+  };
+
+  tickers.push(t => {
+    if (PREFERS_STATIC) return;
+    const sc = 68 * (0.97 + 0.03 * Math.sin(t * 0.34));
+    sanctuaryCrown7.scale.set(sc, sc, 1);
+    const cBreath = 0.93 + 0.07 * Math.sin(t * 0.38);
+    if (typeof window._crownTargetOpacity === 'number'){
+      crownMat7.opacity = window._crownTargetOpacity * cBreath;
+    }
+    const rBreath = 0.90 + 0.10 * Math.sin(t * 0.65);
+    if (typeof window._riverMotesTargetOpacity === 'number'){
+      rmMat7.opacity = window._riverMotesTargetOpacity * rBreath;
+    }
+    const posAttr = rmGeo7.attributes.position;
+    const arr = posAttr.array;
+    for (let i = 0; i < RM_N; i++){
+      const [x0, z0, x1, z1] = riverLegs7[rmLegIdx[i]];
+      const u = (rmU0[i] + t * rmSpd[i]) % 1.0;
+      const sway = Math.sin(t * 0.8 + rmPhase[i]) * 0.24;
+      arr[i*3]   = x0 + (x1 - x0) * u + rmOff[i] * 0.35 + sway * 0.3;
+      arr[i*3+1] = 0.28 + 2.25 * (0.5 + 0.5 * Math.sin(u * PI + rmPhase[i] * 0.35));
+      arr[i*3+2] = z0 + (z1 - z0) * u + rmOff[i] * 0.35 + sway * 0.3;
+    }
+    posAttr.needsUpdate = true;
   });
 
   /* (c) Greater atmospheric depth: feather-soft golden horizon aerial veil between city & distant spires */
@@ -22481,6 +22602,22 @@ function _applySkyRealm(r, alpha){
     const next = a >= 1 ? tr : (cur + (tr - cur) * a);
     window._godRaysTargetOpacity = next;
     if (PREFERS_STATIC || a >= 1) gr.opacity = next;
+    const cm = window._sanctuaryCrownMat;
+    if (cm){
+      const tc = Math.min(0.42, tr * 1.45);
+      const cc = typeof window._crownTargetOpacity === 'number' ? window._crownTargetOpacity : cm.opacity;
+      const nc = a >= 1 ? tc : (cc + (tc - cc) * a);
+      window._crownTargetOpacity = nc;
+      if (PREFERS_STATIC || a >= 1) cm.opacity = nc;
+    }
+    const rm = window._riverMotesMat;
+    if (rm){
+      const trm = Math.min(0.92, 0.36 + tr * 2.1);
+      const crm = typeof window._riverMotesTargetOpacity === 'number' ? window._riverMotesTargetOpacity : rm.opacity;
+      const nrm = a >= 1 ? trm : (crm + (trm - crm) * a);
+      window._riverMotesTargetOpacity = nrm;
+      if (PREFERS_STATIC || a >= 1) rm.opacity = nrm;
+    }
   }
 }
 function _syncSkyRealmUI(){
