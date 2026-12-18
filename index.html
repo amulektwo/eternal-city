@@ -2226,7 +2226,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'bd7115de601b3098c5ce533b11936ddf64e3ea5a5a635fb5421fdb49838de6d0';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ea47938799d10d121cb63d6624a8ab8fccd270a3396750ebe160507ecf4db100';
 
 try {
 
@@ -14463,38 +14463,8 @@ laceGold.onBeforeCompile = softenPaving;
     if (!isReserved(mx, mz, 3.4)) addFloorMedallion(mx, mz, 2.4, .075, 12, ma);
   }
 
-  /* ═════ OPEN GATES v2 · 2A — THE CHAIN DESCENT (geometry only) ═════
-     At the Gate-2 lectern precinct (Chain of Saviors, −6.8/76): a chain
-     of twelve linked gold rings descends a slow helix out of a crown of
-     waiting glory (the prepared-houses idiom) into the reader's reach.
-     Rides P.gold / P.glow / P.white — ZERO new draws, ~2.3k tris.
-     The inscription tablet stands BLANK: canon waits behind the
-     Selection Sheet (L1/L2). No collider (light and gold overhead;
-     the form stands 2.6m off the lectern's face). */
-  {
-    const CDX = -9.6, CDZ = 76;
-    /* the crown at the top of the descent — glory ring + six rays */
-    P.gold.push(xf(new THREE.TorusGeometry(.44, .05, 6, 16).rotateX(PI/2), CDX, 6.6, CDZ));
-    for (let k = 0; k < 6; k++){ const aa = k*PI/3;
-      P.gold.push(xf(new THREE.ConeGeometry(.05, .16, 4), CDX + Math.sin(aa)*.44, 6.72, CDZ + Math.cos(aa)*.44)); }
-    /* the light the chain descends through — crossed glow planes */
-    P.glow.push(xf(new THREE.PlaneGeometry(.62, 5.4), CDX, 3.85, CDZ));
-    P.glow.push(xf(new THREE.PlaneGeometry(.62, 5.4), CDX, 3.85, CDZ, PI/2));
-    /* twelve linked rings, alternating orientation so each pair reads
-       as a true link; helix radius .55, one turn per seven links */
-    for (let k = 0; k < 12; k++){
-      const ha = k*(TAU/7), hy = 6.15 - k*.415;
-      const hx = CDX + Math.sin(ha)*.55, hz = CDZ + Math.cos(ha)*.55;
-      const ring = new THREE.TorusGeometry(.30, .058, 6, 14);
-      if (k % 2) ring.rotateY(ha + PI/2);          /* face along the helix */
-      else       ring.rotateX(PI/2).rotateY(ha);   /* lie across it — the link */
-      P.gold.push(xf(ring, hx, hy, hz));
-    }
-    /* the blank tablet — the inscription slot (Phase 5 sets the word) */
-    P.white.push(xf(new THREE.BoxGeometry(1.35, .52, .09), CDX + 1.1, 1.28, CDZ, PI/2));
-    P.gold.push(xf(new THREE.BoxGeometry(1.47, .07, .12), CDX + 1.1, 1.575, CDZ, PI/2));
-    P.gold.push(xf(new THREE.BoxGeometry(1.47, .07, .12), CDX + 1.1, .985, CDZ, PI/2));
-  }
+  /* OPEN GATES v2 · 2A — THE CHAIN DESCENT (floating glow pillar, crown,
+     12 golden rings at -9.6/76 & floating marble tablet at -8.5/76) REMOVED. */
 
   /* ═════ OPEN GATES v2 · 2B+5A — THE NINE FRACTAL ROSES (canon approved) ═════
      Nine jewel-glass roses, a mini-rose burning in every petal eye
@@ -14565,9 +14535,7 @@ laceGold.onBeforeCompile = softenPaving;
         g.beginPath(); g.arc(cx, cy, R*.22, 0, TAU); g.stroke();
       }
     });
-    /* the text atlas: nine names + the chain tablet's approved word
-       (sheet 1F, Scroll 8054, markers stripped) — LEGIBLE WORD keyline */
-    const CHAIN_LINE = 'This is why we are called to become Saviors on Mount Zion.';
+    /* the text atlas: nine rose-window names (rows 0..8; row 9 left empty) */
     const PLATE_ATLAS = canvasTex(1024, (g, w, h)=>{
       g.clearRect(0, 0, w, h);
       const RH = h/10;
@@ -14586,7 +14554,6 @@ laceGold.onBeforeCompile = softenPaving;
         }
       };
       ROSE_NAMES.forEach((n, i)=> put(i, n, null, 58));
-      put(9, CHAIN_LINE, 'SCROLL 8054', 34);
     });
     const inFoot = (b2, px, pz) => {
       const dx = px - b2.x, dz = pz - b2.z;
@@ -14663,10 +14630,6 @@ laceGold.onBeforeCompile = softenPaving;
       }
       if (!done) console.warn('OPEN GATES 5A: no host for rose', k, ROSE_NAMES[k]);
     }
-    /* 5B — the chain tablet takes its approved word (one more quad in
-       the SAME text-atlas mesh; the 2A tablet stands at −8.5, 1.28, 76
-       facing the lectern) */
-    plateGeos.push(rowUVplate(xf(new THREE.PlaneGeometry(1.30, .46), -8.5 + .062, 1.28, 76, PI/2), 9));
     if (roseGeos.length){
       const roses = new THREE.Mesh(
         mergeGeometries(roseGeos.map(g => g.index ? g.toNonIndexed() : g)),
@@ -17407,7 +17370,7 @@ const GRAND_TOURS = [
       const px2 = R1.x + R1.nx*3.0, pz2 = R1.z + R1.nz*3.0;   /* the proven-clear air */
       GRAND_TOURS.push({
         key:'opengates', name:'THE TOUR OF THE OPEN GATES', dur:130, tension:.45,
-        line:'the words the city received — chain, roses, ring, path, council, sphere',
+        line:'the words the city received — roses, ring, path, council, sphere',
         pts:[
           [0, 7, 96], [-4, 5.5, 86], [-7.6, 4.8, 80], [-10.5, 5, 72.5],
           [-22, 7.5, 68], [px2, R1.y, pz2 + 1.2],
@@ -17423,7 +17386,6 @@ const GRAND_TOURS = [
           { a:.93, b:1.01, x:SP.x, y:SP.cy, z:SP.z },         /* the sphere at the end */
         ],
         caps:[
-          { x:-9.6, z:76, r:12,  n:'THE CHAIN DESCENT',      l:'twelve links descend to the reading' },
           { x:R1.x, z:R1.z, r:14, n:'THE NINE ROSES',        l:'a rose within every petal — nine houses wear the glass' },
           { x:0, z:10, r:15,     n:'THE BOSOM RING',         l:'the verse of the center circles the pool' },
           /* the four stations speak by u-WINDOW (the stones-tour form):
@@ -21024,7 +20986,6 @@ function buildGateVaults(index){
       if (_RM && _RM.council) entries.push({ label: 'THE COUNCIL CHAMBER', x: _RM.council[0], y: 7.2, z: _RM.council[1] });
       if (_RM && _RM.path && _RM.path[0]) entries.push({ label: 'THE DISCOVERY PATH', x: _RM.path[0][0], y: 7.2, z: _RM.path[0][1] });
       if (_SP) entries.push({ label: 'THE SPHERE OF THE CODEX', x: _SP.x, y: 7.2, z: _SP.z });
-      entries.push({ label: 'THE CHAIN DESCENT', x: -9.6, y: 7.5, z: 76 });
       entries.push({ label: 'THE BOSOM RING', x: 0, y: 2.3, z: 10.2 });
       if (_R1) entries.push({ label: 'THE NINE ROSES', x: _R1.x, y: _R1.y + 2.6, z: _R1.z });
     }
