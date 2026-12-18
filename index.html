@@ -200,9 +200,13 @@
   #gateBox { position:relative; width:min(430px, 92vw); background:rgba(16,11,3,.96);
     border:1px solid rgba(212,175,55,.5); box-shadow:0 0 60px rgba(0,0,0,.6);
     max-height:74vh; overflow-y:auto; }
+  #gateHead { display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:.55rem .7rem .55rem 1.4rem; border-bottom:1px solid rgba(212,175,55,.18); }
   #gateBox h3 { font-family:'Cinzel',serif; font-weight:400; color:rgba(212,175,55,.85);
-    font-size:.72rem; letter-spacing:.3em; margin:0; padding:1.1rem 1.4rem .7rem;
-    border-bottom:1px solid rgba(212,175,55,.18); }
+    font-size:.72rem; letter-spacing:.3em; margin:0; padding:0; border-bottom:0; }
+  #gateClose { width:44px; height:44px; min-width:44px; min-height:44px; flex:none;
+    border-radius:50%; border:1px solid rgba(212,175,55,.55); background:rgba(212,175,55,.12);
+    color:#f3e0a0; font-size:1.35rem; line-height:1; cursor:pointer; }
   .gateRow { display:flex; align-items:baseline; gap:.9rem; width:100%; text-align:left;
     background:none; border:none; cursor:pointer; padding:.6rem 1.4rem;
     font-family:'Cinzel',serif; }
@@ -436,9 +440,17 @@
   #readerFocusBtn .ic-compress { display:none; }
   #readerPanel.focus-read #readerFocusBtn .ic-expand { display:none; }
   #readerPanel.focus-read #readerFocusBtn .ic-compress { display:block; }
-  #readerPanel.candlelight #readerFocusBtn { color:#edd9a8; background:rgba(36,28,17,.92);
-    border-color:rgba(212,175,55,.55); box-shadow:0 2px 12px rgba(0,0,0,.42); }
+  #readerPanel.candlelight #readerFocusBtn { color:#edd9a8; background:#1c140c;
+    border-color:rgba(212,175,55,.7); box-shadow:none; }
   #readerPanel.candlelight #readerFocusBtn:hover { background:#cfa042; color:#1a1308; border-color:#e2c672; }
+  #readerPanel.candlelight #readerActions button {
+    color:#1a1308; background:#e7c56a; border-color:#f3e0a0; font-weight:700; }
+  #readerPanel.candlelight #readerActions button:hover { background:#f3d689; color:#1a1308; }
+  @media (min-width: 900px){
+    #readerTools { flex-wrap:nowrap; gap:.35rem; }
+    #readerTools .rGrp { flex-wrap:nowrap; gap:.28rem; }
+    #readerTools button { padding:.4rem .5rem; font-size:.52rem; letter-spacing:.06em; text-indent:.06em; }
+  }
   #readerPanel.focus-read { max-height:94vh; padding-top:clamp(1.1rem,2.4vw,1.7rem); padding-bottom:clamp(1rem,2vw,1.5rem); }
   #readerPanel.focus-read #readerSeal,
   #readerPanel.focus-read #readerLabel,
@@ -561,6 +573,20 @@
   #approach::before { content:""; position:absolute; top:9vh; left:50%; transform:translateX(-50%);
     width:min(920px,96vw); height:34vh; border-radius:50%;
     background:radial-gradient(ellipse, rgba(14,9,2,.34), rgba(14,9,2,0) 68%); z-index:-1; }
+  /* Wave 8.1 — after Explore in 3D the two-row pill rail owns the top.
+     Drop the arrival title clear of it (zero collision) on a phone. */
+  @media (max-width: 1280px){
+    #approach { padding-top:168px; }
+    #approach::before { top:148px; height:26vh; }
+  }
+  @media (max-width: 780px){
+    #approach { padding-top:176px; }
+  }
+  @media (max-width: 460px){
+    #approach { padding-top:214px; }
+    #approach h2 { font-size:clamp(1.05rem, 4.6vw, 1.45rem); letter-spacing:.16em; }
+    #approach .apsub { letter-spacing:.18em; font-size:.58rem; margin-top:1em; }
+  }
   @media (prefers-reduced-motion: reduce){ #approach { transition:opacity .25s; transform:none; } }
   /* ---------- LOOP 11 — the compass petal ---------- */
   #petal { position:fixed; left:50%; top:50%; width:min(58vmin,420px); height:min(58vmin,420px);
@@ -1519,7 +1545,8 @@ body.sky-map-open #whisper, body.sky-map-open #dot, body.sky-map-open #ambientLo
 #atlasMap text { font-family:'Cinzel',serif; fill:#3a280d; }
 #atlasMap .atlasCap { font-size:11px; font-weight:700; letter-spacing:.18em; fill:#9a7a34; }
 #atlasMap .atlasNum { font-size:17px; font-weight:700; }
-#atlasMap .atlasLbl { font-size:15px; font-weight:600; }
+#atlasMap .atlasLbl { font-size:15px; font-weight:600; font-variant:normal; font-variant-caps:normal;
+  font-feature-settings:"smcp" 0, "c2sc" 0; }
 #atlasMap .atlasCnt { font-size:14px; font-weight:700; fill:#8c661c; }
 #atlasMap .atlasPearl { fill:#fffdf6; stroke:#b8912f; stroke-width:2.4; }
 #atlasMap .atlasSanc { fill:#f4e6c0; stroke:#b8912f; stroke-width:2; }
@@ -1541,9 +1568,7 @@ body.sky-map-open #whisper, body.sky-map-open #dot, body.sky-map-open #ambientLo
 #atlasMap .atlasNode:focus-visible .atlasPearl { fill:#fff3cf; stroke:#8c661c; }
 #atlasMap .atlasNode:hover .atlasLbl { fill:#1c1305; }
 #atlasSide { min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain;
-  padding:10px 16px 18px 12px; border-left:1px solid rgba(188,148,66,.26);
-  -webkit-mask-image:linear-gradient(#000 0,#000 calc(100% - 30px),transparent 100%);
-  mask-image:linear-gradient(#000 0,#000 calc(100% - 30px),transparent 100%); }
+  padding:10px 16px 18px 12px; border-left:1px solid rgba(188,148,66,.26); }
 #atlasSide h4 { margin:2px 0 8px; font-family:'Cinzel',serif; font-size:.66rem; font-weight:700;
   letter-spacing:.24em; text-transform:uppercase; color:#8c661c; }
 .atlasRow { display:flex; align-items:baseline; gap:.6rem; width:100%; text-align:left;
@@ -1552,12 +1577,15 @@ body.sky-map-open #whisper, body.sky-map-open #dot, body.sky-map-open #ambientLo
 .atlasRow:hover { background:rgba(218,180,96,.20); }
 .atlasRow .ar-n { color:#8c661c; font-size:.68rem; font-weight:700; letter-spacing:.12em;
   min-width:2.1em; flex:none; }
-.atlasRow .ar-t { flex:1 1 auto; font-size:.74rem; font-weight:600; letter-spacing:.03em; line-height:1.3; }
+.atlasRow .ar-t { flex:1 1 auto; font-family:'EB Garamond', Georgia, serif;
+  font-size:.92rem; font-weight:600; letter-spacing:.01em; line-height:1.3;
+  font-variant:normal; font-variant-caps:normal; text-transform:none;
+  font-feature-settings:"smcp" 0, "c2sc" 0; }
 .atlasRow .ar-t small { display:block; margin-top:1px; font-family:'EB Garamond',Georgia,serif;
   font-size:.78rem; font-weight:400; font-style:italic; letter-spacing:.02em; color:#6a4e1c; }
 .atlasRow .ar-c { flex:none; font-size:.72rem; font-weight:700; color:#7c5a18;
   font-variant-numeric:tabular-nums; }
-#atlasMarks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:10px 0 2px; }
+#atlasMarks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:10px 0 8px; padding-bottom:4px; }
 .atlasMark { display:flex; align-items:center; gap:.45rem; text-align:left; cursor:pointer;
   background:rgba(243,214,137,.20); border:1px solid rgba(188,148,66,.40); border-radius:10px;
   padding:.42rem .55rem; font-family:'Cinzel',serif; font-size:.66rem; font-weight:700;
@@ -1625,9 +1653,12 @@ body.sky-map-open #whisper, body.sky-map-open #dot, body.sky-map-open #ambientLo
   -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%);
   overflow-x:hidden; }
 #tourBox h3, #gateBox h3 {
-  background:rgba(253,249,240,.96) !important; color:#7c5a18 !important;
+  background:transparent !important; color:#7c5a18 !important;
   font-size:.76rem !important; font-weight:700 !important; letter-spacing:.26em !important;
-  border-bottom:1px solid rgba(188,148,66,.32) !important; }
+  border-bottom:0 !important; }
+#gateHead { background:rgba(253,249,240,.96); border-bottom:1px solid rgba(188,148,66,.32); }
+#gateClose { position:relative; z-index:4; color:#3a280d; background:rgba(188,148,66,.18);
+  border:0; font-weight:600; }
 #tourClose { position:absolute !important; top:12px !important; right:14px !important; float:none !important; z-index:4 !important; color:#3a280d !important; background:rgba(188,148,66,.18) !important; border-radius:50%; }
 #tourBox #shorePick { background:rgba(242,232,206,.55) !important; border-bottom:1px solid rgba(188,148,66,.30) !important; width:100% !important; clear:both !important; }
 #tourBox #shorePick button { color:#261a08 !important; border-color:rgba(188,148,66,.30) !important; font-weight:700; }
@@ -2027,7 +2058,10 @@ body.sanctuary-mode #gateWhisper, body.sky-map-open #gateWhisper, body.atlas-ope
 <div id="gatePanel" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div id="gateVeil"></div>
   <div id="gateBox">
-    <h3 id="gateTitle">THE TWELVE GATES</h3>
+    <div id="gateHead">
+      <h3 id="gateTitle">THE TWELVE GATES</h3>
+      <button id="gateClose" type="button" aria-label="Close the gates">×</button>
+    </div>
     <div id="gateList"></div>
     <div id="gateFoot">choose a gate — the city carries you there</div>
   </div>
@@ -2040,7 +2074,7 @@ body.sanctuary-mode #gateWhisper, body.sky-map-open #gateWhisper, body.atlas-ope
       <button id="atlasClose" type="button" aria-label="Close the city atlas">×</button>
     </div>
     <div id="atlasBody">
-      <div id="atlasMapWrap"><svg id="atlasMap" viewBox="55 180 910 690" role="group"
+      <div id="atlasMapWrap"><svg id="atlasMap" viewBox="20 100 960 800" role="group"
         aria-label="Top-down map of The Eternal City showing the twelve Zion gates, the Tree of Life, the River of Life, the four lecterns and the Sanctuary"></svg></div>
       <div id="atlasSide">
         <h4>The Twelve Gates</h4>
@@ -9939,10 +9973,13 @@ const northCrownSites = []; /* Removed tall missile-like mega-spires per Jason's
         P.white.push(xf(new THREE.BoxGeometry(.55, c.h + 1.2, .8),
           c.x + tx*s*(c.w/2 + .35) - nx*.15, (c.h + 1.2)/2, c.z + tz*s*(c.w/2 + .35) - nz*.15, c.ry));
       P.gold.push(xf(new THREE.BoxGeometry(c.w + 1.5, .3, .5), c.x - nx*.1, c.h + .9, c.z - nz*.1, c.ry));
-      /* the dark bed behind the sheet — water vanishes against sunlit
-         white marble without it (the Tree pool's own law) */
-      P.crimson.push(xf(new THREE.BoxGeometry(c.w + .2, c.h + .4, .16),
-        c.x - nx*.02, (c.h + .4)/2 + .3, c.z - nz*.02, c.ry));
+      /* Wave 8.1 — the great-wall pour (index 2, right of Reuben) used the
+         royal-blue bed. That bed read as a solid blue slab and a tilted
+         dark edge from Aerial, Sky, Fly and Sanctuary. Throne pours keep it. */
+      if (ci !== 2){
+        P.crimson.push(xf(new THREE.BoxGeometry(c.w + .2, c.h + .4, .16),
+          c.x - nx*.02, (c.h + .4)/2 + .3, c.z - nz*.02, c.ry));
+      }
       /* the sheet (merged into one mesh below) */
       sheetParts.push(xf(new THREE.PlaneGeometry(c.w, c.h, 1, 1), c.x + nx*.15, c.h/2 + .5, c.z + nz*.15, c.ry));
       /* the basin */
@@ -18180,15 +18217,16 @@ const GATE_CODEX_NAMES = [
   'New Jerusalem & 12 Tribes',
   'Scrollmaker\u2019s Law & the Book of the Lamb'
 ];
+/* Same totals the Atlas prints (counted from data/scrolls/index.json). */
+const GATE_SCROLL_COUNTS = [355, 485, 434, 99, 194, 366, 147, 181, 500, 129, 98, 90];
 const gatePanelEl = document.getElementById('gatePanel');
 const escapeGateHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderGateList(){
   const gateListEl = document.getElementById('gateList');
   if (!gateListEl) return;
   gateListEl.innerHTML = TRIBES.map((n,k)=>{
-    const st = vaultGroups[k];
-    const vaultLabel = (st && st.label && !st.label.startsWith('(')) ? st.label : GATE_CODEX_NAMES[k];
-    const countTxt = (st && st.count) ? ` · ${st.count} scrolls` : '';
+    const vaultLabel = GATE_CODEX_NAMES[k];
+    const countTxt = ` · ${GATE_SCROLL_COUNTS[k].toLocaleString('en-US')} scrolls`;
     return `<button class="gateRow" data-k="${k}"><span class="gn">${ROMAN12[k]}</span>` +
       `<span class="gateMeta"><span class="gt">THE GATE OF ${n}</span>` +
       `<span class="gs">${escapeGateHTML(vaultLabel + countTxt)}</span></span></button>`;
@@ -18246,6 +18284,7 @@ aerialBtnEl.addEventListener('click', enterAerial);
 document.getElementById('gateBtn').addEventListener('click', ()=>{
   gatePanelEl.hidden ? openGatePanel() : closeGatePanel(); });
 document.getElementById('gateVeil').addEventListener('click', closeGatePanel);
+document.getElementById('gateClose').addEventListener('click', closeGatePanel);
 document.getElementById('gateList').addEventListener('click', e=>{
   const b = e.target.closest('.gateRow'); if (b) flyToGate(+b.dataset.k); });
 /* THE TOUR SCROLL — the menu of the five grand tours. Reachable from
@@ -18655,6 +18694,11 @@ function scrubPresentation(body){
   /* residual wikilink brackets + stray box-drawing glyphs */
   t = t.replace(/\[\[+/g,'[').replace(/\]\]+/g,']');
   t = t.replace(/[─-╿]/g,' ');
+  /* Wave 8.1 — display only. Drop internal drive-path lines and a dangling
+     "**" that never opened a bold span. Raw verbatim keeps the bytes. */
+  t = t.split(/\r?\n/).filter(line => !/GOOGLE DRIVE PATH\s*:/i.test(line)).join('\n');
+  t = t.replace(/([^*\s])\*{2,}(?=\s*$)/gm, '$1');
+  t = t.replace(/(^|\n)[ \t]*\*{2,}[ \t]*(?=\n|$)/g, '$1');
   /* attribution prose keeps its meaning, loses the pipeline token */
   t = t.replace(/\bengraved by\b/gi, m => m[0] === 'E' ? 'Inscribed by' : 'inscribed by');
   /* real-name + protocol scrub */
@@ -24211,7 +24255,7 @@ const ATLAS_GATE_NAMES = [
   'Gate 10 \u2014 New Jerusalem & 12 Tribes',
   'Gate 11 \u2014 Scrollmaker\u2019s Law & the Book of the Lamb',
 ];
-const ATLAS_GATE_SCROLLS = [355, 485, 434, 99, 194, 366, 147, 181, 500, 129, 98, 90];
+const ATLAS_GATE_SCROLLS = GATE_SCROLL_COUNTS;
 const ATLAS_SCROLL_TOTAL = ATLAS_GATE_SCROLLS.reduce((n,c)=> n+c, 0);   /* 3,078 */
 
 /* landing poses: x,z feet · yaw · pitch · the point the eye is given */
@@ -24295,10 +24339,10 @@ function buildAtlasSvg(){
     const gx = C + sx * wallR, gy = C + sy * wallR;
     const anchor0 = sx > .25 ? 'start' : (sx < -.25 ? 'end' : 'middle');
     let anchor = anchor0;
-    let lx = C + sx * (wallR + 34), ly = C + sy * (wallR + 34);
+    let lx = C + sx * (wallR + 78), ly = C + sy * (wallR + 78);
     if (Math.abs(sx) <= .25){
-      if (sy > 0){ anchor = 'middle'; lx = C; ly = gy + 30; }        /* below the arrival causeway */
-      else ly = gy - 40;                                            /* clear of the numeral */
+      if (sy > 0){ anchor = 'middle'; lx = C; ly = gy + 52; }        /* below the arrival causeway */
+      else ly = gy - 58;                                            /* clear of the numeral */
     }
     s += `<g class="atlasNode" data-kind="gate" data-k="${k}" role="button" tabindex="0"`
        + ` aria-label="${escHTML(ATLAS_GATE_NAMES[k])} · ${escHTML(TRIBES[k])} — ${ATLAS_GATE_SCROLLS[k]} scrolls">`
