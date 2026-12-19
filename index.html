@@ -1667,7 +1667,7 @@ body.sky-map-open #whisper, body.sky-map-open #dot, body.sky-map-open #ambientLo
 #tourBox #freeSea, #tourBox #seaWalkBtn, #tourBox [id*="sea" i] {
   background:linear-gradient(135deg,rgba(243,214,137,.48),rgba(196,224,228,.55)) !important;
   color:#1c1305 !important; border-bottom:1px solid rgba(188,148,66,.34) !important; font-weight:700 !important; }
-.tourRow { border-bottom:1px solid rgba(188,148,66,.18) !important; }
+.tourRow { border-bottom:1px solid rgba(188,148,66,.18) !important; min-height:56px; touch-action:manipulation; }
 .tourRow:hover, .gateRow:hover, .seekHit:hover { background:rgba(218,180,96,.20) !important; }
 .tourRow .tn { color:#1f1506 !important; font-weight:700 !important; font-size:.94rem !important; }
 .tourRow .td { color:#5a4420 !important; font-size:.92rem !important; }
@@ -2226,7 +2226,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'ea47938799d10d121cb63d6624a8ab8fccd270a3396750ebe160507ecf4db100';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5a2ae5d18755d6798db73276ba5545ad8f0e183bdbe3ac43f589fa6b1ab8d6eb';
 
 try {
 
@@ -16602,6 +16602,7 @@ const player = {
   yaw: 0,            // yaw 0 faces -Z — down the causeway, through the gate, to the Tree
   pitch: 0,
   velY: 0,
+  handoffY: null,
   onGround: true,
 };
 const keys = {};
@@ -16837,9 +16838,17 @@ addEventListener('keydown', e=>{
   const typingTag = e.target && e.target.tagName;
   if (typingTag === 'INPUT' || typingTag === 'TEXTAREA' || typingTag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
   if (!e.metaKey && !e.ctrlKey && !e.altKey) keys[e.code]=true;
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && typeof isWave12TourActive === 'function' && isWave12TourActive() &&
+      (e.code==='KeyW'||e.code==='KeyA'||e.code==='KeyS'||e.code==='KeyD'||
+       e.code==='ArrowUp'||e.code==='ArrowDown'||e.code==='ArrowLeft'||e.code==='ArrowRight')){
+    handoffWave12Tour();
+  }
   if (e.code==='Space' && !e.metaKey && !e.ctrlKey && !e.altKey) e.preventDefault();
   /* Esc re-furls an open scroll BEFORE it may pause the city */
   if (e.code==='Escape' && WAYWALK.active){ skipWayWalk(); return; }
+  if (e.code==='Escape' && typeof isWave12TourActive === 'function' && isWave12TourActive()){
+    handoffWave12Tour(); e.stopImmediatePropagation(); return;
+  }
   if (e.code==='KeyC' && !(e.metaKey || e.ctrlKey || e.altKey) && started && !paused && !readerOpen && !seekOpen){
     toggleCandle(); return;
   }
@@ -16881,15 +16890,30 @@ document.addEventListener('pointerlockchange', ()=>{
 addEventListener('mousemove', e=>{
   if (!started || paused || readerOpen || seekOpen) return;
   if (document.pointerLockElement === canvasEl){
+    if (typeof isWave12TourActive === 'function' && isWave12TourActive()) handoffWave12Tour();
     player.yaw   -= e.movementX * .0022;
     player.pitch -= e.movementY * .0022;
   } else if (dragLook){
-    player.yaw   -= (e.clientX-lastX) * .004;
-    player.pitch -= (e.clientY-lastY) * .004;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    if (typeof isWave12TourActive === 'function' && isWave12TourActive() && (Math.abs(dx) + Math.abs(dy) > 2)){
+      handoffWave12Tour();
+      lastX = e.clientX; lastY = e.clientY;
+      return;
+    }
+    player.yaw   -= dx * .004;
+    player.pitch -= dy * .004;
     lastX = e.clientX; lastY = e.clientY;
   }
   player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
 });
+canvasEl.addEventListener('wheel', ()=>{
+  if (!started || paused || readerOpen || seekOpen) return;
+  if (typeof isWave12TourActive === 'function' && isWave12TourActive()) handoffWave12Tour();
+}, { passive:true });
+canvasEl.addEventListener('touchstart', ()=>{
+  if (!started || paused || readerOpen || seekOpen) return;
+  if (typeof isWave12TourActive === 'function' && isWave12TourActive()) handoffWave12Tour();
+}, { passive:true });
 canvasEl.addEventListener('mousedown', e=>{
   if (!started || paused) return;
   if (document.pointerLockElement !== canvasEl){
@@ -17497,7 +17521,117 @@ const voyages=(()=>{
 })();
 GRAND_TOURS.unshift(...voyages);
 
+/* ================================================================
+   WAVE 12 — TWO SIGNATURE CINEMATIC TOURS (Eternal City Calibrated)
+   Pre-allocated THREE.CatmullRomCurve3 splines + scratch vectors:
+   +0 triangles, +0 draw calls, zero per-frame allocations, calibrated
+   to Eternal City's original 8.0m wall, 15-22m pearl gates, 25.4m
+   tribal nameplates, and exact 0.0000m snap-back handoff.
+================================================================ */
+const _w12Pos = new THREE.Vector3();
+const _w12Look = new THREE.Vector3();
+const _w12Euler = new THREE.Euler(0, 0, 0, 'YXZ');
+const WAVE12_TOURS = (() => {
+  /* Tour 1: Crown of the Twelve Gates — smooth 360° perimeter glide at ALT 19.5-24.4m,
+     r=146-150m (20.8m+ clear of outer rim spires at r<=125.2m, 27.5m+ clear of walls/gates,
+     25m+ inside Celestial Highway threshold portals at r=175m). */
+  const crownPts = [];
+  const crownLooks = [];
+  for (let k = 0; k < 12; k++){
+    const a = k * PI / 6;
+    const m = a + PI / 12;
+    const yGate = 19.5 + (k % 2 ? 2.0 : 0.0);
+    const yMid  = 21.8 + (k % 2 ? 2.0 : 0.6);
+    crownPts.push(new THREE.Vector3(Math.sin(a) * 146.0, yGate, Math.cos(a) * 146.0));
+    crownPts.push(new THREE.Vector3(Math.sin(m) * 150.0, yMid,  Math.cos(m) * 150.0));
+    const la1 = a + 24 * D2R;
+    const la2 = m + 24 * D2R;
+    crownLooks.push(new THREE.Vector3(Math.sin(la1) * 114.0,  9.4, Math.cos(la1) * 114.0));
+    crownLooks.push(new THREE.Vector3(Math.sin(la2) * 112.0, 10.8, Math.cos(la2) * 112.0));
+  }
+  const crownPosCurve = new THREE.CatmullRomCurve3(crownPts, true, 'centripetal', 0.5);
+  crownPosCurve.arcLengthDivisions = 600;
+  const crownLookCurve = new THREE.CatmullRomCurve3(crownLooks, true, 'centripetal', 0.5);
+  crownLookCurve.arcLengthDivisions = 600;
+
+  /* Tour 2: The Pilgrim's Bridge Arrival — eye-level ALT 2.20m glide along the Southern
+     Grand Radial Bridge (z=252..160), Arrival Causeway (160..127), cleanly through the
+     Gate of Reuben Pearl Arch (z=118.5, ±3.92m clear, soffit >8.07m), and straight down
+     the Street of Gold into the Tree of Life Courtyard (z=24). */
+  const arrivalPts = [
+    new THREE.Vector3(0, 2.2, 252),
+    new THREE.Vector3(0, 2.2, 214),
+    new THREE.Vector3(0, 2.2, 176),
+    new THREE.Vector3(0, 2.2, 150),
+    new THREE.Vector3(0, 2.2, 129),
+    new THREE.Vector3(0, 2.2, 118.5),
+    new THREE.Vector3(0, 2.2, 100),
+    new THREE.Vector3(0, 2.2,  76),
+    new THREE.Vector3(0, 2.2,  52),
+    new THREE.Vector3(0, 2.2,  34),
+    new THREE.Vector3(0, 2.2,  24),
+  ];
+  const arrivalLooks = [
+    new THREE.Vector3(0,  9.2, 118.5),
+    new THREE.Vector3(0,  9.8, 118.5),
+    new THREE.Vector3(0, 10.4, 118.5),
+    new THREE.Vector3(0, 10.8, 118.5),
+    new THREE.Vector3(0, 10.0, 114.0),
+    new THREE.Vector3(0,  8.2,  82.0),
+    new THREE.Vector3(0,  7.6,  52.0),
+    new THREE.Vector3(0,  8.4,  24.0),
+    new THREE.Vector3(0, 10.2,   4.0),
+    new THREE.Vector3(0, 12.2,   0.0),
+    new THREE.Vector3(0, 13.4,   0.0),
+  ];
+  const arrivalPosCurve = new THREE.CatmullRomCurve3(arrivalPts, false, 'centripetal', 0.5);
+  arrivalPosCurve.arcLengthDivisions = 600;
+  const arrivalLookCurve = new THREE.CatmullRomCurve3(arrivalLooks, false, 'centripetal', 0.5);
+  arrivalLookCurve.arcLengthDivisions = 600;
+
+  return [
+    {
+      key: 'crown',
+      name: 'CROWN OF THE TWELVE GATES',
+      dur: 52,
+      closed: true,
+      wave12: true,
+      airborne: true,
+      line: 'a 360° perimeter sweep past the twelve pearl gates, jeweled courses, and golden spires',
+      posCurve: crownPosCurve,
+      lookCurve: crownLookCurve,
+      pts: crownPts.map(v => [v.x, v.y, v.z]),
+      caps: [
+        { a: 0.00, b: 0.25, n: 'THE GREAT WALL OF JASPER',  l: 'twelve foundations of precious stone rising above the crystal sea' },
+        { a: 0.25, b: 0.50, n: 'TWELVE GATES OF PEARL',     l: 'inscribed with the twelve tribes and standing open without end' },
+        { a: 0.50, b: 0.75, n: 'CROWN OF THE ETERNAL CITY', l: 'golden spires, rampart walks, and pillars of living light' },
+        { a: 0.75, b: 1.01, n: 'PERPETUAL DAYLIGHT',        l: 'the glory of the throne lightening every street and shore' },
+      ],
+    },
+    {
+      key: 'bridgeArrival',
+      name: "THE PILGRIM'S BRIDGE ARRIVAL",
+      dur: 42,
+      closed: false,
+      wave12: true,
+      airborne: false,
+      line: 'eye-level walk-in from the southern sea bridge through the Gate of Reuben to the Tree of Life',
+      posCurve: arrivalPosCurve,
+      lookCurve: arrivalLookCurve,
+      pts: arrivalPts.map(v => [v.x, v.y, v.z]),
+      caps: [
+        { a: 0.00, b: 0.27, n: 'THE SOUTHERN SEA BRIDGE', l: 'crossing the living waters toward the luminous city on the sea of glass' },
+        { a: 0.27, b: 0.54, n: 'THE GATE OF REUBEN',      l: 'passing beneath the great pearl arch along the host-lined causeway' },
+        { a: 0.54, b: 0.78, n: 'THE STREET OF GOLD',      l: 'transparent gold leading inward beneath the vaulted skyline' },
+        { a: 0.78, b: 1.01, n: 'THE TREE OF LIFE',        l: 'twelve fruits of light shining at the heart of the Eternal City' },
+      ],
+    },
+  ];
+})();
+GRAND_TOURS.unshift(...WAVE12_TOURS);
+
 function tourCurve(T){
+  if (T.posCurve) return T.posCurve;
   if (!T.curve){
     T.curve = new THREE.CatmullRomCurve3(
       T.pts.map(p=> new THREE.Vector3(p[0], p[1], p[2])),
@@ -17606,7 +17740,7 @@ function setTourCap(cap){
   syncTourCapVisibility();
 }
 function tourHerald(T, u){
-  if (u < .035){ setTourCap({ n:T.name, l:T.line }); return; }   /* the title card */
+  if (!T.wave12 && u < .035){ setTourCap({ n:T.name, l:T.line }); return; }   /* the title card */
   let best = null, bd = 1e9;
   for (const c of T.caps || []){
     if (c.r !== undefined){
@@ -18044,8 +18178,61 @@ function flightTap(){
   if (FLIGHT.mode==='tour' || FLIGHT.mode==='orbit' ||
       (FLIGHT.mode==='blend' && (FLIGHT.next==='tour'||FLIGHT.next==='orbit'))) flightPauseHere();
 }
+function syncCameraToPlayerPose(){
+  player.pos.copy(camera.position);
+  _w12Euler.setFromQuaternion(camera.quaternion, 'YXZ');
+  player.yaw = _w12Euler.y;
+  player.pitch = Math.max(-1.45, Math.min(1.45, _w12Euler.x));
+  player.velY = 0;
+  camera.rotation.set(0, 0, 0);
+  camera.rotateY(player.yaw);
+  camera.rotateX(player.pitch);
+}
+function isWave12TourActive(){
+  return !!(FLIGHT.tour && FLIGHT.tour.wave12 && (FLIGHT.mode === 'tour' || (FLIGHT.mode === 'blend' && FLIGHT.next === 'tour')));
+}
+function handoffWave12Tour(){
+  if (!isWave12TourActive()) return false;
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+  syncCameraToPlayerPose();
+  FLIGHT.mode = 'none';
+  FLIGHT.next = null;
+  FLIGHT.tour = null;
+  held = false;
+  voyageEnd = false;
+  setTourCap(null);
+  aerialBtnEl.classList.remove('on');
+  setFlightChips();
+  if (started && !paused) dotEl.style.display = 'block';
+  const gH = groundAt(cx, cz, cy - 1.7);
+  const needAir = (gH < -1e7) || (cy > gH + 2.5);
+  if (needAir && typeof setFreeFly === 'function'){
+    player.handoffY = null;
+    setFreeFly(true, { silent: true, keepAirPos: true });
+    player.pos.set(cx, cy, cz);
+    camera.position.set(cx, cy, cz);
+    FREEFLY.vel.set(0, 0, 0);
+  } else {
+    player.pos.set(cx, cy, cz);
+    camera.position.set(cx, cy, cz);
+    player.velY = 0;
+    player.onGround = true;
+    player.handoffY = cy;
+  }
+  return true;
+}
 function applyTourPose(T, u, dt, snapLook){
   if (T.shots){ showShot(T, u); return; }
+  if (T.wave12 && T.posCurve && T.lookCurve){
+    T.posCurve.getPointAt(u, _w12Pos);
+    T.lookCurve.getPointAt(u, _w12Look);
+    camera.position.copy(_w12Pos);
+    if (snapLook || FLIGHT.lookSm.distanceTo(_w12Look) > 35) FLIGHT.lookSm.copy(_w12Look);
+    else FLIGHT.lookSm.lerp(_w12Look, 1 - Math.exp(-dt * 3.2));
+    camera.lookAt(FLIGHT.lookSm);
+    tourHerald(T, u);
+    return;
+  }
   const cv = tourCurve(T);
   cv.getPointAt(u, camera.position);
   /* the desired gaze: an authored target inside a gaze window,
@@ -18099,6 +18286,7 @@ function applyFlight(t, dt){
     keys['ArrowUp']||keys['ArrowDown']||keys['ArrowLeft']||keys['ArrowRight']||
     Math.hypot(touchMove.x, touchMove.y) > .08;
   if (userIn && FLIGHT.mode==='pilgrimage'){ stopPilgrimage({ keepPose: true }); return; }
+  if (userIn && isWave12TourActive()){ handoffWave12Tour(); return; }
   if (userIn && FLIGHT.mode==='tour' && !held) toggleVoyage();
   else if(userIn && FLIGHT.mode==='orbit')flightPauseHere();
   if(FLIGHT.mode==='pilgrimage'){ stepPilgrimage(dt); return; }
@@ -18153,7 +18341,10 @@ function applyFlight(t, dt){
         APPROACH.crossed = true;
         if (APPROACH.el) APPROACH.el.classList.remove('show');
       }
-      if(u>=1){held=voyageEnd=true;setTourCap(null);syncVoyage();}
+      if(u>=1){
+        if (T.wave12 && !T.closed){ handoffWave12Tour(); break; }
+        held=voyageEnd=true;setTourCap(null);syncVoyage();
+      }
       break; }
   }
 }
@@ -18277,13 +18468,31 @@ function startGrandTour(key){
   if (!T || !started || readerOpen || seekOpen || glide.active) return;
   if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: false });
   clearApproachBanner();
+  invite.until = 0; invite.text = ''; invite.sub = '';
+  inviteEl.classList.remove('show');
+  if (toastEl) toastEl.classList.remove('on');
+  const _wEl = document.getElementById('whisper');
+  if (_wEl) _wEl.classList.remove('on');
+  const _gwEl = document.getElementById('gateWhisper');
+  if (_gwEl) _gwEl.classList.remove('on', 'show');
+  player.handoffY = null;
   if (FLIGHT.mode === 'none'){          /* rising from the feet — same covenant as the wing */
     FLIGHT.savedYaw = player.yaw; FLIGHT.savedPitch = player.pitch;
     WAYWALK.active = false;
     dotEl.style.display = 'none';
   }
   held=voyageEnd=false;voyageProgress.style.width='0%';
+  syncTourCapProgress(0);
   FLIGHT.tour = T;
+  if (T.wave12){
+    FLIGHT.mode = 'tour'; FLIGHT.next = null; FLIGHT.tourU = 0;
+    setFlightChips();
+    applyTourPose(T, 0, 0, true);
+    syncTourCapProgress(0);
+    aerialBtnEl.classList.add('on');
+    if (document.pointerLockElement) document.exitPointerLock();
+    return;
+  }
   if(T.shots){
     FLIGHT.mode='tour';FLIGHT.next=null;FLIGHT.tourU=0;
     setFlightChips();showShot(T,0);aerialBtnEl.classList.add('on');
@@ -18338,6 +18547,8 @@ addEventListener('keydown', e=>{
     closeAtlas(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active){
     stopPilgrimage({ keepPose: true }); e.stopImmediatePropagation(); return; }
+  if (e.code==='Escape' && isWave12TourActive()){
+    handoffWave12Tour(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && !gatePanelEl.hidden){ closeGatePanel(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && !tourPanelEl.hidden){ closeTourScroll(); e.stopImmediatePropagation(); return; }
   if (e.code==='Escape' && FLIGHT.mode!=='none' && FLIGHT.next!=='landed'){
@@ -19858,6 +20069,7 @@ async function openScroll(id, fromPos){
   if (readerOpen) return;
   if (typeof closeAtlas === 'function' && ATLAS.open) closeAtlas();
   if (typeof PILGRIMAGE !== 'undefined' && PILGRIMAGE.active) stopPilgrimage({ keepPose: true });
+  if (typeof isWave12TourActive === 'function' && isWave12TourActive()) handoffWave12Tour();
   readerOpen = true; readerScrollId = id;
   mountReaderCinema(id);
   if (document.pointerLockElement) document.exitPointerLock();
@@ -21195,12 +21407,13 @@ if (IS_TOUCH){
   /* the HUD chrome keeps its taps — a global preventDefault on touchstart
      suppresses the synthetic click, so every fixed button dies to the finger
      (THE FREED HAND: the Seer's iPad found lamp/aerial/gates all dead) */
-  const UI_CHROME = '#hudRail,#skyRealmWrap,#pearlMenuBtn,#flyTouchCtl,#guidePanel,#flyBtn,#guideBtn,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#atlasBtn,#cityAtlas,#sanctuaryBtn,#sanctuaryExitBtn,#ambientLoopBtn,#flightCtl,#gatePanel,#tourPanel,#skyMap,#proving,#petal';
+  const UI_CHROME = '#hudRail,#skyRealmWrap,#pearlMenuBtn,#flyTouchCtl,#guidePanel,#flyBtn,#guideBtn,#lampBtn,#aerialBtn,#gateBtn,#tourBtn,#soundBtn,#atlasBtn,#cityAtlas,#sanctuaryBtn,#sanctuaryExitBtn,#ambientLoopBtn,#flightCtl,#gatePanel,#tourPanel,#tourCap,#skyMap,#proving,#petal';
   addEventListener('touchstart', e=>{
     if (!started || readerOpen || seekOpen) return;   /* the reader (or the lamp) owns the screen */
     let claimed = false;
     for (const t of e.changedTouches){
       if (t.target && t.target.closest && t.target.closest(UI_CHROME)) continue;
+      if (typeof isWave12TourActive === 'function' && isWave12TourActive()) handoffWave12Tour();
       if (t.clientX < innerWidth*.45 && moveTouchId===null){
         moveTouchId = t.identifier;
         stickCX = t.clientX; stickCY = t.clientY;
@@ -21220,6 +21433,7 @@ if (IS_TOUCH){
     for (const t of e.changedTouches){
       if (t.identifier === moveTouchId){
         claimed = true;
+        if (typeof isWave12TourActive === 'function' && isWave12TourActive()) handoffWave12Tour();
         moveMoved = Math.max(moveMoved, Math.hypot(t.clientX-stickCX, t.clientY-stickCY));
         let dx = (t.clientX-stickCX)/48, dy = (t.clientY-stickCY)/48;
         const m = Math.hypot(dx,dy);
@@ -21228,6 +21442,11 @@ if (IS_TOUCH){
         knob.style.transform = `translate(${dx*34}px,${dy*34}px)`;
       } else if (t.identifier === lookTouchId){
         claimed = true;
+        if (typeof isWave12TourActive === 'function' && isWave12TourActive() && (Math.abs(t.clientX-lookLX) + Math.abs(t.clientY-lookLY) > 2)){
+          handoffWave12Tour();
+          lookLX = t.clientX; lookLY = t.clientY;
+          continue;
+        }
         lookMoved += Math.abs(t.clientX-lookLX) + Math.abs(t.clientY-lookLY);
         player.yaw   -= (t.clientX-lookLX)*.005;
         player.pitch -= (t.clientY-lookLY)*.005;
@@ -21320,11 +21539,20 @@ function setFreeFly(enable, opts){
       stopPilgrimage({ keepPose: false });
       FLIGHT.mode = 'none';
     }
+    const fromWave12 = typeof isWave12TourActive === 'function' && isWave12TourActive();
+    player.handoffY = null;
     if (FLIGHT.mode !== 'none'){
-      player.pos.copy(camera.position);
-      camera.getWorldDirection(_ffFwd);
-      player.yaw = Math.atan2(-_ffFwd.x, -_ffFwd.z);
-      player.pitch = Math.max(-1.42, Math.min(1.42, Math.asin(Math.max(-1, Math.min(1, _ffFwd.y)))));
+      if (fromWave12){
+        syncCameraToPlayerPose();
+        held = false; voyageEnd = false;
+        aerialBtnEl.classList.remove('on');
+        if (started && !paused) dotEl.style.display = 'block';
+      } else {
+        player.pos.copy(camera.position);
+        camera.getWorldDirection(_ffFwd);
+        player.yaw = Math.atan2(-_ffFwd.x, -_ffFwd.z);
+        player.pitch = Math.max(-1.42, Math.min(1.42, Math.asin(Math.max(-1, Math.min(1, _ffFwd.y)))));
+      }
       FLIGHT.mode = 'none'; FLIGHT.next = null; FLIGHT.tour = null;
       setTourCap(null); setFlightChips();
     }
@@ -21335,7 +21563,7 @@ function setFreeFly(enable, opts){
     FREEFLY.lastAltInt = -999;
     player.velY = 0; player.onGround = false;
     const gH = groundAt(player.pos.x, player.pos.z, player.pos.y - 1.7);
-    if (gH > -1e8 && player.pos.y < gH + 3.8){
+    if (!keepAirPos && !fromWave12 && gH > -1e8 && player.pos.y < gH + 3.8){
       player.pos.y = gH + 4.2;
     }
     document.body.classList.add('onFreeFly');
@@ -21689,16 +21917,27 @@ function stepPlayer(dt){
   [nx,nz] = resolveCollisions(nx,nz,prevR,player.pos.x,player.pos.z,player.pos.y-1.7);
   const gH = groundAt(nx,nz,player.pos.y-1.7);
   const feet = player.pos.y - 1.7;
-  if (player.onGround && keys['Space']){ player.velY = 8.2; player.onGround = false; }
+  if (player.onGround && keys['Space']){ player.handoffY = null; player.velY = 8.2; player.onGround = false; }
   player.velY -= 23 * dt;
   let ny = player.pos.y + player.velY * dt;
   if (gH > -1e8){
-    if (player.onGround && gH - feet <= .62 && gH >= feet - .62 && player.velY <= 0){
-      ny = gH + 1.7; player.velY = 0;
+    if (player.handoffY !== null && !keys['Space']){
+      if (m <= 0.05 && Math.hypot(nx - player.pos.x, nz - player.pos.z) < 1e-4){
+        ny = player.handoffY; player.velY = 0; player.onGround = true;
+      } else {
+        player.handoffY += (gH + 1.7 - player.handoffY) * (1 - Math.exp(-5 * dt));
+        if (Math.abs(player.handoffY - (gH + 1.7)) < 0.005){ ny = gH + 1.7; player.handoffY = null; }
+        else ny = player.handoffY;
+        player.velY = 0; player.onGround = true;
+      }
+    } else {
+      if (player.onGround && gH - feet <= .62 && gH >= feet - .62 && player.velY <= 0){
+        ny = gH + 1.7; player.velY = 0;
+      }
+      if (ny - 1.7 <= gH){
+        ny = gH + 1.7; player.velY = 0; player.onGround = true;
+      } else if (ny - 1.7 > gH + .05) player.onGround = false;
     }
-    if (ny - 1.7 <= gH){
-      ny = gH + 1.7; player.velY = 0; player.onGround = true;
-    } else if (ny - 1.7 > gH + .05) player.onGround = false;
   }
   if (ny < -18){ nx=0; nz=108; ny=1.7; player.velY=0; }
   /* GOAL 6 — crossing the great portal fires the arrival moment, once */
@@ -25433,6 +25672,36 @@ window.__CITY = {
   get reader(){ return { open: readerOpen, id: readerScrollId,
     body: readerDoc ? readerDoc.body : null, raw: readerRawMode }; },
   openScroll, closeReader,
+};
+window.__ecWave12 = {
+  list: () => WAVE12_TOURS.map(t => ({ key: t.key, name: t.name, dur: t.dur, closed: !!t.closed, stops: t.caps.length })),
+  start: (key) => { startGrandTour(key); return isWave12TourActive(); },
+  seek: (key, u) => {
+    const T = WAVE12_TOURS.find(t => t.key === key);
+    if (!T) return false;
+    if (!FLIGHT.tour || FLIGHT.tour.key !== key) startGrandTour(key);
+    const uu = Math.max(0, Math.min(1, +u || 0));
+    FLIGHT.tourU = uu;
+    applyTourPose(T, uu, 0, true);
+    syncTourCapProgress(uu);
+    return { u: uu, pos: camera.position.toArray(), cap: { n: tourCapN.textContent, l: tourCapL.textContent } };
+  },
+  handoff: () => handoffWave12Tour(),
+  get active(){ return isWave12TourActive(); },
+  get tourKey(){ return FLIGHT.tour ? FLIGHT.tour.key : null; },
+  sample: (key, n = 201) => {
+    const T = WAVE12_TOURS.find(t => t.key === key);
+    if (!T) return [];
+    const pts = [];
+    for (let i = 0; i < n; i++){
+      const u = i / (n - 1);
+      T.posCurve.getPointAt(u, _w12Pos);
+      T.lookCurve.getPointAt(u, _w12Look);
+      pts.push({ i, u, x: _w12Pos.x, y: _w12Pos.y, z: _w12Pos.z, lx: _w12Look.x, ly: _w12Look.y, lz: _w12Look.z });
+    }
+    return pts;
+  },
+  colliders: () => ({ circles: colCircles.slice(), boxes: colBoxes.slice(), segs: colSegs.slice() })
 };
 
 } catch(err){
