@@ -180,7 +180,7 @@
     background:linear-gradient(90deg,#b8912f,#f3d98b); transition:width .12s linear; }
   #tourCapCtl { display:flex; justify-content:center; align-items:center; gap:.4rem;
     pointer-events:auto; }
-  #tourCapCtl button { min-height:36px; min-width:44px; padding:.4rem .75rem;
+  #tourCapCtl button { min-height:44px; min-width:44px; padding:.4rem .75rem;
     font-family:'Cinzel',serif; font-size:.58rem; font-weight:700; letter-spacing:.12em;
     color:#5a4718; background:rgba(255,252,245,.72); border:1px solid rgba(184,145,47,.55);
     border-radius:999px; cursor:pointer; touch-action:manipulation; transition:all .2s ease;
@@ -1716,7 +1716,9 @@ body.sky-map-open #whisper, body.sky-map-open #dot, body.sky-map-open #ambientLo
 #flightCtl button, .onRide #flightCtl button, .ashore #flightCtl button {
   background:transparent !important; color:#1f1506 !important; font-weight:700 !important;
   border:1px solid rgba(188,148,66,.35) !important; border-radius:999px !important;
-  padding:9px 14px !important; font-size:.70rem !important; touch-action:manipulation; }
+  padding:9px 14px !important; font-size:.70rem !important; touch-action:manipulation;
+  min-height:44px !important; box-sizing:border-box; }
+#voyageSpeed { min-width:44px !important; min-height:44px !important; display:inline-flex; align-items:center; justify-content:center; }
 #flightCtl button.on, #flightCtl #shoreLand, #flightCtl #shoreOther, .ashore #flightCtl #shoreOther {
   background:linear-gradient(135deg,#f3d689,#cfa042) !important; color:#1c1205 !important;
   border-color:rgba(172,128,42,.7) !important; box-shadow:0 3px 12px rgba(196,150,52,.32) !important; }
@@ -1729,8 +1731,14 @@ body.sky-map-open #whisper, body.sky-map-open #dot, body.sky-map-open #ambientLo
   -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
 #tourCap .cn { color:#7c5a18 !important; font-weight:700 !important; text-shadow:none !important; }
 #tourCap .cl { color:#1f1506 !important; text-shadow:none !important; }
-.onRide #tourCap { bottom:92px !important; }
-@media (pointer:coarse){ .onRide #tourCap { bottom:108px !important; } }
+.onRide #tourCap { bottom:96px !important; }
+@media (pointer:coarse){ .onRide #flightCtl { bottom:18px !important; } .onRide #tourCap { bottom:108px !important; } }
+@media (max-width:690px){
+  .onRide #flightCtl { border-radius:22px !important; bottom:14px !important; width:min(94vw, 370px) !important; padding:6px 8px !important; box-sizing:border-box; }
+  .onRide #flightCtl button { padding:8px 11px !important; }
+  #voyageCtl:not([hidden]) { flex-wrap:nowrap; justify-content:center; max-width:100%; }
+  .onRide #tourCap { bottom:152px !important; width:min(90vw, 360px); max-width:min(90vw, 360px); box-sizing:border-box; }
+}
 /* Pilgrim's Postcard capture — every HUD layer yields the frame (class toggled while capturing) */
 body.postcard-capture #hud,
 body.postcard-capture #toast,
@@ -2226,7 +2234,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
    LAW: restamp after EVERY source change and BEFORE capturing
    evidence. A frame from stale-witness bytes is not Law-41 proof.
 ================================================================ */
-const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'5a2ae5d18755d6798db73276ba5545ad8f0e183bdbe3ac43f589fa6b1ab8d6eb';
+const BUILD_WITNESS_SHA256 = /*@BUILD_WITNESS@*/'1602c199bda008ac623957e2ee6961f8b036e4fbad82c2e818fe9a91551274ff';
 
 try {
 
